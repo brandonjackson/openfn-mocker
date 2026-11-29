@@ -40,6 +40,14 @@ export function seed(store: DataStore, _config: SystemConfig): void {
     },
   ];
   for (const c of contacts) store.create('Contact', c.Id, c);
+
+  // Tooling API records, kept in `tooling:<Type>` collections so they never
+  // show up in Data API queries or SOSL search.
+  const apexClasses = [
+    { Id: '01p000000000001AAA', Name: 'OpenFnSync', ApiVersion: 59.0, Status: 'Active', LengthWithoutComments: 412 },
+    { Id: '01p000000000002AAA', Name: 'CaseRouter', ApiVersion: 62.0, Status: 'Active', LengthWithoutComments: 1290 },
+  ];
+  for (const a of apexClasses) store.create('tooling:ApexClass', a.Id, a);
 }
 
 /**

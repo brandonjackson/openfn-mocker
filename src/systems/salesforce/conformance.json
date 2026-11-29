@@ -4,20 +4,29 @@
     "origin": "generated"
   },
   "coverage": {
-    "operations": 166,
-    "exercised": 4
+    "operations": 337,
+    "exercised": 19
   },
   "routes": {
-    "DELETE /services/data/:ver/composite/sobjects": "unexercised",
-    "DELETE /services/data/:ver/sobjects/:type/:id": "unexercised",
+    "DELETE /services/data/:ver/composite/sobjects": "conforming",
+    "DELETE /services/data/:ver/sobjects/:type/:id": "conforming",
+    "GET /services/data": "conforming",
+    "GET /services/data/:ver": "conforming",
+    "GET /services/data/:ver/analytics/reports": "conforming",
+    "GET /services/data/:ver/limits": "conforming",
     "GET /services/data/:ver/query": "conforming",
+    "GET /services/data/:ver/search": "conforming",
+    "GET /services/data/:ver/sobjects": "conforming",
     "GET /services/data/:ver/sobjects/:type/:id": "conforming",
     "GET /services/data/:ver/sobjects/:type/describe": "conforming",
-    "PATCH /services/data/:ver/composite/sobjects/:type/:extIdField": "unexercised",
-    "PATCH /services/data/:ver/sobjects/:type/:id": "unexercised",
+    "GET /services/data/:ver/tooling/query": "conforming",
+    "GET /services/data/:ver/ui-api/records/:recordId": "conforming",
+    "PATCH /services/data/:ver/composite/sobjects/:type/:extIdField": "conforming",
+    "PATCH /services/data/:ver/sobjects/:type/:id": "conforming",
+    "POST /services/data/:ver/actions/standard/:actionName": "conforming",
     "POST /services/data/:ver/sobjects/:type": "conforming",
-    "POST /services/oauth2/token": "unexercised",
-    "POST /services/Soap/u/:version": "unexercised"
+    "POST /services/oauth2/token": "conforming",
+    "POST /services/Soap/u/:version": "conforming"
   },
   "failures": {},
   "unrouted": [],
