@@ -141,5 +141,17 @@ export const guide: SystemGuide = {
       path: '/services/data/v59.0/tooling/query?q=SELECT+Id%2CName%2CApiVersion%2CStatus+FROM+ApexClass',
       label: 'List Apex classes (Tooling API query)',
     },
+    {
+      id: 'ui-record',
+      method: 'GET',
+      path: '/services/data/v59.0/ui-api/records/001000000000001AAA?fields=Account.Name,Account.Industry',
+      label: 'Get a record with UI API (field values ready for display)',
+    },
+    {
+      id: 'reports',
+      method: 'GET',
+      path: '/services/data/v59.0/analytics/reports',
+      label: 'List recently viewed reports',
+    },
   ],
 };

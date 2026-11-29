@@ -2,8 +2,8 @@
   "$comment": "Generated from src/systems/*/conformance.json by `pnpm test:conformance -- --update-baseline`; do not edit by hand. Mock coverage = spec operations the guide examples exercised / every operation in the adaptor's openapi.json.",
   "totals": {
     "systems": 64,
-    "specOperations": 17986,
-    "exercised": 461,
+    "specOperations": 18157,
+    "exercised": 476,
     "percent": 2.6
   },
   "systems": [
@@ -858,17 +858,17 @@
     {
       "system": "salesforce",
       "adaptor": "salesforce",
-      "specOperations": 166,
-      "exercised": 4,
-      "percent": 2.4,
-      "routes": 10,
-      "verified": 4,
+      "specOperations": 337,
+      "exercised": 19,
+      "percent": 5.6,
+      "routes": 19,
+      "verified": 19,
       "counts": {
-        "conforming": 4,
+        "conforming": 19,
         "deviating": 0,
         "unchecked": 0,
         "failing": 0,
-        "unexercised": 6
+        "unexercised": 0
       }
     },
     {

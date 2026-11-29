@@ -37,6 +37,12 @@ const SOBJECT_PREFIXES = new Map<string, string>([
   ['Task', '00T'],
 ]);
 
+/** Reports GET /analytics/reports lists (report ids start with 00O). */
+const REPORTS = [
+  { id: '00O000000000001AAA', name: 'Open Cases by Owner' },
+  { id: '00O000000000002AAA', name: 'New Leads This Month' },
+];
+
 /** Standard invocable actions the mock accepts at /actions/standard/:actionName. */
 const STANDARD_ACTIONS = new Set(['emailSimple', 'chatterPost', 'submit', 'customNotificationAction']);
 
@@ -289,6 +295,55 @@ const plugin: MockSystemPlugin = {
           }),
       );
       return { searchRecords };
+    });
+
+    // --- User Interface API ----------------------------------------------
+    // GET /services/data/vXX.X/ui-api/records/:recordId?fields=Account.Name,...
+    // The record as UI API shapes it: every field as { value, displayValue }.
+    // `fields`/`optionalFields` (Object.Field, comma-separated) narrow the
+    // field set; with neither, every stored field is returned.
+    app.get('/services/data/:ver/ui-api/records/:recordId', async (req, reply) => {
+      const recordId = String((req.params as Record<string, any>).recordId);
+      const query = req.query as Record<string, any>;
+      const hit = dataCollections(store)
+        .map((type) => ({ type, rec: store.get(type, recordId) as Record<string, any> | undefined }))
+        .find((h) => h.rec);
+      if (!hit?.rec) {
+        reply.code(404);
+        return [{ errorCode: 'NOT_FOUND', message: 'The requested resource does not exist' }];
+      }
+      const { attributes: _a, ...stored } = hit.rec;
+      const wanted = [query.fields, query.optionalFields]
+        .filter(Boolean)
+        .flatMap((v) => String(v).split(','))
+        .map((f) => f.trim().split('.').pop()!)
+        .filter(Boolean);
+      const names = wanted.length ? wanted.filter((n) => n in stored) : Object.keys(stored);
+      const now = new Date().toISOString();
+      return {
+        apiName: hit.type,
+        childRelationships: {},
+        fields: Object.fromEntries(names.map((n) => [n, { displayValue: null, value: stored[n] ?? null }])),
+        id: recordId,
+        lastModifiedById: '005000000000001AAA',
+        lastModifiedDate: now,
+        recordTypeId: null,
+        systemModstamp: now,
+      };
+    });
+
+    // --- Reports and Dashboards REST API ---------------------------------
+    // GET /services/data/vXX.X/analytics/reports — the reports the user most
+    // recently viewed, each with links to describe and run it.
+    app.get('/services/data/:ver/analytics/reports', async (req) => {
+      const ver = String((req.params as Record<string, any>).ver);
+      return REPORTS.map(({ id, name }) => ({
+        name,
+        id,
+        url: `/services/data/${ver}/analytics/reports/${id}`,
+        describeUrl: `/services/data/${ver}/analytics/reports/${id}/describe`,
+        instancesUrl: `/services/data/${ver}/analytics/reports/${id}/instances`,
+      }));
     });
 
     // --- Tooling API -----------------------------------------------------
