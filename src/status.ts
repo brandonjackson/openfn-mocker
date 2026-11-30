@@ -21,6 +21,7 @@ import {
   type LedgerSummary,
   type RouteState,
 } from './conformance-ledger.js';
+import { readSpecSource, specUrl } from './specs.js';
 import { FAVICON_B64, FOOTER, STYLES, esc, navbar } from './sandbox.js';
 import { adaptorCatalog, type CatalogEntry, type CatalogKind } from './adaptor-catalog.js';
 
@@ -201,7 +202,9 @@ function renderDetail(s: SystemStatus): string {
   const parts = [
     `<p class="st-meta">Measured against the <b>${esc(s.adaptor)}</b> spec` +
       (origin ? ` (${esc(origin.note)})` : '') +
-      `. <a href="https://github.com/brandonjackson/openfn-api-specs/tree/main/specs/adaptors/${encodeURIComponent(s.adaptor)}" target="_blank" rel="noopener">View spec</a></p>`,
+      `. <a href="https://github.com/brandonjackson/openfn-api-specs/tree/main/specs/adaptors/${encodeURIComponent(s.adaptor)}" target="_blank" rel="noopener">View spec</a>` +
+      (readSpecSource(s.name) ? ` · <a href="${esc(specUrl(s.name))}" target="_blank" rel="noopener">openapi.json</a>` : '') +
+      '</p>',
     ...(l.coverage
       ? [
           `<p class="st-meta">Spec coverage: the guide examples exercise <b>${l.coverage.exercised}</b> of the spec's ` +

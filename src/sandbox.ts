@@ -16,6 +16,7 @@
  * the running endpoints directly with no CORS setup.
  */
 
+import { readSpecSource, specUrl } from './specs.js';
 import { plugins } from './systems/index.js';
 import { interpolate, systemVars } from './credentials.js';
 import type { CredentialSpec, CredentialFieldSpec, AuthRequirement } from './auth.js';
@@ -150,6 +151,8 @@ export function renderSandboxPage(
       blurb: guide?.blurb ?? 'Mounted mock system.',
       auth: guide?.auth ?? 'any',
       docs: guide?.docs,
+      // Permalink to the vendored OpenAPI spec, when the system carries one (src/specs.ts).
+      openapi: readSpecSource(sys.name) ? specUrl(sys.name) : undefined,
       // Credential comes from the plugin (single source of truth); the sandbox
       // only visualises it and generates ready-to-paste suggestions.
       credential: resolveCredential(plugin?.credential, sys.mountPath, vars),
@@ -755,6 +758,7 @@ const CLIENT_JS = [
   'ov.appendChild(el("p",null,sys.blurb));',
   'var dl=el("ul","doc-links");',
   'if(sys.docs){dl.appendChild(rich("li",null,[link(sys.title+" adaptor docs \\u2197",sys.docs)]));}',
+  'if(sys.openapi){dl.appendChild(rich("li",null,[link(sys.title+" OpenAPI spec (openapi.json)",sys.openapi)]));}',
   'dl.appendChild(rich("li",null,[link("Managing credentials \\u2197","https://docs.openfn.org/documentation/build/credentials")]));',
   'ov.appendChild(dl);',
   'guide.appendChild(setup);guide.appendChild(ov);setupPanel.appendChild(guide);',
