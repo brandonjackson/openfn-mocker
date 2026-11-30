@@ -37,13 +37,13 @@ const ENCOUNTER_TYPES = [
 ];
 
 const CONCEPTS = [
-  { display: 'Weight (kg)', datatype: 'Numeric', conceptClass: 'Finding' },
-  { display: 'Height (cm)', datatype: 'Numeric', conceptClass: 'Finding' },
-  { display: 'Temperature (C)', datatype: 'Numeric', conceptClass: 'Finding' },
-  { display: 'Pulse', datatype: 'Numeric', conceptClass: 'Finding' },
-  { display: 'Systolic blood pressure', datatype: 'Numeric', conceptClass: 'Finding' },
-  { display: 'Diastolic blood pressure', datatype: 'Numeric', conceptClass: 'Finding' },
-  { display: 'Respiratory rate', datatype: 'Numeric', conceptClass: 'Finding' },
+  { display: 'Weight (kg)', datatype: 'Numeric', conceptClass: 'Finding', ciel: '5089' },
+  { display: 'Height (cm)', datatype: 'Numeric', conceptClass: 'Finding', ciel: '5090' },
+  { display: 'Temperature (C)', datatype: 'Numeric', conceptClass: 'Finding', ciel: '5088' },
+  { display: 'Pulse', datatype: 'Numeric', conceptClass: 'Finding', ciel: '5087' },
+  { display: 'Systolic blood pressure', datatype: 'Numeric', conceptClass: 'Finding', ciel: '5085' },
+  { display: 'Diastolic blood pressure', datatype: 'Numeric', conceptClass: 'Finding', ciel: '5086' },
+  { display: 'Respiratory rate', datatype: 'Numeric', conceptClass: 'Finding', ciel: '5242' },
   { display: 'HIV positive', datatype: 'Coded', conceptClass: 'Diagnosis' },
   { display: 'Malaria smear', datatype: 'Coded', conceptClass: 'Test' },
   { display: 'Chief complaint', datatype: 'Text', conceptClass: 'Symptom' },
@@ -111,6 +111,9 @@ export function seed(store: DataStore, _config: SystemConfig): void {
       display: c.display,
       datatype: { uuid: randomUUID(), display: c.datatype },
       conceptClass: { uuid: randomUUID(), display: c.conceptClass },
+      // CIEL SAME-AS mappings for the vitals, so /conceptreferences can
+      // resolve a SOURCE:CODE reference (e.g. CIEL:5089) as a real server does.
+      mappings: 'ciel' in c && c.ciel ? [{ uuid: randomUUID(), display: `CIEL: ${c.ciel}` }] : [],
     });
     conceptRefs.push({ uuid, display: c.display });
   }

@@ -4,8 +4,8 @@
     "origin": "converted"
   },
   "coverage": {
-    "operations": 554,
-    "exercised": 6
+    "operations": 579,
+    "exercised": 15
   },
   "specMounts": [
     {
@@ -15,6 +15,7 @@
   ],
   "routes": {
     "DELETE /ws/rest/v1/*": "conforming",
+    "DELETE /ws/rest/v1/session": "unexercised",
     "GET /ws/fhir2/R4/Condition": "conforming",
     "GET /ws/fhir2/R4/Condition/:id": "conforming",
     "GET /ws/fhir2/R4/Encounter": "conforming",
@@ -24,24 +25,25 @@
     "GET /ws/fhir2/R4/Patient": "conforming",
     "GET /ws/fhir2/R4/Patient/:id": "conforming",
     "GET /ws/rest/v1/*": "conforming",
-    "GET /ws/rest/v1/session": "unchecked",
+    "GET /ws/rest/v1/addresstemplate": "conforming",
+    "GET /ws/rest/v1/conceptreferences": "conforming",
+    "GET /ws/rest/v1/implementationid": "conforming",
+    "GET /ws/rest/v1/localeandthemeconfiguration": "conforming",
+    "GET /ws/rest/v1/loggedinusers": "conforming",
+    "GET /ws/rest/v1/session": "conforming",
+    "GET /ws/rest/v1/visitconfiguration": "conforming",
     "POST /ws/fhir2/R4/Condition": "conforming",
     "POST /ws/fhir2/R4/Encounter": "conforming",
     "POST /ws/fhir2/R4/Observation": "conforming",
     "POST /ws/fhir2/R4/Patient": "conforming",
     "POST /ws/rest/v1/*": "unchecked",
+    "POST /ws/rest/v1/conceptreferences": "conforming",
+    "POST /ws/rest/v1/session": "conforming",
     "PUT /ws/rest/v1/*": "unexercised"
   },
   "failures": {},
   "unrouted": [],
   "deviations": [
-    {
-      "route": "GET /ws/rest/v1/session",
-      "kind": "unknown-operation",
-      "category": "spec-gap",
-      "reason": "OpenMRS serves GET /ws/rest/v1/session from a Spring controller (SessionController1_9), not a resource handler; SwaggerSpecificationCreator only documents resource handlers, so the generated spec never lists it.",
-      "evidence": "https://github.com/openmrs/openmrs-module-webservices.rest/blob/685eedf1b6eef1e6f250aab1bfcf502c37078be8/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs1_9/SessionController1_9.java#L50-L87"
-    },
     {
       "route": "POST /ws/rest/v1/*",
       "kind": "request-schema",

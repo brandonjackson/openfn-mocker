@@ -14,6 +14,28 @@ export const guide: SystemGuide = {
   auth: 'Basic',
   examples: [
     { method: 'GET', path: '/ws/rest/v1/session', label: 'Authenticated session' },
+    {
+      method: 'POST',
+      path: '/ws/rest/v1/session',
+      label: 'Set the session location (and locale)',
+      body: JSON.stringify({ sessionLocation: 'a2f1c6d8-4b7e-4f19-8c3a-6e5d0b9f7a21', locale: 'en_GB' }, null, 2),
+    },
+    {
+      method: 'GET',
+      path: '/ws/rest/v1/conceptreferences?references=CIEL:5089,CIEL:5090',
+      label: 'Resolve concepts by CIEL code (weight, height)',
+    },
+    {
+      method: 'POST',
+      path: '/ws/rest/v1/conceptreferences',
+      label: 'Resolve a long list of concept references',
+      body: JSON.stringify({ references: ['CIEL:5085', 'CIEL:5086', 'CIEL:5087', 'CIEL:5088'] }, null, 2),
+    },
+    { method: 'GET', path: '/ws/rest/v1/visitconfiguration', label: 'Visit configuration' },
+    { method: 'GET', path: '/ws/rest/v1/addresstemplate', label: 'Address template (form layout)' },
+    { method: 'GET', path: '/ws/rest/v1/localeandthemeconfiguration', label: 'Default locale and theme' },
+    { method: 'GET', path: '/ws/rest/v1/implementationid', label: 'Implementation id' },
+    { method: 'GET', path: '/ws/rest/v1/loggedinusers', label: 'Logged-in usernames' },
     { method: 'GET', path: '/ws/rest/v1/patient', label: 'Patient list ({ results, links })' },
     { method: 'GET', path: '/ws/rest/v1/patient?q=Doe', label: 'Search by name / identifier' },
     {
