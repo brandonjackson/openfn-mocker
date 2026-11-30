@@ -5,6 +5,7 @@ import { makeLogLevel, type RequestLog } from './logger.js';
 import { renderSandboxPage, wantsHtml } from './sandbox.js';
 import { buildStatusReport, renderStatusPage } from './status.js';
 import { seedForDataset, DEFAULT_DATASET } from './datasets.js';
+import { registerSpecRoutes } from './specs.js';
 import type { MockerConfig } from './config.js';
 import type { DataStore } from './store.js';
 import type { MockSystemPlugin, SystemConfig } from './systems/types.js';
@@ -111,6 +112,10 @@ export async function buildServer(
       })),
     };
   });
+
+  // Vendored OpenAPI specs at a permalink, /specs/<system>/openapi.json
+  // (src/specs.ts). Served for every shipped system that carries a copy, enabled or not.
+  registerSpecRoutes(app, Object.keys(plugins));
 
   // Root admin API, aggregated across systems.
   app.get('/_admin/systems', async () =>

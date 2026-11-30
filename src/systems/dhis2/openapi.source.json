@@ -1,0 +1,11 @@
+{
+  "repo": "brandonjackson/openfn-api-specs",
+  "commit": "f8d21efead3c0efe2102d7b9ce06124ef4d13ad7",
+  "path": "specs/adaptors/dhis2/openapi.json",
+  "adaptor": "dhis2",
+  "copiedAt": "2026-11-30",
+  "sha256": "ca8e13286aefc5de66e972165f7ebbfa0ad312646ccfb703e468829778c48c67",
+  "openapi": "3.0.0",
+  "title": "DHIS2 API",
+  "version": "2.42"
+}

@@ -51,6 +51,15 @@ used to fetch its OpenAPI at startup to "backfill" event fields, but
 `EventResponse` declares no required fields, so that step backfilled nothing —
 it was dead weight and is gone.)
 
+**One exception, for publishing rather than checking:** a system may carry a
+copy of its spec at `src/systems/<name>/openapi.json` so the mock can serve it
+at the permalink `/specs/<name>/openapi.json` (linked from the sandbox and
+`/status`; index at `/specs`). Today that's dhis2 and opencrvs. The copy is
+written by `node scripts/vendor-spec.mjs <name>`, which records the source
+commit and sha256 in `openapi.source.json`; re-run it to refresh. The copy is
+never used to build responses or to run the conformance check, which still
+reads the dev dependency.
+
 Every system's responses are built from its hand-written `seed.ts` +
 `overrides`. The openfn-api-specs repo is the source of truth for API *shape*
 (see below). Conformance to it is measured by a **yardstick**: of the routes
