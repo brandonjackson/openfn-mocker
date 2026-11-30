@@ -192,21 +192,140 @@ const plugin: MockSystemPlugin = {
       return null;
     };
 
-    // ---- Session (GET /ws/rest/v1/session) -----------------------------
-    // A real controller in OpenMRS (SessionController1_9), not a resource, so
-    // it gets its own static route ahead of the wildcard dispatcher below.
-    const sessionBody = () => ({
-      authenticated: true,
-      sessionId: 'mock-openmrs-session',
-      locale: 'en_GB',
-      user: {
-        uuid: '61bc0a0a-0000-4000-8000-000000000001',
-        display: (config.username as string) || 'admin',
-        username: (config.username as string) || 'admin',
-      },
-    });
+    // ---- Spring controllers (session, configuration, conceptreferences) --
+    // These are plain @Controllers in openmrs-module-webservices.rest, not
+    // resources, so they get static routes ahead of the wildcard dispatcher
+    // below. openfn-api-specs describes them in openmrs/supplement.json.
+    const username = () => (config.username as string) || 'admin';
+    let sessionLocale = 'en_GB';
+    let sessionLocation: string | null = null;
+    const ALLOWED_LOCALES = ['en_GB', 'fr', 'es', 'pt'];
+
+    /** SessionController1_9.get(): user in USER_CUSTOM_REP, refs for location/provider. */
+    const sessionBody = () => {
+      const loc = sessionLocation ? store.get('location', sessionLocation) : undefined;
+      return {
+        authenticated: true,
+        sessionId: 'mock-openmrs-session',
+        locale: sessionLocale,
+        allowedLocales: ALLOWED_LOCALES,
+        user: {
+          uuid: '61bc0a0a-0000-4000-8000-000000000001',
+          display: username(),
+          username: username(),
+          systemId: 'admin',
+          userProperties: { defaultLocale: sessionLocale },
+          person: { uuid: '61bc0a0a-0000-4000-8000-000000000002', display: 'Super User' },
+          privileges: [],
+          roles: [
+            { uuid: '8d94f852-c2cc-11de-8d13-0010c6dffd0f', display: 'System Developer', name: 'System Developer' },
+          ],
+          links: [{ rel: 'self', uri: `http://localhost:${port}/ws/rest/v1/user/61bc0a0a-0000-4000-8000-000000000001` }],
+        },
+        sessionLocation: loc ? toRef(loc, 'location', port) : null,
+        currentProvider: null,
+      };
+    };
 
     app.get('/ws/rest/v1/session', async () => sessionBody());
+
+    // POST /session: set the session locale and/or location, answer as GET does.
+    app.post('/ws/rest/v1/session', async (req, reply) => {
+      const body = (req.body ?? {}) as Record<string, string | undefined>;
+      if (body.locale !== undefined) {
+        if (!ALLOWED_LOCALES.includes(body.locale)) {
+          reply.code(400);
+          return { error: { message: `[ '${body.locale}' is not in the list of allowed locales.]`, code: 'org.openmrs.api.APIException', detail: '' } };
+        }
+        sessionLocale = body.locale;
+      }
+      if (body.sessionLocation !== undefined) {
+        if (!store.get('location', body.sessionLocation)) {
+          reply.code(400);
+          return { error: { message: `[ '${body.sessionLocation}' is not the UUID of any location.]`, code: 'org.openmrs.api.APIException', detail: '' } };
+        }
+        sessionLocation = body.sessionLocation;
+      }
+      return sessionBody();
+    });
+
+    // DELETE /session: log out (204). Basic auth re-authenticates the next call.
+    app.delete('/ws/rest/v1/session', async (_req, reply) => {
+      sessionLocation = null;
+      reply.code(204);
+      return null;
+    });
+
+    app.get('/ws/rest/v1/loggedinusers', async () => [username()]);
+
+    app.get('/ws/rest/v1/implementationid', async () => ({
+      name: 'OpenFn Mock',
+      description: 'OpenMRS mock served by openfn-mocker',
+      implementationId: 'OPENFNMOCK',
+      passphrase: 'mock-passphrase',
+    }));
+
+    app.get('/ws/rest/v1/localeandthemeconfiguration', async () => ({
+      defaultLocale: 'en_GB',
+      defaultTheme: 'green',
+    }));
+
+    app.get('/ws/rest/v1/visitconfiguration', async () => ({
+      encounterVisitsAssignmentHandler: 'org.openmrs.api.handler.ExistingOrNewVisitAssignmentHandler',
+      enableVisits: true,
+      startAutoCloseVisitsTask: false,
+      visitTypesToAutoClose: [],
+    }));
+
+    // AddressTemplateController2_0: the default (layout.address.defaults) template.
+    app.get('/ws/rest/v1/addresstemplate', async () => ({
+      displayName: 'Default address format',
+      codeName: 'default',
+      country: null,
+      lines: [
+        [{ isToken: 'IS_ADDR_TOKEN', displayText: 'Address', codeName: 'address1', displaySize: '40' }],
+        [{ isToken: 'IS_ADDR_TOKEN', displayText: 'City/Village', codeName: 'cityVillage', displaySize: '10' },
+         { isToken: 'IS_ADDR_TOKEN', displayText: 'Country', codeName: 'country', displaySize: '10' }],
+      ],
+      lineByLineFormat: ['address1', 'cityVillage country'],
+      nameMappings: { address1: 'Address', cityVillage: 'City/Village', country: 'Country' },
+      sizeMappings: { address1: '40', cityVillage: '10', country: '10' },
+      elementDefaults: { country: 'Sierra Leone' },
+      elementRegex: {},
+      elementRegexFormats: {},
+      requiredElements: [],
+    }));
+
+    // ConceptReferenceController1_9: resolve uuids and SOURCE:CODE mappings
+    // in one call; unresolved references are simply left out.
+    const resolveConceptReferences = (refs: string[], req: FastifyRequest): Record<string, any> => {
+      const { v } = req.query as Record<string, string | undefined>;
+      const out: Record<string, any> = {};
+      const concepts = store.list('concept') as any[];
+      for (const raw of refs) {
+        const ref = raw.trim();
+        if (!ref) continue;
+        let hit = concepts.find((c) => c.uuid === ref);
+        const idx = ref.indexOf(':');
+        if (!hit && idx > 0 && idx < ref.length - 1) {
+          const label = `${ref.slice(0, idx).toUpperCase()}: ${ref.slice(idx + 1)}`;
+          hit = concepts.find((c) => (c.mappings ?? []).some((m: any) => String(m.display).toUpperCase() === label));
+        }
+        if (hit) out[ref] = v === 'ref' ? toRef(hit, 'concept', port) : hit;
+      }
+      return out;
+    };
+    app.get('/ws/rest/v1/conceptreferences', async (req) => {
+      const { references } = req.query as Record<string, string | undefined>;
+      return resolveConceptReferences(references ? references.split(',') : [], req);
+    });
+    app.post('/ws/rest/v1/conceptreferences', async (req) => {
+      const body = (req.body ?? {}) as Record<string, any>;
+      const refs = Array.isArray(body.references)
+        ? body.references.map(String)
+        : typeof body.references === 'string' ? body.references.split(',') : [];
+      return resolveConceptReferences(refs, req);
+    });
 
     // ---- OpenMRS REST API (/ws/rest/v1/**) -----------------------------
     // A single wildcard dispatcher covers every resource, subresource, id and
