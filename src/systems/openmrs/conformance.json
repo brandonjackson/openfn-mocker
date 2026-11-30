@@ -4,8 +4,8 @@
     "origin": "converted"
   },
   "coverage": {
-    "operations": 554,
-    "exercised": 6
+    "operations": 579,
+    "exercised": 15
   },
   "specMounts": [
     {
@@ -15,6 +15,7 @@
   ],
   "routes": {
     "DELETE /ws/rest/v1/*": "conforming",
+    "DELETE /ws/rest/v1/session": "unexercised",
     "GET /ws/fhir2/R4/Condition": "conforming",
     "GET /ws/fhir2/R4/Condition/:id": "conforming",
     "GET /ws/fhir2/R4/Encounter": "conforming",
@@ -24,12 +25,20 @@
     "GET /ws/fhir2/R4/Patient": "conforming",
     "GET /ws/fhir2/R4/Patient/:id": "conforming",
     "GET /ws/rest/v1/*": "conforming",
-    "GET /ws/rest/v1/session": "unchecked",
+    "GET /ws/rest/v1/addresstemplate": "conforming",
+    "GET /ws/rest/v1/conceptreferences": "conforming",
+    "GET /ws/rest/v1/implementationid": "conforming",
+    "GET /ws/rest/v1/localeandthemeconfiguration": "conforming",
+    "GET /ws/rest/v1/loggedinusers": "conforming",
+    "GET /ws/rest/v1/session": "conforming",
+    "GET /ws/rest/v1/visitconfiguration": "conforming",
     "POST /ws/fhir2/R4/Condition": "conforming",
     "POST /ws/fhir2/R4/Encounter": "conforming",
     "POST /ws/fhir2/R4/Observation": "conforming",
     "POST /ws/fhir2/R4/Patient": "conforming",
     "POST /ws/rest/v1/*": "unchecked",
+    "POST /ws/rest/v1/conceptreferences": "conforming",
+    "POST /ws/rest/v1/session": "conforming",
     "PUT /ws/rest/v1/*": "unexercised"
   },
   "failures": {},
