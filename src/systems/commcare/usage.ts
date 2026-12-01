@@ -21,4 +21,10 @@ export const usage: UsageExample[] = [
     code: "// request() takes the full API path (unlike get(), which prefixes the\n// domain-scoped Data API base for you).\nrequest('GET', '/a/test-project/api/v0.5/case', {}, { offset: 0, limit: 20 });", apiRef: "ex0" },
   { fn: "bulk", signature: "bulk(type, data, params)", description: "Bulk-upload case-data or lookup-table records to CommCare as an XLSX import.",
     code: "bulk('case-data', [{ name: 'Jane Doe', phone: '0000000' }], {\n  case_type: 'patient', search_field: 'external_id', create_new_cases: 'on',\n});" },
+  { fn: "http.get", signature: "http.get(path, params = {}, callback)", description: "GET any current CommCare API. A relative path is prefixed with /a/{domain}/api/; `paginate: true` follows the Case API v2 cursor (or the Tastypie `meta.next`) and collects every page into state.data.",
+    code: "http.get('case/v2/', { case_type: 'patient', limit: 2, paginate: true });", apiRef: "case-v2-list" },
+  { fn: "http.post", signature: "http.post(path, data, params = {})", description: "POST JSON to any current CommCare API, here creating a case through Case API v2.",
+    code: "http.post('case/v2/', {\n  case_type: 'patient',\n  case_name: 'Mariama Bangura',\n  owner_id: 'owner-clinic-001',\n  external_id: 'PAT-0100',\n  properties: { age: '31', village: 'Ngelehun' },\n});", apiRef: "case-v2-create" },
+  { fn: "http.request", signature: "http.request(method, path, body, params = {})", description: "Any method against any current CommCare API, here an upsert by external id through Case API v2.",
+    code: "http.request('PUT', 'case/v2/ext/PAT-0200/', {\n  case_type: 'patient',\n  case_name: 'Sorie Koroma',\n  owner_id: 'owner-clinic-002',\n});", apiRef: "case-v2-upsert-ext" },
 ];

@@ -117,7 +117,8 @@ describe('commcare (v0.5 Data API, Tastypie envelope)', () => {
     expect(apps.json().objects[0].name).toBe('Patient Registration App');
 
     const locs = await app.inject({ method: 'GET', url: '/a/test-project/api/v0.5/location/' });
-    expect(locs.json().objects.length).toBe(2);
+    expect(locs.json().objects.length).toBe(3);
+    expect(locs.json().objects[0].location_type).toMatch(/\/location_type\/1\/$/);
 
     const one = await app.inject({ method: 'GET', url: '/a/test-project/api/v0.5/location/loc-002/' });
     expect(one.statusCode).toBe(200);
@@ -168,5 +169,134 @@ describe('commcare (v0.5 Data API, Tastypie envelope)', () => {
     });
     expect(fixapi.statusCode).toBe(200);
     expect(fixapi.json().message).toBeTruthy();
+  });
+});
+
+describe('commcare (current APIs: Case v2, Location v2, bulk form actions)', () => {
+  const API = '/a/test-project/api';
+
+  it('Case API v2: lists cases cursor-paged; next is a full URL carrying filters and cursor', async () => {
+    const { app } = await boot();
+    const first = await app.inject({ method: 'GET', url: `${API}/case/v2/?case_type=patient&limit=2` });
+    expect(first.statusCode).toBe(200);
+    const body = first.json();
+    expect(body.matching_records).toBe(5);
+    expect(body.cases.map((c: any) => c.case_id)).toEqual(['case-0001', 'case-0002']);
+    expect(body.cases[0]).toMatchObject({ case_name: 'Jane Doe', external_id: 'PAT-0001', domain: 'test-project' });
+    expect(body.cases[0].properties).not.toHaveProperty('case_name');
+    const next = new URL(body.next);
+    expect(next.searchParams.get('case_type')).toBe('patient');
+    const second = await app.inject({ method: 'GET', url: next.pathname + next.search });
+    expect(second.json().cases.map((c: any) => c.case_id)).toEqual(['case-0003', 'case-0004']);
+  });
+
+  it('Case API v2: get by id, by comma-separated ids, by external id; bulk-fetch returns stubs for misses', async () => {
+    const { app } = await boot();
+    expect((await app.inject({ method: 'GET', url: `${API}/case/v2/case-0002` })).json().case_name).toBe('John Smith');
+    const many = (await app.inject({ method: 'GET', url: `${API}/case/v2/case-0001,case-9999` })).json();
+    expect(many).toMatchObject({ matching_records: 1, missing_records: 1 });
+    expect((await app.inject({ method: 'GET', url: `${API}/case/v2/ext/PAT-0003/` })).json().case_id).toBe('case-0003');
+    expect((await app.inject({ method: 'GET', url: `${API}/case/v2/ext/NOPE/` })).statusCode).toBe(404);
+    const bulk = await app.inject({
+      method: 'POST',
+      url: `${API}/case/v2/bulk-fetch/`,
+      payload: { case_ids: ['case-0001'], external_ids: ['NOPE'] },
+    });
+    expect(bulk.json().cases[1]).toEqual({ external_id: 'NOPE', error: 'not found' });
+  });
+
+  it('Case API v2: create, update and upsert write a form and are visible through v0.5', async () => {
+    const { app } = await boot();
+    const created = await app.inject({
+      method: 'POST',
+      url: `${API}/case/v2/`,
+      payload: { case_type: 'patient', case_name: 'New Person', owner_id: 'o1', external_id: 'PAT-0100' },
+    });
+    expect(created.statusCode).toBe(200);
+    const { xform_id, case: c } = created.json();
+    expect(xform_id).toBeTruthy();
+    const legacy = await app.inject({ method: 'GET', url: `${API}/v0.5/case/${c.case_id}/` });
+    expect(legacy.json().properties.case_name).toBe('New Person');
+
+    const missing = await app.inject({ method: 'POST', url: `${API}/case/v2/`, payload: { case_type: 'patient' } });
+    expect(missing.statusCode).toBe(400);
+
+    const updated = await app.inject({ method: 'PUT', url: `${API}/case/v2/case-0002`, payload: { properties: { village: 'Makeni' } } });
+    expect(updated.json().case.properties).toMatchObject({ village: 'Makeni', first_name: 'John' });
+
+    const upsert = await app.inject({
+      method: 'PUT',
+      url: `${API}/case/v2/`,
+      payload: [
+        { external_id: 'PAT-0001', properties: { age: '29' } },
+        { external_id: 'PAT-0300', case_type: 'patient', case_name: 'Hawa', owner_id: 'o1' },
+      ],
+    });
+    const cases = upsert.json().cases;
+    expect(cases[0]).toMatchObject({ case_id: 'case-0001', properties: { age: '29' } });
+    expect(cases[1].external_id).toBe('PAT-0300');
+  });
+
+  it('Location API v1 (v0.5) is read-only; v2 creates, updates and bulk-upserts atomically', async () => {
+    const { app } = await boot();
+    expect((await app.inject({ method: 'POST', url: `${API}/v0.5/location/`, payload: { name: 'X' } })).statusCode).toBe(405);
+
+    const facilities = (await app.inject({ method: 'GET', url: `${API}/location/v2/?location_type_code=facility` })).json();
+    expect(facilities.objects.map((l: any) => l.name)).toEqual(['Ngelehun CHC', 'Bo Government Hospital']);
+    expect(facilities.objects[0]).toMatchObject({ parent_location_id: 'loc-002', location_type_name: 'Facility' });
+
+    const created = await app.inject({
+      method: 'POST',
+      url: `${API}/location/v2/`,
+      payload: { name: 'Tikonko CHC', location_type_code: 'facility', parent_location_id: 'loc-002' },
+    });
+    expect(created.statusCode).toBe(201);
+    expect(created.json().site_code).toBe('tikonko_chc');
+
+    const bad = await app.inject({ method: 'POST', url: `${API}/location/v2/`, payload: { name: 'Y', location_type_code: 'facility', external_id: 'e' } });
+    expect(bad.statusCode).toBe(400);
+    expect(bad.json().error).toMatch(/Invalid fields/);
+
+    // Atomic: the second item fails, so the first is not created either.
+    const failing = await app.inject({
+      method: 'PATCH',
+      url: `${API}/location/v2/`,
+      payload: { objects: [{ name: 'Gerihun CHP', location_type_code: 'facility' }, { location_id: 'nope', name: 'Z' }] },
+    });
+    expect(failing.statusCode).toBe(400);
+    expect((await app.inject({ method: 'GET', url: `${API}/location/v2/?name=Gerihun%20CHP` })).json().objects).toHaveLength(0);
+
+    const ok = await app.inject({
+      method: 'PATCH',
+      url: `${API}/location/v2/`,
+      payload: { objects: [{ name: 'Gerihun CHP', location_type_code: 'facility' }, { location_id: 'loc-001', latitude: '8.1' }] },
+    });
+    expect(ok.statusCode).toBe(202);
+    expect(ok.json()[1]).toBe('loc-001');
+    expect((await app.inject({ method: 'GET', url: `${API}/location/v2/loc-001/` })).json().latitude).toBe('8.1');
+  });
+
+  it('bulk form action: archives forms, reports skips, and is pollable', async () => {
+    const { app } = await boot();
+    const start = await app.inject({
+      method: 'POST',
+      url: `${API}/form/v1/bulk-action/`,
+      payload: { action: 'archive', form_ids: ['form-0003', 'form-9999', 'form-0003'] },
+    });
+    expect(start.statusCode).toBe(202);
+    const job = start.json();
+    expect(job).toMatchObject({ action: 'archive', status: 'pending', requested: 2 });
+    const url = new URL(job.status_url);
+    const done = (await app.inject({ method: 'GET', url: url.pathname })).json();
+    expect(done).toMatchObject({ status: 'complete', succeeded: 1, skipped: { not_found: ['form-9999'] } });
+    const forms = (await app.inject({ method: 'GET', url: `${API}/v0.5/form/` })).json();
+    expect(forms.objects.map((f: any) => f.id)).not.toContain('form-0003');
+
+    const del = await app.inject({ method: 'POST', url: `${API}/form/v1/bulk-action/`, payload: { action: 'delete', form_ids: ['form-0001'] } });
+    const delJob = (await app.inject({ method: 'GET', url: new URL(del.json().status_url).pathname })).json();
+    expect(delJob.skipped).toEqual({ not_archived: ['form-0001'] });
+
+    expect((await app.inject({ method: 'POST', url: `${API}/form/v1/bulk-action/`, payload: { action: 'nuke', form_ids: ['a'] } })).statusCode).toBe(400);
+    expect((await app.inject({ method: 'GET', url: `${API}/form/v1/bulk-action/0000/` })).statusCode).toBe(404);
   });
 });

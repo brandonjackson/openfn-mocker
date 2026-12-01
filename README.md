@@ -765,7 +765,7 @@ Each system implements the API surface its OpenFn adaptor actually calls (see [`
 - **dhis2** — the new Tracker API (`POST/GET /api/tracker`), `/api/analytics`, `/api/schemas`, `/api/resourceTypes`, an optional `/api/{version}/` segment, and CRUD (list/get/create/PUT/PATCH/DELETE) for any resource type, alongside the classic tracker/metadata/dataValueSets endpoints. List responses use `{ pager, "<resourceType>": [...] }`; writes return an ImportSummary envelope.
 - **fhir** — searchset Bundles, reads, transaction/batch Bundles on `POST /fhir`, the `/metadata` CapabilityStatement, resource `_history`, and a `Claim` for `getClaim()`; errors come back as OperationOutcome.
 - **openmrs** — a generic REST API (any resource name, subresources like `patient/{uuid}/identifier`, POST-to-uuid updates, `?purge` delete, `startIndex`/`limit` paging), `/ws/rest/v1/session`, and a FHIR R4 module (Patient/Encounter/Observation/Condition); each seed patient is mirrored as both a REST record and a FHIR resource sharing one UUID.
-- **commcare** — the Tastypie `{ meta, objects }` Data API for any v0.5 resource (case/form/user/application/location), the configurable-report endpoint, the OpenRosa XML receiver, and the Excel/lookup-table bulk-upload endpoints. Note `fetchReportData(reportId, params, postUrl)`: the adaptor (via `language-common`) refuses an absolute `postUrl` whose origin differs from the credential's `hostUrl` and throws `BASE_URL_MISMATCH`, so point `postUrl` at a **relative, same-origin** path (e.g. `/a/test-project/api/v0.5/case/`), not an external `https://…` URL.
+- **commcare** — the Tastypie `{ meta, objects }` Data API for any v0.5 resource (case/form/user/application/location, with location read-only as in CommCare), the current APIs the adaptor's `http.get`/`http.post`/`http.request` reach (Case API v2 with cursor paging, create/update/upsert and bulk fetch; Location API v2 with atomic bulk PATCH; bulk form archive/unarchive/delete jobs), the configurable-report endpoint, the OpenRosa XML receiver, and the Excel/lookup-table bulk-upload endpoints. Note `fetchReportData(reportId, params, postUrl)`: the adaptor (via `language-common`) refuses an absolute `postUrl` whose origin differs from the credential's `hostUrl` and throws `BASE_URL_MISMATCH`, so point `postUrl` at a **relative, same-origin** path (e.g. `/a/test-project/api/v0.5/case/`), not an external `https://…` URL.
 - **kobotoolbox** — `getForms` (`?asset_type=`), `getSubmissions` (`?query=`/`?sort=`), `getDeploymentInfo`, and generic `http.*` asset/data operations (create/update/delete, deploy, bulk data PATCH); reads use the DRF `{ count, next, previous, results }` envelope.
 - **primero** — token exchange, cases, case referrals (`GET/POST/PATCH .../referrals`), and the forms/lookups/locations reference data, in a `{ data, metadata }` envelope with business fields nested under `data`.
 - **godata** — token login (`POST /users/login`), then bare-array (no envelope) list/get/create/update for outbreaks, outbreak-scoped cases and contacts, locations and reference-data, with the JSON Loopback `?filter=` query the `get*`/`upsert*` helpers depend on.
@@ -1299,13 +1299,16 @@ box:
   resolves to. This needs a fix in `language-common` upstream; nothing on the
   mock side can work around it.
 - **CommCare bulk uploads (`submitXls` / `bulk`).** These upload a spreadsheet as
-  `multipart/form-data` built from a `FormData`/`Blob`. The stock adaptor sends it
-  through `@openfn/language-common`'s low-level undici `request`, which (unlike
-  `fetch`) doesn't serialize a `FormData` body — the request never leaves the
-  client, so it stalls on a client-side timeout (~80s) and aborts with `Client
-  Timeout`. The mock itself handles a correctly-serialized multipart POST fine;
-  the fix is upstream in the adaptor's multipart send path. Until then these two
-  examples fail fast in `pnpm test:usage`.
+  `multipart/form-data` built from a `FormData`/`Blob`. Up to adaptor 4.1.x they
+  stalled on a ~80s client timeout, because `@openfn/language-common`'s low-level
+  undici `request` doesn't serialize a `FormData` body. With 4.3.4 the CLI run
+  instead aborts at once inside the operation with `TypeError: action is not a
+  function`, while importing the same `dist/index.js` in plain Node and calling
+  `submitXls(...)(state)` gets as far as the network. So the fault is in how the
+  operation runs under the OpenFn runtime, not in the mock. The mock handles a
+  correctly serialized multipart POST to both upload endpoints (the sandbox
+  examples exercise them). The fix is upstream in the adaptor. Until then these
+  two examples fail fast in `pnpm test:usage`.
 - **sunbird-rc can't be loaded by the OpenFn runtime.** `@openfn/language-sunbird-rc`
   (confirmed against 1.1.2 and still in 1.1.3) is published as ESM (`"type": "module"`, runtime entry `dist/index.js`) but
   esbuild bundled `undici` into it and left CommonJS-style dynamic requires
