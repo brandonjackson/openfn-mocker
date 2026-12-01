@@ -4,6 +4,7 @@ import type { SystemConfig } from '../types.js';
 
 export const DEFAULT_DOMAIN = 'test-project';
 export const DEFAULT_APP_ID = 'app-001';
+export const BULK_JOB_ID = '5f0c3a9e2b7d4e1fa6c8d9b0e1f2a3b4';
 const PATIENT_XMLNS = 'http://openrosa.org/formdesigner/PATIENT-REG-FORM';
 
 /** Build a CommCare case object (v0.5 Data API shape). */
@@ -112,6 +113,7 @@ export function seed(store: DataStore, config: SystemConfig): void {
         village: p.village,
         dob: null,
         sex: i % 2 === 0 ? 'female' : 'male',
+        external_id: `PAT-${String(i + 1).padStart(4, '0')}`,
       },
     });
     store.create('cases', c.case_id, c);
@@ -167,15 +169,105 @@ export function seed(store: DataStore, config: SystemConfig): void {
     resource_uri: `/a/${domain}/api/v0.5/application/${appId}/`,
   });
 
-  // Locations (GET /a/{domain}/api/v0.5/location/).
+  // Location hierarchy: district > facility. One record per location serves
+  // both Location API v1 (v0.5/location/) and v2 (location/v2/); see current-api.ts.
+  const types = [
+    { id: 1, name: 'District', code: 'district', parent_type: null },
+    { id: 2, name: 'Facility', code: 'facility', parent_type: 1 },
+  ];
+  for (const t of types) {
+    store.create('location_type', String(t.id), {
+      id: t.id,
+      domain,
+      name: t.name,
+      code: t.code,
+      parent: t.parent_type ? `/a/${domain}/api/v0.5/location_type/${t.parent_type}/` : null,
+      administrative: t.code === 'district',
+      shares_cases: t.code === 'facility',
+      view_descendants: t.code === 'district',
+      resource_uri: `/a/${domain}/api/v0.5/location_type/${t.id}/`,
+    });
+  }
+  const created = new Date(Date.now() - 30 * 86_400_000).toISOString();
   const locations = [
-    { location_id: 'loc-001', name: 'Ngelehun CHC', site_code: 'ngelehun', location_type: 'facility' },
-    { location_id: 'loc-002', name: 'Bo District', site_code: 'bo', location_type: 'district' },
+    { id: 1, location_id: 'loc-002', name: 'Bo District', site_code: 'bo', type: 1, parent: '', lat: '7.9640', lon: '-11.7380', data: { population: '575478' } },
+    { id: 2, location_id: 'loc-001', name: 'Ngelehun CHC', site_code: 'ngelehun', type: 2, parent: 'loc-002', lat: '8.1040', lon: '-11.5220', data: { facility_level: 'CHC' } },
+    { id: 3, location_id: 'loc-003', name: 'Bo Government Hospital', site_code: 'bo_gh', type: 2, parent: 'loc-002', lat: null, lon: null, data: { facility_level: 'Hospital' } },
   ];
   for (const loc of locations) {
     store.create('location', loc.location_id, {
-      ...loc,
-      resource_uri: `/a/${domain}/api/v0.5/location/${loc.location_id}/`,
+      id: loc.id,
+      domain,
+      location_id: loc.location_id,
+      name: loc.name,
+      site_code: loc.site_code,
+      external_id: null,
+      created_at: created,
+      last_modified: created,
+      latitude: loc.lat,
+      longitude: loc.lon,
+      location_data: loc.data,
+      location_type_id: loc.type,
+      parent_location_id: loc.parent,
     });
   }
+
+  // Groups (GET /a/{domain}/api/v0.5/group/).
+  store.create('group', 'group-0001', {
+    id: 'group-0001',
+    domain,
+    name: 'Ngelehun field team',
+    case_sharing: true,
+    reporting: true,
+    metadata: {},
+    path: [],
+    users: ['user-fieldworker-01', 'user-clinic-02'],
+    resource_uri: `/a/${domain}/api/v0.5/group/group-0001/`,
+  });
+
+  // Lookup tables and rows (GET /a/{domain}/api/v0.5/lookup_table[_item]/).
+  store.create('lookup_table', 'lt-facilities', {
+    id: 'lt-facilities',
+    tag: 'facilities',
+    is_global: true,
+    description: 'Referral facilities',
+    fields: [
+      { field_name: 'code', properties: [] },
+      { field_name: 'name', properties: [] },
+    ],
+    resource_uri: `/a/${domain}/api/v0.5/lookup_table/lt-facilities/`,
+  });
+  [
+    ['lti-0001', 'NGL', 'Ngelehun CHC'],
+    ['lti-0002', 'BGH', 'Bo Government Hospital'],
+  ].forEach(([id, code, name], i) => {
+    store.create('lookup_table_item', id, {
+      id,
+      data_type_id: 'lt-facilities',
+      fields: {
+        code: { field_list: [{ field_value: code, properties: {} }] },
+        name: { field_list: [{ field_value: name, properties: {} }] },
+      },
+      item_attributes: {},
+      sort_key: i,
+      resource_uri: `/a/${domain}/api/v0.5/lookup_table_item/${id}/`,
+    });
+  });
+
+  // A finished bulk form action job (GET /a/{domain}/api/form/v1/bulk-action/{id}/).
+  const jobAt = new Date(Date.now() - 2 * 3_600_000).toISOString();
+  store.create('bulk_form_jobs', BULK_JOB_ID, {
+    id: BULK_JOB_ID,
+    domain,
+    action: 'archive',
+    status: 'complete',
+    requested_by: 'admin@example.com',
+    requested: 2,
+    processed: 2,
+    succeeded: 1,
+    skipped: { not_found: ['form-9999'] },
+    created_at: jobAt,
+    started_at: jobAt,
+    completed_at: jobAt,
+  });
 }

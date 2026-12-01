@@ -6,11 +6,14 @@ import { paginate } from '../../engine/response-generator.js';
 import { seed, makeForm, DEFAULT_DOMAIN, DEFAULT_APP_ID } from './seed.js';
 import { usage } from './usage.js';
 import { guide } from './guide.js';
+import { registerCurrentApis } from './current-api.js';
 
 /**
  * CommCare HQ (port 4011). Source system. Domain-scoped v0.5 Data API returning
  * Tastypie-style { meta, objects } list envelopes, plus an OpenRosa form
  * receiver that consumes raw XML and returns an OpenRosaResponse XML document.
+ * The current per-resource APIs the adaptor's `http.*` functions reach (Case
+ * API v2, Location API v2, bulk form actions) live in current-api.ts.
  * Auth is accept-all (handled by createSystemServer).
  */
 
@@ -107,9 +110,9 @@ const plugin: MockSystemPlugin = {
       return found;
     });
 
-    // GET form list — Tastypie envelope.
+    // GET form list — Tastypie envelope. Archived forms are hidden, as in CommCare.
     app.get('/a/:domain/api/v0.5/form/', async (req) => {
-      const forms = store.list('forms');
+      const forms = store.list('forms', (f) => !f.archived);
       const domain = (req.params as Record<string, any>).domain || configuredDomain;
       return tastypie(forms, req, `/a/${domain}/api/v0.5/form/`, 20);
     });
@@ -218,15 +221,23 @@ const plugin: MockSystemPlugin = {
         reply.code(404);
         return { error: 'not found' };
       }
+      // Location API v1 is read-only (Tastypie allowed_methods = ['get']); creating
+      // a location needs Location API v2 (location/v2/, see current-api.ts).
+      if (segs[0] === 'location') {
+        reply.code(405).header('allow', 'GET');
+        return '';
+      }
       const collection = collectionFor(segs[0]);
-      const body = (req.body ?? {}) as Record<string, any>;
-      const idField = segs[0] === 'case' ? 'case_id' : segs[0] === 'location' ? 'location_id' : 'id';
+      const { password: _password, ...body } = (req.body ?? {}) as Record<string, any>;
+      const idField = segs[0] === 'case' ? 'case_id' : 'id';
       const id = body[idField] != null && String(body[idField]).length ? String(body[idField]) : randomUUID();
       const record = { ...body, [idField]: id };
       store.create(collection, id, record);
       reply.code(201);
       return record;
     });
+
+    registerCurrentApis(app, store);
 
     // --- Bulk case/lookup-table upload endpoints (submitXls / bulk) ----
     const bulkResponse = () => ({
