@@ -223,4 +223,194 @@ describe('openmrs (REST + FHIR hybrid)', () => {
     expect(cond.json().total).toBeGreaterThanOrEqual(1);
     expect(cond.json().entry[0].resource.resourceType).toBe('Condition');
   });
+
+  // ---- FHIR2 module behaviours (the `fhir2 *` groups of the openmrs spec) ----
+
+  it('FHIR search pages 10 at a time by default; _count overrides and next links are followable', async () => {
+    for (let i = 0; i < 8; i++) {
+      await app.inject({
+        method: 'POST',
+        url: '/ws/fhir2/R4/Patient',
+        payload: { resourceType: 'Patient', name: [{ family: `Paged${i}` }], gender: 'unknown' },
+      });
+    }
+    const first = (await app.inject({ method: 'GET', url: '/ws/fhir2/R4/Patient' })).json();
+    expect(first.total).toBeGreaterThan(10);
+    expect(first.entry.length).toBe(10);
+    const next = first.link.find((l: any) => l.relation === 'next').url as string;
+    expect(next).toContain('/ws/fhir2/R4?_getpages=');
+    expect(next).toContain('_getpagesoffset=10');
+
+    // Walk every page the way the adaptor does: base URL + the link's query string.
+    const seen = new Set<string>(first.entry.map((e: any) => e.resource.id));
+    let url: string | undefined = next;
+    while (url) {
+      const query: string = url.slice(url.indexOf('?'));
+      const pageRes = await app.inject({ method: 'GET', url: `/ws/fhir2/R4${query}` });
+      expect(pageRes.statusCode).toBe(200);
+      const body: any = pageRes.json();
+      expect(body.type).toBe('searchset');
+      body.entry.forEach((e: any) => seen.add(e.resource.id));
+      url = body.link.find((l: any) => l.relation === 'next')?.url as string | undefined;
+    }
+    expect(seen.size).toBe(first.total);
+
+    const small = (await app.inject({ method: 'GET', url: '/ws/fhir2/R4/Patient?_count=2' })).json();
+    expect(small.entry.length).toBe(2);
+  });
+
+  it('FHIR paging rejects a bare base URL (400) and an unknown search id (410)', async () => {
+    expect((await app.inject({ method: 'GET', url: '/ws/fhir2/R4' })).statusCode).toBe(400);
+    const gone = await app.inject({ method: 'GET', url: '/ws/fhir2/R4?_getpages=not-a-search' });
+    expect(gone.statusCode).toBe(410);
+    expect(gone.json().resourceType).toBe('OperationOutcome');
+  });
+
+  it('FHIR search filters by the parameters the module supports and 400s on unknown ones', async () => {
+    const byId = (await app.inject({ method: 'GET', url: '/ws/fhir2/R4/Patient?identifier=MRN-001' })).json();
+    expect(byId.total).toBe(1);
+    expect(byId.entry[0].resource.identifier[0].value).toBe('MRN-001');
+
+    const bySystem = (
+      await app.inject({ method: 'GET', url: '/ws/fhir2/R4/Patient?identifier=http://openmrs.org/identifier/OpenMRS-ID|MRN-002' })
+    ).json();
+    expect(bySystem.total).toBe(1);
+
+    const women = (await app.inject({ method: 'GET', url: '/ws/fhir2/R4/Patient?gender=female&family=kam' })).json();
+    expect(women.total).toBeGreaterThanOrEqual(1);
+    women.entry.forEach((e: any) => {
+      expect(e.resource.gender).toBe('female');
+      expect(e.resource.name[0].family.toLowerCase().startsWith('kam')).toBe(true);
+    });
+
+    const patientId = byId.entry[0].resource.id;
+    const obs = (await app.inject({ method: 'GET', url: `/ws/fhir2/R4/Observation?patient=${patientId}&code=29463-7` })).json();
+    expect(obs.total).toBeGreaterThanOrEqual(1);
+    obs.entry.forEach((e: any) => expect(e.resource.subject.reference).toBe(`Patient/${patientId}`));
+    const none = (await app.inject({ method: 'GET', url: `/ws/fhir2/R4/Observation?patient=${patientId}&code=0000-0` })).json();
+    expect(none.total).toBe(0);
+
+    const bad = await app.inject({ method: 'GET', url: '/ws/fhir2/R4/Patient?shoeSize=42' });
+    expect(bad.statusCode).toBe(400);
+    expect(bad.json().issue[0].diagnostics).toContain('shoeSize');
+  });
+
+  it('FHIR POST {Type}/_search takes the parameters as a form body', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/ws/fhir2/R4/Patient/_search',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      payload: 'identifier=MRN-003',
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().total).toBe(1);
+    expect((await app.inject({ method: 'POST', url: '/ws/fhir2/R4/Nope/_search' })).statusCode).toBe(404);
+  });
+
+  it('FHIR update, patch and delete follow the module: id checks, patch formats, 410 after delete', async () => {
+    const created = (
+      await app.inject({
+        method: 'POST',
+        url: '/ws/fhir2/R4/Patient',
+        payload: { resourceType: 'Patient', name: [{ family: 'Lifecycle' }], gender: 'male' },
+      })
+    ).json();
+    const url = `/ws/fhir2/R4/Patient/${created.id}`;
+
+    const mismatch = await app.inject({ method: 'PUT', url, payload: { resourceType: 'Patient', id: 'someone-else' } });
+    expect(mismatch.statusCode).toBe(400);
+    const missing = await app.inject({ method: 'PUT', url: '/ws/fhir2/R4/Patient/nope', payload: { resourceType: 'Patient', id: 'nope' } });
+    expect(missing.statusCode).toBe(404);
+
+    const put = await app.inject({ method: 'PUT', url, payload: { ...created, gender: 'female' } });
+    expect(put.statusCode).toBe(200);
+    expect(put.json().gender).toBe('female');
+
+    const jsonPatch = await app.inject({
+      method: 'PATCH',
+      url,
+      headers: { 'content-type': 'application/json-patch+json' },
+      payload: JSON.stringify([{ op: 'replace', path: '/gender', value: 'other' }, { op: 'add', path: '/name/0/given', value: ['Pat'] }]),
+    });
+    expect(jsonPatch.statusCode).toBe(200);
+    expect(jsonPatch.json().gender).toBe('other');
+    expect(jsonPatch.json().name[0].given).toEqual(['Pat']);
+
+    const merge = await app.inject({
+      method: 'PATCH',
+      url,
+      headers: { 'content-type': 'application/merge-patch+json' },
+      payload: JSON.stringify({ birthDate: '1990-01-01', gender: null }),
+    });
+    expect(merge.statusCode).toBe(200);
+    expect(merge.json().birthDate).toBe('1990-01-01');
+    expect(merge.json().gender).toBeUndefined();
+    expect(merge.json().id).toBe(created.id);
+
+    const plain = await app.inject({ method: 'PATCH', url, payload: { gender: 'male' } });
+    expect(plain.statusCode).toBe(400);
+
+    const del = await app.inject({ method: 'DELETE', url });
+    expect(del.statusCode).toBe(200);
+    expect(del.json().issue[0].severity).toBe('information');
+    expect(del.json().issue[0].details.coding[0].code).toBe('MSG_DELETED');
+    expect((await app.inject({ method: 'GET', url })).statusCode).toBe(410);
+    expect((await app.inject({ method: 'DELETE', url })).statusCode).toBe(404);
+  });
+
+  it('FHIR $everything returns the patient and what references them; $lastn the newest per code', async () => {
+    const patientId = '1fdaa696-e759-4a7d-a066-f1ae557c151b';
+    const all = (await app.inject({ method: 'GET', url: `/ws/fhir2/R4/Patient/${patientId}/$everything` })).json();
+    expect(all.type).toBe('searchset');
+    expect(all.entry[0].resource.resourceType).toBe('Patient');
+    expect(all.entry[0].search.mode).toBe('match');
+    const types = new Set(all.entry.map((e: any) => e.resource.resourceType));
+    expect(types.has('Encounter')).toBe(true);
+    expect(types.has('Observation')).toBe(true);
+    all.entry.slice(1).forEach((e: any) => {
+      expect(e.search.mode).toBe('include');
+      expect(e.resource.subject.reference).toBe(`Patient/${patientId}`);
+    });
+    expect((await app.inject({ method: 'GET', url: '/ws/fhir2/R4/Patient/nope/$everything' })).statusCode).toBe(404);
+
+    // A newer weight for the same patient: $lastn returns that one only.
+    await app.inject({
+      method: 'POST',
+      url: '/ws/fhir2/R4/Observation',
+      payload: {
+        resourceType: 'Observation',
+        status: 'final',
+        code: { coding: [{ system: 'http://loinc.org', code: '29463-7' }] },
+        subject: { reference: `Patient/${patientId}` },
+        effectiveDateTime: '2099-01-01T00:00:00Z',
+        valueQuantity: { value: 70, unit: 'kg' },
+      },
+    });
+    const last = (await app.inject({ method: 'GET', url: `/ws/fhir2/R4/Observation/$lastn?patient=${patientId}&code=29463-7` })).json();
+    expect(last.total).toBe(1);
+    expect(last.entry[0].resource.valueQuantity.value).toBe(70);
+    const two = (await app.inject({ method: 'GET', url: `/ws/fhir2/R4/Observation/$lastn?patient=${patientId}&max=2` })).json();
+    expect(two.total).toBe(2);
+  });
+
+  it('FHIR /metadata lists the served resource types', async () => {
+    const res = await app.inject({ method: 'GET', url: '/ws/fhir2/R4/metadata' });
+    expect(res.statusCode).toBe(200);
+    const cap = res.json();
+    expect(cap.resourceType).toBe('CapabilityStatement');
+    expect(cap.fhirVersion).toBe('4.0.1');
+    expect(cap.rest[0].resource.map((r: any) => r.type).sort()).toEqual(['Condition', 'Encounter', 'Observation', 'Patient']);
+  });
+});
+
+describe('openmrs auth', () => {
+  it('requires Basic credentials everywhere except the FHIR CapabilityStatement', async () => {
+    const strict = await createSystemServer(openmrs, config, { logLevel: 'silent', autoAuth: false });
+    try {
+      expect((await strict.app.inject({ method: 'GET', url: '/ws/fhir2/R4/Patient' })).statusCode).toBe(401);
+      expect((await strict.app.inject({ method: 'GET', url: '/ws/fhir2/R4/metadata' })).statusCode).toBe(200);
+    } finally {
+      await strict.app.close();
+    }
+  });
 });
