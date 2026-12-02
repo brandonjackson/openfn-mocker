@@ -26,5 +26,5 @@ export const usage: UsageExample[] = [
   { fn: "http.request", signature: "http.request(method, path, options = {})", description: "Send an HTTP request with any method to an OpenMRS REST path.",
     code: "http.request('GET', '/ws/rest/v1/provider', { query: { limit: 10 } });", apiRef: "ex4" },
   { fn: "fhir.get", signature: "fhir.get(path, query, callback)", description: "Query the OpenMRS FHIR R4 module for resources like Patient or Observation.",
-    code: "fhir.get('Observation', { patient: '1fdaa696-...', _count: 50 });", apiRef: "ex6" },
+    code: "fhir.get('Observation', { patient: '1fdaa696-e759-4a7d-a066-f1ae557c151b', _count: 50 });", apiRef: "ex6" },
 ];

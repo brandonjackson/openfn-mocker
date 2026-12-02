@@ -10,7 +10,7 @@ export const guide: SystemGuide = {
   title: 'OpenMRS',
   docs: 'https://docs.openfn.org/adaptors/packages/openmrs-docs',
   blurb:
-    'Medical record system exposed as a generic REST API ({ results, links }) and a FHIR R4 module. Any resource name works (with subresources like patient/{uuid}/identifier), updates POST to the uuid, and the same seeded patients appear in both representations.',
+    'Medical record system exposed as a generic REST API ({ results, links }) and a FHIR R4 module. Any resource name works (with subresources like patient/{uuid}/identifier), updates POST to the uuid, and the same seeded patients appear in both representations. FHIR searches are paged 10 at a time, as on a real server; fhir.get follows the links.',
   auth: 'Basic',
   examples: [
     { method: 'GET', path: '/ws/rest/v1/session', label: 'Authenticated session' },
@@ -180,6 +180,79 @@ export const guide: SystemGuide = {
       method: 'DELETE',
       path: '/ws/rest/v1/patient/5b0c9a8e-2f4d-4e6a-9c1b-7d3e8f2a4b65',
       label: 'Void a patient (destroy(); add ?purge=true to delete): 204',
+    },
+    {
+      method: 'GET',
+      path: '/ws/fhir2/R4/metadata',
+      label: 'FHIR capabilities: resource types, search parameters, operations (no login needed)',
+    },
+    {
+      method: 'GET',
+      path: '/ws/fhir2/R4/Patient?identifier=MRN-001',
+      label: 'FHIR search: find a patient by identifier',
+    },
+    {
+      method: 'GET',
+      path: '/ws/fhir2/R4/Observation?patient=1fdaa696-e759-4a7d-a066-f1ae557c151b&code=29463-7',
+      label: "FHIR search: one patient's weight observations (fhir.get with a query)",
+    },
+    {
+      method: 'GET',
+      path: '/ws/fhir2/R4/Patient?_count=2',
+      label: 'FHIR search, 2 per page: the Bundle carries a `next` link',
+    },
+    {
+      method: 'GET',
+      path: '/ws/fhir2/R4?_getpages=eyJ0eXBlIjoiUGF0aWVudCIsInF1ZXJ5Ijp7fX0&_getpagesoffset=2&_count=2&_bundletype=searchset',
+      label: 'FHIR paging: follow that `next` link (fhir.get does this for you)',
+    },
+    {
+      method: 'POST',
+      path: '/ws/fhir2/R4/Patient/_search',
+      label: 'FHIR search with the parameters in a form body',
+      contentType: 'application/x-www-form-urlencoded',
+      body: 'family=Kamara&gender=female',
+    },
+    {
+      method: 'GET',
+      path: '/ws/fhir2/R4/Patient/1fdaa696-e759-4a7d-a066-f1ae557c151b/$everything',
+      label: 'FHIR $everything: a patient with their encounters, observations and conditions',
+    },
+    {
+      method: 'GET',
+      path: '/ws/fhir2/R4/Observation/$lastn?patient=1fdaa696-e759-4a7d-a066-f1ae557c151b&max=1',
+      label: 'FHIR $lastn: the latest observation per code for a patient',
+    },
+    {
+      method: 'PUT',
+      path: '/ws/fhir2/R4/Patient/1fdaa696-e759-4a7d-a066-f1ae557c151b',
+      label: 'FHIR update: replace a Patient (the body id must match the URL)',
+      body: JSON.stringify(
+        {
+          resourceType: 'Patient',
+          id: '1fdaa696-e759-4a7d-a066-f1ae557c151b',
+          active: true,
+          identifier: [{ system: 'http://openmrs.org/identifier/OpenMRS-ID', value: 'MRN-001' }],
+          name: [{ family: 'Doe', given: ['Jane', 'Mary'] }],
+          gender: 'female',
+          birthDate: '1996-03-15',
+          address: [{ city: 'Bo', country: 'Sierra Leone' }],
+        },
+        null,
+        2
+      ),
+    },
+    {
+      method: 'PATCH',
+      path: '/ws/fhir2/R4/Patient/1fdaa696-e759-4a7d-a066-f1ae557c151b',
+      label: 'FHIR patch: add a phone number with JSON Patch',
+      contentType: 'application/json-patch+json',
+      body: JSON.stringify([{ op: 'add', path: '/telecom', value: [{ system: 'phone', value: '+23276000111' }] }], null, 2),
+    },
+    {
+      method: 'DELETE',
+      path: '/ws/fhir2/R4/Condition/c4d9e1f7-3a2b-4e6c-8d5f-1b7a9e0c2d64',
+      label: 'FHIR delete: 200 with an OperationOutcome; reading it again is 410 Gone',
     },
   ],
 };

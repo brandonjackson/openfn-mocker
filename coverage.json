@@ -2,9 +2,9 @@
   "$comment": "Generated from src/systems/*/conformance.json by `pnpm test:conformance -- --update-baseline`; do not edit by hand. Mock coverage = spec operations the guide examples exercised / every operation in the adaptor's openapi.json.",
   "totals": {
     "systems": 64,
-    "specOperations": 18200,
-    "exercised": 512,
-    "percent": 2.8
+    "specOperations": 18339,
+    "exercised": 532,
+    "percent": 2.9
   },
   "systems": [
     {
@@ -746,13 +746,13 @@
     {
       "system": "openmrs",
       "adaptor": "openmrs",
-      "specOperations": 579,
-      "exercised": 15,
-      "percent": 2.6,
-      "routes": 26,
-      "verified": 23,
+      "specOperations": 718,
+      "exercised": 35,
+      "percent": 4.9,
+      "routes": 34,
+      "verified": 31,
       "counts": {
-        "conforming": 23,
+        "conforming": 31,
         "deviating": 0,
         "unchecked": 1,
         "failing": 0,
