@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { DataStore } from '../../store.js';
 import type { SystemConfig } from '../types.js';
+import { seedRecordApi } from './record-api.js';
 
 /**
  * Primero nests business fields under `data`. Cases/incidents carry both a
@@ -49,6 +50,7 @@ export function makeCase(opts: {
 /** Assemble a full incident record (server fields + nested data). */
 export function makeIncident(opts: {
   seq: number;
+  id?: string;
   owned_by?: string;
   case_id?: string;
   status?: string;
@@ -56,7 +58,7 @@ export function makeIncident(opts: {
 }): Record<string, any> {
   const now = new Date();
   return {
-    id: randomUUID(),
+    id: opts.id ?? randomUUID(),
     incident_id: makeDisplayId('IN', now.getFullYear(), opts.seq),
     status: opts.status ?? 'open',
     owned_by: opts.owned_by ?? 'caseworker1',
@@ -68,6 +70,7 @@ export function makeIncident(opts: {
 
 /** Build a referral record (nested `data`, links to a case via record_id). */
 export function makeReferral(opts: {
+  id?: string;
   caseRecordId: string;
   transitioned_to: string;
   transitioned_by?: string;
@@ -76,9 +79,9 @@ export function makeReferral(opts: {
 }): Record<string, any> {
   const now = new Date();
   return {
-    id: randomUUID(),
+    id: opts.id ?? randomUUID(),
     record_id: opts.caseRecordId,
-    record_type: 'case',
+    record_type: 'Child',
     status: opts.status ?? 'in_progress',
     created_at: now.toISOString(),
     data: {
@@ -154,6 +157,8 @@ export function seed(store: DataStore, _config: SystemConfig): void {
   const incidents = [
     makeIncident({
       seq: 1,
+      // Pinned ids so http.* examples can fetch and link known incidents.
+      id: 'b7e2c4a1-5d3f-4a8e-9b1c-2e6f8a0d4c11',
       owned_by: 'caseworker1',
       case_id: cases[0].case_id,
       data: {
@@ -164,6 +169,7 @@ export function seed(store: DataStore, _config: SystemConfig): void {
     }),
     makeIncident({
       seq: 2,
+      id: 'c3f9a2d8-7e41-4b6c-a05d-91e8b2c7f6a4',
       owned_by: 'caseworker1',
       case_id: cases[2].case_id,
       data: {
@@ -178,7 +184,7 @@ export function seed(store: DataStore, _config: SystemConfig): void {
 
   // Referrals linked to seeded cases (getReferrals / withReferrals).
   const referrals = [
-    makeReferral({ caseRecordId: cases[0].id, transitioned_to: 'social_worker2', notes: 'Home visit needed.' }),
+    makeReferral({ id: 'd5a8e1f0-2b6c-4f3d-8e7a-1c9b0f4e2d65', caseRecordId: cases[0].id, transitioned_to: 'social_worker2', notes: 'Home visit needed.' }),
     makeReferral({ caseRecordId: cases[2].id, transitioned_to: 'health_worker1', notes: 'Medical assessment.' }),
   ];
   for (const ref of referrals) store.create('referrals', ref.id, ref);
@@ -223,4 +229,7 @@ export function seed(store: DataStore, _config: SystemConfig): void {
     { id: 3, code: 'SL0101', type: 'district', name: { en: 'Bo' }, admin_level: 2, hierarchy_path: 'SL.SL01.SL0101' },
   ];
   for (const loc of locations) store.create('locations', String(loc.id), loc);
+
+  // Attachments and a flag on the pinned case; agencies and users.
+  seedRecordApi(store, cases[0].id);
 }

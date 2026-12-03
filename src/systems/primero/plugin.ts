@@ -5,6 +5,7 @@ import type { DataStore } from '../../store.js';
 import { seed, makeDisplayId, makeReferral } from './seed.js';
 import { usage } from './usage.js';
 import { guide } from './guide.js';
+import { registerRecordApi, primeroError } from './record-api.js';
 
 /**
  * Primero (port 4017) — child protection case management.
@@ -117,7 +118,7 @@ const plugin: MockSystemPlugin = {
   // Primero exchanges credentials for a bearer token at POST /api/v2/tokens,
   // then sends that token on every other call. The token endpoint itself must
   // stay open (you call it before you have a token); everything else requires it.
-  auth: { required: true, schemes: ['bearer', 'token'], exemptPaths: ['/api/v2/tokens'] },
+  auth: { required: true, schemes: ['bearer', 'token'], exemptPaths: ['/api/v2/tokens', '/health'] },
   credential: {
     type: 'userpass',
     authHeader: { scheme: 'bearer', value: 'mock_primero_token' },
@@ -145,8 +146,7 @@ const plugin: MockSystemPlugin = {
       const id = String((req.params as Record<string, any>).id);
       const found = store.get('cases', id);
       if (found === undefined) {
-        reply.code(404);
-        return { error: 'not found' };
+        return primeroError(reply, req, 404, 'Not Found');
       }
       return { data: found };
     });
@@ -181,8 +181,7 @@ const plugin: MockSystemPlugin = {
       const id = String((req.params as Record<string, any>).id);
       const existing = store.get('cases', id);
       if (existing === undefined) {
-        reply.code(404);
-        return { error: 'not found' };
+        return primeroError(reply, req, 404, 'Not Found');
       }
       const body = (req.body ?? {}) as Record<string, any>;
       const patchData = extractData(body);
@@ -204,8 +203,7 @@ const plugin: MockSystemPlugin = {
       const id = String((req.params as Record<string, any>).id);
       const found = store.get('incidents', id);
       if (found === undefined) {
-        reply.code(404);
-        return { error: 'not found' };
+        return primeroError(reply, req, 404, 'Not Found');
       }
       return { data: found };
     });
@@ -276,8 +274,7 @@ const plugin: MockSystemPlugin = {
       const id = String((req.params as Record<string, any>).id);
       const existing = store.get('referrals', id);
       if (existing === undefined) {
-        reply.code(404);
-        return { error: 'not found' };
+        return primeroError(reply, req, 404, 'Not Found');
       }
       const patch = extractData(req.body);
       const merged = { ...existing, data: { ...(existing.data ?? {}), ...patch } };
@@ -307,6 +304,9 @@ const plugin: MockSystemPlugin = {
     });
     app.get('/api/v2/lookups', async (req) => listCollection(store, 'lookups', req));
     app.get('/api/v2/locations', async (req) => listCollection(store, 'locations', req));
+
+    // --- Record sub-resources, instance and health (record-api.ts) ---
+    registerRecordApi(app, store);
   },
 
   seed,

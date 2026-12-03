@@ -2,9 +2,9 @@
   "$comment": "Generated from src/systems/*/conformance.json by `pnpm test:conformance -- --update-baseline`; do not edit by hand. Mock coverage = spec operations the guide examples exercised / every operation in the adaptor's openapi.json.",
   "totals": {
     "systems": 64,
-    "specOperations": 18339,
-    "exercised": 532,
-    "percent": 2.9
+    "specOperations": 18346,
+    "exercised": 555,
+    "percent": 3
   },
   "systems": [
     {
@@ -794,17 +794,17 @@
     {
       "system": "primero",
       "adaptor": "primero",
-      "specOperations": 217,
-      "exercised": 6,
-      "percent": 2.8,
-      "routes": 15,
-      "verified": 6,
+      "specOperations": 224,
+      "exercised": 29,
+      "percent": 12.9,
+      "routes": 31,
+      "verified": 29,
       "counts": {
-        "conforming": 6,
+        "conforming": 29,
         "deviating": 0,
         "unchecked": 0,
         "failing": 0,
-        "unexercised": 9
+        "unexercised": 2
       }
     },
     {
