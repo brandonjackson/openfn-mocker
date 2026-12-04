@@ -178,7 +178,7 @@ function listEnvelope(resourceType: string, all: any[], query: Record<string, an
 }
 
 /** Standard DHIS2 ImportSummary response for a single created object. */
-function importSummary(reference: string): any {
+function importSummary(reference: string, counted: 'imported' | 'updated' = 'imported'): any {
   return {
     httpStatus: 'OK',
     httpStatusCode: 200,
@@ -186,7 +186,7 @@ function importSummary(reference: string): any {
     response: {
       responseType: 'ImportSummary',
       status: 'SUCCESS',
-      importCount: { imported: 1, updated: 0, ignored: 0, deleted: 0 },
+      importCount: { imported: 0, updated: 0, ignored: 0, deleted: 0, [counted]: 1 },
       reference,
     },
   };
@@ -679,7 +679,7 @@ const plugin: MockSystemPlugin = {
       // POST to /api/{resource}/{id} (update-by-post): merge.
       const updated = store.update(head, segs[segs.length - 1], body);
       reply.code(200);
-      return updated ? importSummary(String(segs[segs.length - 1])) : NOT_FOUND;
+      return updated ? importSummary(String(segs[segs.length - 1]), 'updated') : NOT_FOUND;
     });
 
     // PUT /api/{resourceType}/{id} — full update.
@@ -697,7 +697,7 @@ const plugin: MockSystemPlugin = {
       if (LEGACY_TRACKER.has(head)) {
         store.replace(head, id, { ...body, [idField]: id });
         reply.code(200);
-        return importSummary(id);
+        return importSummary(id, 'updated');
       }
       // A metadata PUT updates an existing object (AbstractCrudController
       // .putJsonObject looks it up first, so an unknown uid is a 404).

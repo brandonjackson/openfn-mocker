@@ -4,8 +4,8 @@
     "origin": "found-openapi"
   },
   "coverage": {
-    "operations": 280,
-    "exercised": 14
+    "operations": 278,
+    "exercised": 15
   },
   "routes": {
     "DELETE /api/v2/assets/:uid/": "conforming",
@@ -22,7 +22,7 @@
     "POST /api/v2/assets/": "deviating",
     "POST /api/v2/assets/:uid/data/:id/duplicate/": "conforming",
     "POST /api/v2/assets/:uid/deployment/": "conforming",
-    "PUT /api/v2/assets/:uid/": "unchecked"
+    "PUT /api/v2/assets/:uid/": "deviating"
   },
   "failures": {},
   "unrouted": [],
@@ -64,10 +64,12 @@
     },
     {
       "route": "PUT /api/v2/assets/:uid/",
-      "kind": "unknown-operation",
-      "category": "spec-gap",
-      "reason": "KPI serves PUT on an asset: AssetViewSet extends AuditLoggedModelViewSet, which mixes in DRF's UpdateModelMixin (update + partial_update). The schema omits it only because AssetViewSet declares update=extend_schema(exclude=True).",
-      "evidence": "https://github.com/kobotoolbox/kpi/blob/bcb83887a120c7ca85cedfa749bf7e994cc0a9e1/kobo/apps/audit_log/base_views.py#L126-L134 ; https://github.com/kobotoolbox/kpi/blob/bcb83887a120c7ca85cedfa749bf7e994cc0a9e1/kpi/views/v2/asset.py#L323 ; https://github.com/kobotoolbox/kpi/blob/bcb83887a120c7ca85cedfa749bf7e994cc0a9e1/kpi/views/v2/asset.py#L387-L392"
+      "pointer": "/deployment__data_download_links",
+      "kind": "response-schema",
+      "category": "vendor-spec-wrong",
+      "message": "missing required property",
+      "reason": "get_deployment__data_download_links returns {} for an asset with no deployment (a draft); the schema requires csv/csv_legacy/xls/xls_legacy/zip_legacy, which only a deployed asset's openrosa backend produces.",
+      "evidence": "https://github.com/kobotoolbox/kpi/blob/b06a5e5cde3ae6f73da6755f397ddbc955c2a589/kpi/serializers/v2/asset.py#L773-L777 ; https://github.com/kobotoolbox/kpi/blob/b06a5e5cde3ae6f73da6755f397ddbc955c2a589/kpi/deployment_backends/openrosa_backend.py#L696-L722"
     }
   ]
 }

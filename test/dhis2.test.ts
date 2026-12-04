@@ -253,10 +253,32 @@ describe('dhis2', () => {
     expect(body.bundleReport.typeReportMap.TRACKED_ENTITY.stats.created).toBe(1);
     expect(body.bundleReport.typeReportMap.EVENT.stats.created).toBe(1);
 
+    // The seed carries one tracked entity (PQfMcpmXeFE); the import adds one.
     const te = await app.inject({ method: 'GET', url: '/api/tracker/trackedEntities' });
     expect(te.statusCode).toBe(200);
-    expect(te.json().instances).toHaveLength(1);
-    expect(te.json().total).toBe(1);
+    expect(te.json().instances).toHaveLength(2);
+    expect(te.json().total).toBe(2);
+  });
+
+  it('serves the seeded tracked entity and the seeded legacy (≤2.40) tracked entity instance', async () => {
+    const { app } = await boot();
+    const te = await app.inject({ method: 'GET', url: '/api/tracker/trackedEntities/PQfMcpmXeFE' });
+    expect(te.statusCode).toBe(200);
+    expect(te.json().trackedEntity).toBe('PQfMcpmXeFE');
+
+    const tei = await app.inject({ method: 'GET', url: '/api/trackedEntityInstances/LcRd6Nyaq7T' });
+    expect(tei.statusCode).toBe(200);
+    expect(tei.json().trackedEntityInstance).toBe('LcRd6Nyaq7T');
+    expect(tei.json().attributes).toHaveLength(2);
+
+    const put = await app.inject({
+      method: 'PUT',
+      url: '/api/trackedEntityInstances/LcRd6Nyaq7T',
+      payload: { trackedEntityType: 'nEenWmSyUEp', orgUnit: 'DiszpKrYNg8', attributes: [] },
+    });
+    expect(put.statusCode).toBe(200);
+    expect(put.json().response.responseType).toBe('ImportSummary');
+    expect(put.json().response.importCount.updated).toBe(1);
   });
 
   it('GET /api/analytics returns a headers/rows grid', async () => {

@@ -122,4 +122,49 @@ export function seed(store: DataStore, _config: SystemConfig): void {
   });
   store.create('trackedEntityTypes', 'nEenWmSyUEp', trackedEntityType('nEenWmSyUEp', 'Person'));
   store.create('trackedEntityTypes', 'MCPQUTHX1Ze', trackedEntityType('MCPQUTHX1Ze', 'Building'));
+
+  // --- Tracker (2.41+, /api/tracker) ---
+  // One tracked entity as /api/tracker/trackedEntities/{uid} returns it
+  // (TrackerTrackedEntity): attributes inline; enrollments only when `fields`
+  // asks for them, so none are stored here.
+  store.create('trackedEntities', 'PQfMcpmXeFE', {
+    trackedEntity: 'PQfMcpmXeFE',
+    trackedEntityType: 'nEenWmSyUEp',
+    orgUnit: 'DiszpKrYNg8',
+    createdAt: now,
+    createdAtClient: now,
+    updatedAt: now,
+    updatedAtClient: now,
+    inactive: false,
+    deleted: false,
+    potentialDuplicate: false,
+    attributes: [
+      { attribute: 'w75KJ2mc4zz', displayName: 'First name', valueType: 'TEXT', value: 'Fatmata', createdAt: now, updatedAt: now },
+      { attribute: 'zDhUuAYrxNC', displayName: 'Last name', valueType: 'TEXT', value: 'Sesay', createdAt: now, updatedAt: now },
+    ],
+    programOwners: [{ orgUnit: 'DiszpKrYNg8', trackedEntity: 'PQfMcpmXeFE', program: 'IpHINAT79UW' }],
+  });
+
+  // --- Legacy tracker (≤2.40) ---
+  // One tracked entity instance in the shape 2.40's /api/trackedEntityInstances
+  // returns (dxf2 TrackedEntityInstance): attributes inline, enrollments and
+  // relationships as (here empty) arrays. The legacy enrollment example enrolls it.
+  store.create('trackedEntityInstances', 'LcRd6Nyaq7T', {
+    trackedEntityInstance: 'LcRd6Nyaq7T',
+    trackedEntityType: 'nEenWmSyUEp',
+    orgUnit: 'DiszpKrYNg8',
+    created: now,
+    lastUpdated: now,
+    inactive: false,
+    deleted: false,
+    potentialDuplicate: false,
+    featureType: 'NONE',
+    attributes: [
+      { attribute: 'w75KJ2mc4zz', displayName: 'First name', valueType: 'TEXT', value: 'Aminata', created: now, lastUpdated: now },
+      { attribute: 'zDhUuAYrxNC', displayName: 'Last name', valueType: 'TEXT', value: 'Kamara', created: now, lastUpdated: now },
+    ],
+    enrollments: [],
+    relationships: [],
+    programOwners: [{ ownerOrgUnit: 'DiszpKrYNg8', program: 'IpHINAT79UW', trackedEntityInstance: 'LcRd6Nyaq7T' }],
+  });
 }

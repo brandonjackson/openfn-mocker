@@ -2,9 +2,9 @@
   "$comment": "Generated from src/systems/*/conformance.json by `pnpm test:conformance -- --update-baseline`; do not edit by hand. Mock coverage = spec operations the guide examples exercised / every operation in the adaptor's openapi.json.",
   "totals": {
     "systems": 64,
-    "specOperations": 18346,
-    "exercised": 555,
-    "percent": 3
+    "specOperations": 17934,
+    "exercised": 565,
+    "percent": 3.2
   },
   "systems": [
     {
@@ -138,15 +138,15 @@
     {
       "system": "dhis2",
       "adaptor": "dhis2",
-      "specOperations": 2575,
-      "exercised": 21,
-      "percent": 0.8,
+      "specOperations": 2609,
+      "exercised": 30,
+      "percent": 1.1,
       "routes": 25,
-      "verified": 16,
+      "verified": 22,
       "counts": {
-        "conforming": 7,
+        "conforming": 13,
         "deviating": 9,
-        "unchecked": 9,
+        "unchecked": 3,
         "failing": 0,
         "unexercised": 0
       }
@@ -410,15 +410,15 @@
     {
       "system": "kobotoolbox",
       "adaptor": "kobotoolbox",
-      "specOperations": 280,
-      "exercised": 14,
-      "percent": 5,
+      "specOperations": 278,
+      "exercised": 15,
+      "percent": 5.4,
       "routes": 15,
-      "verified": 14,
+      "verified": 15,
       "counts": {
         "conforming": 11,
-        "deviating": 3,
-        "unchecked": 1,
+        "deviating": 4,
+        "unchecked": 0,
         "failing": 0,
         "unexercised": 0
       }
@@ -586,14 +586,14 @@
     {
       "system": "ocl",
       "adaptor": "ocl",
-      "specOperations": 1966,
+      "specOperations": 1522,
       "exercised": 7,
-      "percent": 0.4,
+      "percent": 0.5,
       "routes": 7,
       "verified": 7,
       "counts": {
-        "conforming": 2,
-        "deviating": 5,
+        "conforming": 7,
+        "deviating": 0,
         "unchecked": 0,
         "failing": 0,
         "unexercised": 0
