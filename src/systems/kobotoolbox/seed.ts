@@ -73,8 +73,11 @@ export function koboSubmissionMeta(opts: {
     _status: 'submitted_via_web',
     _geolocation: parseGeo(opts.fields?.gps),
     _submission_time: opts.submissionTime,
-    _tags: [],
-    _notes: [],
+    // KPI's base backend injects _date_modified (falling back to the submission
+    // time for documents written before the field existed) and pops _tags and
+    // _notes from every submission it serves (BaseDeploymentBackend
+    // .get_submissions, kpi b06a5e5cde).
+    _date_modified: opts.submissionTime,
     _validation_status: {},
     _submitted_by: opts.submittedBy,
     start,

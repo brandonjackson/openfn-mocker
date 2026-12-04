@@ -64,6 +64,11 @@ export const guide: SystemGuide = {
     },
     {
       method: 'GET',
+      path: '/api/tracker/trackedEntities/PQfMcpmXeFE?program=IpHINAT79UW',
+      label: 'New Tracker API: one tracked entity by UID, attributes inline',
+    },
+    {
+      method: 'GET',
       path: '/api/analytics?dimension=dx:fbfJHSPpUQD&dimension=pe:202401&dimension=ou:ImspTQPwCqd',
       label: 'Analytics grid (headers + rows + metaData)',
     },
@@ -195,6 +200,28 @@ export const guide: SystemGuide = {
       method: 'GET',
       path: '/api/trackedEntityInstances?ou=DiszpKrYNg8',
       label: 'Legacy (≤2.40): list tracked entity instances',
+    },
+    {
+      method: 'GET',
+      path: '/api/trackedEntityInstances/LcRd6Nyaq7T?program=IpHINAT79UW',
+      label: 'Legacy (≤2.40): one tracked entity instance, attributes inline',
+    },
+    {
+      method: 'PUT',
+      path: '/api/trackedEntityInstances/LcRd6Nyaq7T',
+      label: 'Legacy (≤2.40): update a tracked entity instance (full body), answered with an ImportSummary',
+      body: JSON.stringify(
+        {
+          trackedEntityType: 'nEenWmSyUEp',
+          orgUnit: 'DiszpKrYNg8',
+          attributes: [
+            { attribute: 'w75KJ2mc4zz', value: 'Aminata' },
+            { attribute: 'zDhUuAYrxNC', value: 'Conteh' },
+          ],
+        },
+        null,
+        2
+      ),
     },
     {
       method: 'POST',
