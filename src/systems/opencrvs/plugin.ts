@@ -15,8 +15,9 @@ import { guide } from './guide.js';
  *    POST /api/events/events/:eventId/notify advances it, POST
  *    /api/events/events/search lists them (there is no GET collection route —
  *    search is the only way to enumerate events), GET
- *    /api/events/events/:eventId reads one back and GET /api/events/locations
- *    lists places.
+ *    /api/events/events/:eventId reads one back, and /api/events/locations
+ *    and /api/events/administrative-areas list and edit the versioned place
+ *    hierarchy (v2.1).
  *  - POST /notification — the country-config birth-notification hook.
  * Auth is a bearer JWT (accept-all here).
  *
@@ -179,6 +180,151 @@ function matchesClause(index: Record<string, any>, clause: any): boolean {
   return true;
 }
 
+/** Today as an ISO date, the cut-off between versions in effect and pending ones. */
+const today = (): string => new Date().toISOString().slice(0, 10);
+
+/** A query value that may arrive repeated (`?ids=a&ids=b`) or comma-joined. */
+function queryList(value: unknown): string[] | undefined {
+  if (value === undefined) return undefined;
+  return (Array.isArray(value) ? value : [value]).flatMap((v) => String(v).split(',')).filter(Boolean);
+}
+
+/** The version in effect today: the latest one whose effectiveFrom has passed. */
+function currentVersion(versions: any[]): any {
+  const due = versions.filter((v) => v.effectiveFrom <= today());
+  return due.length ? due[due.length - 1] : versions[0];
+}
+
+/**
+ * Project a stored versioned record onto the vendor's response object: the
+ * identity fields, then name/externalId/status from the version in effect
+ * today, then the whole history.
+ */
+function toVersioned(record: any): Record<string, any> {
+  const { id, versions, ...identity } = record;
+  const current = currentVersion(versions);
+  return {
+    id,
+    name: current.name,
+    externalId: current.externalId ?? null,
+    ...identity,
+    status: current.status,
+    versions,
+  };
+}
+
+/** A tRPC-style error body (`{ message, code, issues }`), as OpenCRVS returns. */
+function trpcError(reply: any, status: number, code: string, message: string) {
+  reply.code(status);
+  return { message, code, issues: [] };
+}
+
+interface VersionedResource {
+  base: string;
+  collection: string;
+  label: string;
+  /** The non-versioned fields a create payload fixes for the record's lifetime. */
+  identity: (body: Record<string, any>) => Record<string, any>;
+  filter: (record: any, query: Record<string, any>) => boolean;
+}
+
+/**
+ * The four routes OpenCRVS 2.1 serves for a versioned resource (locations and
+ * administrative areas share one service implementation): list, create with a
+ * single initial version, PUT to append a version, and DELETE to withdraw a
+ * version that has not taken effect yet. The checks mirror
+ * packages/events/src/service/locations/locations.ts: an update must quote the
+ * latest versionId (optimistic concurrency, 409) and move effectiveFrom
+ * forward (422); a withdraw needs a pending version and may not empty the
+ * history (409).
+ */
+function versionedRoutes(app: FastifyInstance, store: DataStore, r: VersionedResource) {
+  app.get(r.base, async (req) => {
+    const q = (req.query ?? {}) as Record<string, any>;
+    return store
+      .list(r.collection)
+      .filter((rec: any) => r.filter(rec, q))
+      .map(toVersioned)
+      .filter((rec) => {
+        if (q.isActive !== undefined && (rec.status === 'active') !== (String(q.isActive) === 'true')) return false;
+        if (q.externalId !== undefined && rec.externalId !== q.externalId) return false;
+        return true;
+      });
+  });
+
+  app.post(r.base, async (req, reply) => {
+    const body = (req.body ?? {}) as Record<string, any>;
+    if (typeof body.name !== 'string') return trpcError(reply, 400, 'BAD_REQUEST', 'name is required');
+    const id = body.id ?? randomUUID();
+    const existing = store.get(r.collection, id);
+    if (existing !== undefined) return trpcError(reply, 409, 'CONFLICT', `${r.label} with id ${id} already exists`);
+    const record = {
+      id,
+      ...r.identity(body),
+      versions: [
+        {
+          versionId: body.versionId ?? randomUUID(),
+          effectiveFrom: body.effectiveFrom ?? '0001-01-01',
+          name: body.name,
+          externalId: body.externalId ?? null,
+          status: body.status ?? 'active',
+        },
+      ],
+    };
+    store.create(r.collection, id, record);
+    reply.code(200);
+    return toVersioned(record);
+  });
+
+  app.put(`${r.base}/:id`, async (req, reply) => {
+    const id = String((req.params as Record<string, any>).id);
+    const existing = store.get(r.collection, id) as any;
+    if (existing === undefined) return trpcError(reply, 404, 'NOT_FOUND', `${r.label} with id ${id} not found`);
+    const body = (req.body ?? {}) as Record<string, any>;
+    const versions: any[] = existing.versions;
+    const last = versions[versions.length - 1];
+    const next = {
+      versionId: body.versionId ?? randomUUID(),
+      effectiveFrom: body.effectiveFrom ?? today(),
+      name: body.name,
+      externalId: body.externalId ?? null,
+      status: body.status,
+    };
+    // Idempotent replay: the same append sent again returns the record unchanged.
+    const replay = versions.find((v) => v.effectiveFrom === next.effectiveFrom);
+    if (replay && replay.name === next.name && replay.externalId === next.externalId && replay.status === next.status) {
+      return toVersioned(existing);
+    }
+    if (body.lastVersionId !== last.versionId) {
+      return trpcError(reply, 409, 'CONFLICT', `${r.label} was modified by another request — refresh and retry`);
+    }
+    if (next.effectiveFrom <= last.effectiveFrom) {
+      return trpcError(reply, 422, 'UNPROCESSABLE_CONTENT', `effectiveFrom ${next.effectiveFrom} must be later than the latest version's effectiveFrom ${last.effectiveFrom}`);
+    }
+    const updated = { ...existing, versions: [...versions, next] };
+    store.replace(r.collection, id, updated);
+    return toVersioned(updated);
+  });
+
+  app.delete(`${r.base}/:id/versions/:versionId`, async (req, reply) => {
+    const { id, versionId } = req.params as Record<string, string>;
+    const existing = store.get(r.collection, id) as any;
+    if (existing === undefined) return trpcError(reply, 404, 'NOT_FOUND', `${r.label} with id ${id} not found`);
+    const versions: any[] = existing.versions;
+    const target = versions.find((v) => v.versionId === versionId);
+    if (!target) return trpcError(reply, 404, 'NOT_FOUND', `${r.label} with id ${id} has no version ${versionId}`);
+    if (versions.length === 1) {
+      return trpcError(reply, 409, 'CONFLICT', `${r.label} with id ${id} has only one version — withdrawing it would leave none`);
+    }
+    if (target.effectiveFrom <= today()) {
+      return trpcError(reply, 409, 'CONFLICT', `Version ${versionId} is already in effect and can no longer be withdrawn`);
+    }
+    const updated = { ...existing, versions: versions.filter((v) => v.versionId !== versionId) };
+    store.replace(r.collection, id, updated);
+    return toVersioned(updated);
+  });
+}
+
 const plugin: MockSystemPlugin = {
   name: 'opencrvs',
   credential: {
@@ -301,16 +447,30 @@ const plugin: MockSystemPlugin = {
       return updated;
     });
 
-    // --- Locations (country-config) ---
-    app.get('/api/events/locations', async (req) => {
-      const q = (req.query ?? {}) as Record<string, any>;
-      const ids = q.locationIds === undefined ? undefined : String(q.locationIds).split(',');
-      return store.list('locations').filter((l: any) => {
-        if (ids && !ids.includes(l.id)) return false;
-        if (q.locationType !== undefined && l.locationType !== q.locationType) return false;
-        if (q.externalId !== undefined && l.externalId !== q.externalId) return false;
+    // --- Locations and administrative areas (events service, v2.1) ---
+    // Both are versioned (see versionedRoutes below). GET /api/events/locations
+    // is also what the adaptor's getLocations() calls on the countryconfig host.
+    versionedRoutes(app, store, {
+      base: '/api/events/locations',
+      collection: 'locations',
+      label: 'Location',
+      identity: (body) => ({ administrativeAreaId: body.administrativeAreaId ?? null, locationType: body.locationType ?? null }),
+      filter: (record, q) => {
+        const ids = queryList(q.locationIds);
+        if (ids && !ids.includes(record.id)) return false;
+        if (q.locationType !== undefined && record.locationType !== q.locationType) return false;
         return true;
-      });
+      },
+    });
+    versionedRoutes(app, store, {
+      base: '/api/events/administrative-areas',
+      collection: 'administrativeAreas',
+      label: 'Administrative area',
+      identity: (body) => ({ parentId: body.parentId ?? null }),
+      filter: (record, q) => {
+        const ids = queryList(q.ids);
+        return !ids || ids.includes(record.id);
+      },
     });
 
     // --- Birth notification hook (createBirthNotification / submitBirthNotification) ---

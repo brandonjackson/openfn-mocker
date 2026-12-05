@@ -1,5 +1,5 @@
 import type { SystemGuide } from '../types.js';
-import { EVENTS } from './seed.js';
+import { EVENTS, LOCATIONS, VERSIONS } from './seed.js';
 
 /**
  * Sandbox guide for the opencrvs system: its blurb and the runnable example
@@ -11,7 +11,7 @@ export const guide: SystemGuide = {
   title: 'OpenCRVS',
   docs: 'https://docs.openfn.org/adaptors/packages/opencrvs-docs',
   blurb:
-    'Civil registration & vital statistics. A v1 GraphQL search API (queryEvents → { data: { searchEvents } }) sits alongside the v2 events REST API: POST /api/events/events creates an event, …/notify advances it, POST /api/events/events/search lists them (there is no GET collection route), and /api/events/locations lists places.',
+    'Civil registration & vital statistics. A v1 GraphQL search API (queryEvents → { data: { searchEvents } }) sits alongside the v2 events REST API: POST /api/events/events creates an event, …/notify advances it, POST /api/events/events/search lists them (there is no GET collection route), /api/events/locations lists places. Since v2.1 places are versioned: offices and facilities live under /api/events/locations, the country > district tree under /api/events/administrative-areas, and a PUT appends a dated version (quote the latest versionId as lastVersionId) rather than editing in place.',
   auth: 'Bearer JWT',
   examples: [
     {
@@ -61,6 +61,53 @@ export const guide: SystemGuide = {
         null,
         2
       ),
+    },
+    { method: 'GET', path: '/api/events/administrative-areas', label: 'Administrative area list' },
+    {
+      method: 'POST',
+      path: '/api/events/administrative-areas',
+      label: 'Add a district',
+      body: JSON.stringify({ name: 'Pujehun', externalId: 'PU', parentId: LOCATIONS.country }, null, 2),
+    },
+    {
+      method: 'PUT',
+      path: `/api/events/administrative-areas/${LOCATIONS.kenema}`,
+      label: 'Recode a district from a future date',
+      body: JSON.stringify(
+        { name: 'Kenema', externalId: 'SL-KE', status: 'active', effectiveFrom: '2027-01-01', lastVersionId: VERSIONS.kenema },
+        null,
+        2
+      ),
+    },
+    {
+      method: 'DELETE',
+      path: `/api/events/administrative-areas/${LOCATIONS.district}/versions/${VERSIONS.districtPending}`,
+      label: "Withdraw a district's scheduled rename",
+    },
+    {
+      method: 'POST',
+      path: '/api/events/locations',
+      label: 'Register a health facility',
+      body: JSON.stringify(
+        { name: 'Bo Government Hospital', externalId: 'BoGovHosp01', administrativeAreaId: LOCATIONS.district, locationType: 'HEALTH_FACILITY' },
+        null,
+        2
+      ),
+    },
+    {
+      method: 'PUT',
+      path: `/api/events/locations/${LOCATIONS.facility}`,
+      label: 'Rename a facility from a future date',
+      body: JSON.stringify(
+        { name: 'Ngelehun Community Health Centre', externalId: 'HPGiE9Jjh2r', status: 'active', effectiveFrom: '2027-01-01', lastVersionId: VERSIONS.facility },
+        null,
+        2
+      ),
+    },
+    {
+      method: 'DELETE',
+      path: `/api/events/locations/${LOCATIONS.office}/versions/${VERSIONS.officePending}`,
+      label: "Withdraw an office's scheduled rename",
     },
   ],
 };
