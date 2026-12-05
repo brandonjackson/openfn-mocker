@@ -1,10 +1,10 @@
 {
   "repo": "brandonjackson/openfn-api-specs",
-  "commit": "f8d21efead3c0efe2102d7b9ce06124ef4d13ad7",
+  "commit": "27ae5fce76b2616a9c97f0df4732201f42d96373",
   "path": "specs/adaptors/opencrvs/openapi.json",
   "adaptor": "opencrvs",
-  "copiedAt": "2026-11-30",
-  "sha256": "8018b9c1580431a9fc59a1c006946b65722bcd471c3380a38562d6a0d7a7f260",
+  "copiedAt": "2026-12-05",
+  "sha256": "7f1c10eef1bfc82749f3ef309f3c3b5887274d01337051cbfe2681f64d79ae71",
   "openapi": "3.1.0",
   "title": "OpenCRVS API",
   "version": "2.0.0"
