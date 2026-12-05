@@ -4,18 +4,25 @@
     "origin": "found-openapi"
   },
   "coverage": {
-    "operations": 24,
-    "exercised": 6
+    "operations": 31,
+    "exercised": 13
   },
   "routes": {
+    "DELETE /api/events/administrative-areas/:id/versions/:versionId": "conforming",
+    "DELETE /api/events/locations/:id/versions/:versionId": "conforming",
+    "GET /api/events/administrative-areas": "conforming",
     "GET /api/events/events/:eventId": "conforming",
     "GET /api/events/locations": "conforming",
+    "POST /api/events/administrative-areas": "conforming",
     "POST /api/events/events": "conforming",
     "POST /api/events/events/:eventId/notify": "conforming",
     "POST /api/events/events/search": "conforming",
+    "POST /api/events/locations": "conforming",
     "POST /graphql": "conforming",
     "POST /notification": "unexercised",
-    "POST /token": "unexercised"
+    "POST /token": "unexercised",
+    "PUT /api/events/administrative-areas/:id": "conforming",
+    "PUT /api/events/locations/:id": "conforming"
   },
   "failures": {},
   "unrouted": [],

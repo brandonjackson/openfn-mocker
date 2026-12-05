@@ -2,8 +2,8 @@
   "$comment": "Generated from src/systems/*/conformance.json by `pnpm test:conformance -- --update-baseline`; do not edit by hand. Mock coverage = spec operations the guide examples exercised / every operation in the adaptor's openapi.json.",
   "totals": {
     "systems": 64,
-    "specOperations": 17934,
-    "exercised": 565,
+    "specOperations": 17983,
+    "exercised": 572,
     "percent": 3.2
   },
   "systems": [
@@ -298,7 +298,7 @@
     {
       "system": "godata",
       "adaptor": "godata",
-      "specOperations": 507,
+      "specOperations": 508,
       "exercised": 22,
       "percent": 4.3,
       "routes": 22,
@@ -554,7 +554,7 @@
     {
       "system": "msupply",
       "adaptor": "msupply",
-      "specOperations": 309,
+      "specOperations": 331,
       "exercised": 1,
       "percent": 0.3,
       "routes": 1,
@@ -650,13 +650,13 @@
     {
       "system": "opencrvs",
       "adaptor": "opencrvs",
-      "specOperations": 24,
-      "exercised": 6,
-      "percent": 25,
-      "routes": 8,
-      "verified": 6,
+      "specOperations": 31,
+      "exercised": 13,
+      "percent": 41.9,
+      "routes": 15,
+      "verified": 13,
       "counts": {
-        "conforming": 6,
+        "conforming": 13,
         "deviating": 0,
         "unchecked": 0,
         "failing": 0,
@@ -730,7 +730,7 @@
     {
       "system": "openlmis",
       "adaptor": "openlmis",
-      "specOperations": 456,
+      "specOperations": 461,
       "exercised": 5,
       "percent": 1.1,
       "routes": 15,
@@ -842,9 +842,9 @@
     {
       "system": "resourcemap",
       "adaptor": "resourcemap",
-      "specOperations": 37,
+      "specOperations": 51,
       "exercised": 3,
-      "percent": 8.1,
+      "percent": 5.9,
       "routes": 3,
       "verified": 3,
       "counts": {
