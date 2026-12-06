@@ -13,12 +13,26 @@ import { guide } from './guide.js';
  *  - createCustomer      → POST /customers
  *  - initiatePayment     → POST /charges
  *  - createPaymentMethod → POST /payment-methods
- * Read endpoints (GET /customers, GET /payment-methods) are added for lookups.
+ * Its generic request() reaches the rest of v4, so the mock also serves the
+ * lookups a workflow commonly makes: customers / charges / payment methods /
+ * refunds by id, banks and mobile networks, bank account resolution, wallet
+ * balances and fee quotes.
  */
 
 /** Flutterwave success envelope; the adaptor unwraps `.data`. */
 function ok(data: any, message: string): Record<string, any> {
   return { status: 'success', message, data };
+}
+
+/** Flutterwave's v4 error envelope (`{ status: 'failed', error: { type, code, message } }`). */
+function fail(type: string, code: string, message: string): Record<string, any> {
+  return { status: 'failed', error: { type, code, message, validation_errors: [] } };
+}
+
+/** Drop the mock's internal `country` index from a reference-data record. */
+function withoutCountry<T extends Record<string, any>>(r: T): Omit<T, 'country'> {
+  const { country: _country, ...rest } = r;
+  return rest;
 }
 
 const plugin: MockSystemPlugin = {
@@ -39,6 +53,16 @@ const plugin: MockSystemPlugin = {
     app.get('/customers', async () =>
       ok(store.list('customers'), 'Customers retrieved')
     );
+
+    app.get('/customers/:id', async (req, reply) => {
+      const id = String((req.params as Record<string, any>).id);
+      const found = store.get('customers', id);
+      if (!found) {
+        reply.code(404);
+        return fail('RESOURCE_NOT_FOUND', '10404', 'Customer not found');
+      }
+      return ok(found, 'Customer fetched');
+    });
 
     app.post('/customers', async (req, reply) => {
       const body = (req.body ?? {}) as Record<string, any>;
@@ -80,10 +104,132 @@ const plugin: MockSystemPlugin = {
       return ok(charge, 'Charge initiated');
     });
 
+    app.get('/charges', async (req) => {
+      const q = (req.query ?? {}) as Record<string, any>;
+      const filters = ['status', 'reference', 'customer_id', 'payment_method_id', 'order_id'] as const;
+      const rows = store.list('charges', (c) => filters.every((f) => q[f] === undefined || String(c[f]) === String(q[f])));
+      return ok(rows, 'Charges fetched');
+    });
+
+    app.get('/charges/:id', async (req, reply) => {
+      const id = String((req.params as Record<string, any>).id);
+      const found = store.get('charges', id);
+      if (!found) {
+        reply.code(404);
+        return fail('RESOURCE_NOT_FOUND', '10404', 'Charge not found');
+      }
+      return ok(found, 'Charge fetched');
+    });
+
+    // --- Refunds ---
+    // A refund may not exceed what is left of a succeeded charge.
+    app.post('/refunds', async (req, reply) => {
+      const body = (req.body ?? {}) as Record<string, any>;
+      const charge = body.charge_id ? store.get('charges', String(body.charge_id)) : undefined;
+      if (!charge) {
+        reply.code(404);
+        return fail('RESOURCE_NOT_FOUND', '10404', 'Charge not found');
+      }
+      const refunded = store
+        .list('refunds', (r) => r.charge_id === charge.id)
+        .reduce((sum, r) => sum + Number(r.amount_refunded), 0);
+      const amount = Number(body.amount);
+      if (charge.status !== 'succeeded' || !(amount > 0) || amount > Number(charge.amount) - refunded) {
+        reply.code(400);
+        return fail('REQUEST_NOT_VALID', '10400', 'Refund amount exceeds the refundable balance of the charge');
+      }
+      const id = makeId('rfd');
+      const refund = {
+        id,
+        amount_refunded: amount,
+        reason: body.reason ?? 'requested_by_customer',
+        status: 'new',
+        charge_id: charge.id,
+        meta: body.meta ?? {},
+        created_datetime: nowIso(),
+      };
+      store.create('refunds', id, refund);
+      reply.code(201);
+      return ok(refund, 'Refund created');
+    });
+
+    app.get('/refunds/:id', async (req, reply) => {
+      const id = String((req.params as Record<string, any>).id);
+      const found = store.get('refunds', id);
+      if (!found) {
+        reply.code(404);
+        return fail('RESOURCE_NOT_FOUND', '10404', 'Refund not found');
+      }
+      return ok(found, 'Refund fetched');
+    });
+
+    // --- Reference data: banks and mobile networks, by country ---
+    app.get('/banks', async (req) => {
+      const country = String(((req.query ?? {}) as Record<string, any>).country ?? '').toUpperCase();
+      return ok(store.list('banks', (b) => b.country === country).map(withoutCountry), 'Banks fetched');
+    });
+
+    app.get('/mobile-networks', async (req) => {
+      const country = String(((req.query ?? {}) as Record<string, any>).country ?? '').toUpperCase();
+      return ok(store.list('mobile_networks', (n) => n.country === country).map(withoutCountry), 'Mobile networks fetched');
+    });
+
+    // --- Bank account look-up ---
+    app.post('/banks/account-resolve', async (req, reply) => {
+      const body = (req.body ?? {}) as Record<string, any>;
+      const account = (body.account ?? {}) as Record<string, any>;
+      const found = store.get('bank_accounts', `${account.code}:${account.number}`);
+      if (!found) {
+        reply.code(400);
+        return fail('REQUEST_NOT_VALID', '10400', 'Account could not be resolved');
+      }
+      return ok(found, 'Account resolved');
+    });
+
+    // --- Wallet balances ---
+    app.get('/wallets/balances', async () => ok(store.list('wallet_balances'), 'Wallet balances fetched'));
+
+    app.get('/wallets/balances/:currency', async (req, reply) => {
+      const currency = String((req.params as Record<string, any>).currency).toUpperCase();
+      const found = store.get('wallet_balances', currency);
+      if (!found) {
+        reply.code(404);
+        return fail('RESOURCE_NOT_FOUND', '10404', `No ${currency} wallet`);
+      }
+      return ok(found, 'Wallet balance fetched');
+    });
+
+    // --- Fee quote ---
+    // A flat mock schedule: 1.4% processing fee (capped at 2000) plus 7.5% VAT on it.
+    app.get('/fees', async (req, reply) => {
+      const q = (req.query ?? {}) as Record<string, any>;
+      const amount = Number(q.amount);
+      if (!(amount > 0) || !q.currency || !q.payment_method) {
+        reply.code(400);
+        return fail('REQUEST_NOT_VALID', '10400', 'amount, currency and payment_method are required');
+      }
+      const processing = Math.min(Math.round(amount * 0.014 * 100) / 100, 2000);
+      const vat = Math.round(processing * 0.075 * 100) / 100;
+      return ok(
+        { charge_amount: amount + processing + vat, fee: [{ type: 'processing', amount: processing }, { type: 'vat', amount: vat }] },
+        'Fees fetched'
+      );
+    });
+
     // --- Payment methods ---
     app.get('/payment-methods', async () =>
       ok(store.list('payment_methods'), 'Payment methods retrieved')
     );
+
+    app.get('/payment-methods/:id', async (req, reply) => {
+      const id = String((req.params as Record<string, any>).id);
+      const found = store.get('payment_methods', id);
+      if (!found) {
+        reply.code(404);
+        return fail('RESOURCE_NOT_FOUND', '10404', 'Payment method not found');
+      }
+      return ok(found, 'Payment method fetched');
+    });
 
     app.post('/payment-methods', async (req, reply) => {
       const body = (req.body ?? {}) as Record<string, any>;

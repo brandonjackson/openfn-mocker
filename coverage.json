@@ -2,9 +2,9 @@
   "$comment": "Generated from src/systems/*/conformance.json by `pnpm test:conformance -- --update-baseline`; do not edit by hand. Mock coverage = spec operations the guide examples exercised / every operation in the adaptor's openapi.json.",
   "totals": {
     "systems": 64,
-    "specOperations": 17983,
-    "exercised": 572,
-    "percent": 3.2
+    "specOperations": 18014,
+    "exercised": 599,
+    "percent": 3.3
   },
   "systems": [
     {
@@ -219,16 +219,16 @@
       "system": "flutterwave",
       "adaptor": "flutterwave",
       "specOperations": 57,
-      "exercised": 4,
-      "percent": 7,
-      "routes": 5,
-      "verified": 4,
+      "exercised": 17,
+      "percent": 29.8,
+      "routes": 17,
+      "verified": 17,
       "counts": {
-        "conforming": 4,
+        "conforming": 17,
         "deviating": 0,
         "unchecked": 0,
         "failing": 0,
-        "unexercised": 1
+        "unexercised": 0
       }
     },
     {
@@ -922,15 +922,15 @@
     {
       "system": "sunbird-rc",
       "adaptor": "sunbird-rc",
-      "specOperations": 70,
-      "exercised": 6,
-      "percent": 8.6,
-      "routes": 6,
-      "verified": 5,
+      "specOperations": 101,
+      "exercised": 20,
+      "percent": 19.8,
+      "routes": 20,
+      "verified": 18,
       "counts": {
-        "conforming": 4,
-        "deviating": 1,
-        "unchecked": 1,
+        "conforming": 14,
+        "deviating": 4,
+        "unchecked": 2,
         "failing": 0,
         "unexercised": 0
       }

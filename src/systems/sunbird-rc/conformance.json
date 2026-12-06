@@ -4,16 +4,30 @@
     "origin": "generated"
   },
   "coverage": {
-    "operations": 70,
-    "exercised": 6
+    "operations": 101,
+    "exercised": 20
   },
   "routes": {
     "DELETE /api/v1/:entity/:id": "conforming",
+    "GET /.well-known/openid-credential-issuer": "conforming",
+    "GET /api/v1/:entity": "conforming",
     "GET /api/v1/:entity/:id": "conforming",
+    "GET /credential-schema": "unchecked",
+    "GET /credential-schema/:id/:ver": "conforming",
+    "GET /credentials": "deviating",
     "GET /credentials/:id": "unchecked",
+    "GET /did/resolve/:id": "conforming",
+    "GET /health": "conforming",
     "POST /api/v1/:entity": "conforming",
+    "POST /api/v1/:entity/search": "conforming",
+    "POST /credential-schema": "deviating",
     "POST /credentials/issue": "deviating",
-    "PUT /api/v1/:entity/:id": "conforming"
+    "POST /credentials/verify": "deviating",
+    "POST /did/generate": "conforming",
+    "POST /oid4vc/offer": "conforming",
+    "PUT /api/v1/:entity/:id": "conforming",
+    "PUT /credential-schema/deprecate/:id/:ver": "conforming",
+    "PUT /credential-schema/publish/:id/:ver": "conforming"
   },
   "failures": {},
   "unrouted": [],
@@ -34,6 +48,49 @@
       "message": "appliation/json",
       "reason": "issue-api.yaml declares getCredential's 200 response under the misspelt media type `appliation/json`; the credential service answers application/json.",
       "evidence": "https://github.com/Sunbird-RC/sunbird-rc-core/blob/6bac77b73007e2334fe3cf001b7fb8b23d678d74/api-documentation/issue-api.yaml"
+    },
+    {
+      "route": "GET /credential-schema",
+      "kind": "unknown-status",
+      "category": "vendor-spec-wrong",
+      "reason": "schema-api.yaml documents getCredentialSchemas' success as 201, but it is a plain NestJS @Get() handler (SchemaController.getCredentialSchemaByTags), which answers 200.",
+      "evidence": "https://github.com/Sunbird-RC/sunbird-rc-core/blob/6bac77b73007e2334fe3cf001b7fb8b23d678d74/services/credential-schema/src/schema/schema.controller.ts"
+    },
+    {
+      "route": "POST /credential-schema",
+      "pointer": "/schema/id",
+      "kind": "response-schema",
+      "category": "vendor-spec-wrong",
+      "message": "must match pattern \"^\\d+\\.\\d+$\"",
+      "reason": "schema-api.yaml puts a version-number pattern (^\\d+\\.\\d+$) on the schema's `id`, whose own example is a DID (did:cred-schema:...); the service stores and returns DIDs there and the version separately in `version`.",
+      "evidence": "https://github.com/Sunbird-RC/sunbird-rc-core/blob/6bac77b73007e2334fe3cf001b7fb8b23d678d74/api-documentation/schema-api.yaml"
+    },
+    {
+      "route": "POST /credential-schema",
+      "pointer": "/schema/proof",
+      "kind": "response-schema",
+      "category": "vendor-spec-wrong",
+      "message": "must be object",
+      "reason": "A newly created schema has no proof yet: the Prisma column is nullable and SchemaService.formatResponse returns it as null, but schema-api.yaml types proof as a non-nullable object.",
+      "evidence": "https://github.com/Sunbird-RC/sunbird-rc-core/blob/6bac77b73007e2334fe3cf001b7fb8b23d678d74/services/credential-schema/src/schema/schema.service.ts"
+    },
+    {
+      "route": "GET /credentials",
+      "pointer": "/0/type",
+      "kind": "response-schema",
+      "category": "vendor-spec-wrong",
+      "message": "must be string",
+      "reason": "The spec reuses issue-api.yaml's verifiableCredential schema, which types `type` as a string; the credentials returned are W3C VCs whose `type` is an array, as for POST /credentials/issue.",
+      "evidence": "https://github.com/Sunbird-RC/sunbird-rc-core/blob/6bac77b73007e2334fe3cf001b7fb8b23d678d74/api-documentation/issue-api.yaml"
+    },
+    {
+      "route": "POST /credentials/verify",
+      "pointer": "/verifiableCredential/type",
+      "kind": "request-schema",
+      "category": "vendor-spec-wrong",
+      "message": "must be string",
+      "reason": "The request reuses issue-api.yaml's verifiableCredential schema (type as a string); VerifyCredentialDTO takes an IssuedVerifiableCredential, whose W3C `type` is an array.",
+      "evidence": "https://github.com/Sunbird-RC/sunbird-rc-core/blob/6bac77b73007e2334fe3cf001b7fb8b23d678d74/services/credentials-service/src/credentials/dto/verify-credential.dto.ts"
     }
   ]
 }

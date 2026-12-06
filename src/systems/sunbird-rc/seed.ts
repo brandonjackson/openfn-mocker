@@ -3,8 +3,9 @@ import type { SystemConfig } from '../types.js';
 
 /**
  * Sunbird RC seed. One Student registry record (fixed osid) and one issued
- * credential (fixed did) so the by-id lookups return data on first boot. The
- * guide's getStudent / getCred examples target these ids.
+ * credential (fixed did) so the by-id lookups return data on first boot, plus a
+ * draft credential schema and the issuer's DID document. The guide's examples
+ * target these ids.
  */
 
 export function nowIso(): string {
@@ -17,6 +18,62 @@ export const SEED_OSID = 'stu-0001';
 export const SEED_CRED_ID = 'did:rcw:cred0001';
 /** The mock registry's issuer DID — every credential it signs claims this issuer. */
 export const ISSUER_DID = 'did:rcw:mock-issuer';
+
+/** Fixed seed credential schema (id + version), referenced by the guide's schema examples. */
+export const SEED_SCHEMA_ID = 'did:schema:mock-proof-of-enrollment';
+export const SEED_SCHEMA_VERSION = '1.0.0';
+
+/**
+ * A stored credential-schema version as the credential-schema service formats
+ * it (SchemaService.formatResponse): the W3C schema document plus tags,
+ * lifecycle status and audit fields.
+ */
+export function buildSchema(opts: {
+  id: string;
+  version: string;
+  name: string;
+  schema: Record<string, any>;
+  tags?: string[];
+  status?: string;
+  author?: string;
+  at?: string;
+}): Record<string, any> {
+  const at = opts.at ?? nowIso();
+  return {
+    schema: {
+      type: 'https://w3c-ccg.github.io/vc-json-schemas/',
+      id: opts.id,
+      version: opts.version,
+      name: opts.name,
+      author: opts.author ?? ISSUER_DID,
+      authored: at,
+      schema: opts.schema,
+      proof: null,
+    },
+    tags: opts.tags ?? [],
+    status: opts.status ?? 'DRAFT',
+    createdAt: at,
+    updatedAt: at,
+    createdBy: ISSUER_DID,
+    updatedBy: ISSUER_DID,
+  };
+}
+
+/** A DID document as the identity service stores and resolves it. */
+export function buildDidDoc(id: string, alsoKnownAs: string[] = [], service: any[] = []): Record<string, any> {
+  return {
+    id,
+    alsoKnownAs,
+    service,
+    verificationMethod: {
+      id: 'key-0',
+      type: 'Ed25519VerificationKey2020',
+      controller: id,
+      publicKeyJwk: { kty: 'OKP', crv: 'Ed25519', x: 'mJvJZ6tDCS2-9Hgg3qhJ3e3KFTCQUXbsOMXTFKfhZ4k' },
+    },
+    authentication: 'key-0',
+  };
+}
 
 export interface BuildCredentialOpts {
   id: string;
@@ -85,8 +142,34 @@ export function seed(store: DataStore, _config: SystemConfig): void {
       id: SEED_CRED_ID,
       credentialSubject: { id: SEED_CRED_ID, name: 'Ravi Kumar', grade: '6' },
       credentialSchemaId: 'schema-1',
+      tags: ['education'],
     }),
   ];
   // Keyed by the credential's own did — the id getCredential / downloadCredential take.
   for (const c of credentials) store.create('credentials', c.credential.id, c);
+
+  // Credential schemas, keyed `<id>@<version>` (the service's id_version key).
+  const schemas = [
+    buildSchema({
+      id: SEED_SCHEMA_ID,
+      version: SEED_SCHEMA_VERSION,
+      name: 'ProofOfEnrollment',
+      tags: ['education', 'enrollment'],
+      status: 'DRAFT',
+      schema: {
+        $schema: 'https://json-schema.org/draft/2019-09/schema',
+        type: 'object',
+        properties: {
+          name: { type: 'string' },
+          grade: { type: 'string' },
+          school: { type: 'string' },
+        },
+        required: ['name', 'grade'],
+      },
+    }),
+  ];
+  for (const sc of schemas) store.create('schemas', `${sc.schema.id}@${sc.schema.version}`, sc);
+
+  // The issuer's own DID document, so /did/resolve has something to answer.
+  store.create('dids', ISSUER_DID, buildDidDoc(ISSUER_DID, ['issuer@school.example']));
 }
