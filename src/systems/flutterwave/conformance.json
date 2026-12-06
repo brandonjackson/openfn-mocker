@@ -5,14 +5,26 @@
   },
   "coverage": {
     "operations": 57,
-    "exercised": 4
+    "exercised": 17
   },
   "routes": {
+    "GET /banks": "conforming",
+    "GET /charges": "conforming",
+    "GET /charges/:id": "conforming",
     "GET /customers": "conforming",
-    "GET /payment-methods": "unexercised",
+    "GET /customers/:id": "conforming",
+    "GET /fees": "conforming",
+    "GET /mobile-networks": "conforming",
+    "GET /payment-methods": "conforming",
+    "GET /payment-methods/:id": "conforming",
+    "GET /refunds/:id": "conforming",
+    "GET /wallets/balances": "conforming",
+    "GET /wallets/balances/:currency": "conforming",
+    "POST /banks/account-resolve": "conforming",
     "POST /charges": "conforming",
     "POST /customers": "conforming",
-    "POST /payment-methods": "conforming"
+    "POST /payment-methods": "conforming",
+    "POST /refunds": "conforming"
   },
   "failures": {},
   "unrouted": [],

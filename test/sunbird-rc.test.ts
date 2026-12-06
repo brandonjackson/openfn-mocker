@@ -90,4 +90,66 @@ describe('sunbird-rc', () => {
     expect(res.json().params.status).toBe('UNSUCCESSFUL');
     await app.close();
   });
+
+  it('searches registry records by filter and lists an entity', async () => {
+    const { app } = await createSystemServer(sunbirdRc, config, { logLevel: 'silent' });
+    const search = await app.inject({
+      method: 'POST',
+      url: '/api/v1/Student/search',
+      payload: { filters: { grade: { eq: '7' } } },
+    });
+    expect(search.statusCode).toBe(200);
+    expect(search.json().totalCount).toBe(1);
+    expect(search.json().data[0].osid).toBe('stu-0002');
+    const list = await app.inject({ method: 'GET', url: '/api/v1/Student' });
+    expect(list.json().totalCount).toBe(2);
+    await app.close();
+  });
+
+  it('only offers a credential over OID4VCI once its schema is published', async () => {
+    const { app } = await createSystemServer(sunbirdRc, config, { logLevel: 'silent' });
+    const id = 'did:schema:mock-proof-of-enrollment';
+    const offer = () =>
+      app.inject({ method: 'POST', url: '/oid4vc/offer', payload: { credential_configuration_id: id, claims: { name: 'Ravi' } } });
+    expect((await offer()).statusCode).toBe(400);
+    const pub = await app.inject({ method: 'PUT', url: `/credential-schema/publish/${id}/1.0.0` });
+    expect(pub.json().status).toBe('PUBLISHED');
+    const meta = await app.inject({ method: 'GET', url: '/.well-known/openid-credential-issuer' });
+    expect(Object.keys(meta.json().credential_configurations_supported)).toContain(id);
+    const created = await offer();
+    expect(created.statusCode).toBe(201);
+    expect(created.json().qr_data.startsWith('openid-credential-offer://')).toBe(true);
+    await app.close();
+  });
+
+  it('verifies a credential it issued and rejects a tampered proof', async () => {
+    const { app } = await createSystemServer(sunbirdRc, config, { logLevel: 'silent' });
+    const vc = (await app.inject({ method: 'GET', url: '/credentials/did:rcw:cred0001' })).json();
+    const good = await app.inject({ method: 'POST', url: '/credentials/verify', payload: { verifiableCredential: vc } });
+    expect(good.json().status).toBe('Active');
+    expect(good.json().errors).toEqual([]);
+    const bad = await app.inject({
+      method: 'POST',
+      url: '/credentials/verify',
+      payload: { verifiableCredential: { ...vc, proof: { ...vc.proof, proofValue: 'zForged' } } },
+    });
+    expect(bad.json().status).toBe('Revoked');
+    expect(bad.json().checks[0].proof).toBeUndefined();
+    await app.close();
+  });
+
+  it('generates and resolves a DID', async () => {
+    const { app } = await createSystemServer(sunbirdRc, config, { logLevel: 'silent' });
+    const gen = await app.inject({
+      method: 'POST',
+      url: '/did/generate',
+      payload: [{ alsoKnownAs: ['a@b.example'], services: [], method: 'rcw' }],
+    });
+    expect(gen.statusCode).toBe(200);
+    const did = gen.json()[0].id;
+    expect(did.startsWith('did:rcw:')).toBe(true);
+    const res = await app.inject({ method: 'GET', url: `/did/resolve/${did}` });
+    expect(res.json().alsoKnownAs).toEqual(['a@b.example']);
+    await app.close();
+  });
 });

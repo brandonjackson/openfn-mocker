@@ -55,4 +55,56 @@ describe('flutterwave', () => {
     expect(body.data.length).toBeGreaterThan(0);
     await app.close();
   });
+
+  it('refunds a charge only up to its refundable balance', async () => {
+    const { app } = await createSystemServer(flutterwave, config, { logLevel: 'silent' });
+    // 25000 charged, 2500 already refunded in the seed.
+    const over = await app.inject({
+      method: 'POST',
+      url: '/refunds',
+      payload: { charge_id: 'chg_00000000000001', amount: 23000, reason: 'requested_by_customer' },
+    });
+    expect(over.statusCode).toBe(400);
+    expect(over.json().status).toBe('failed');
+    const ok = await app.inject({
+      method: 'POST',
+      url: '/refunds',
+      payload: { charge_id: 'chg_00000000000001', amount: 22500, reason: 'requested_by_customer' },
+    });
+    expect(ok.statusCode).toBe(201);
+    const read = await app.inject({ method: 'GET', url: `/refunds/${ok.json().data.id}` });
+    expect(read.json().data.amount_refunded).toBe(22500);
+    await app.close();
+  });
+
+  it('filters banks by country and resolves a known account', async () => {
+    const { app } = await createSystemServer(flutterwave, config, { logLevel: 'silent' });
+    const banks = (await app.inject({ method: 'GET', url: '/banks?country=NG' })).json().data;
+    expect(banks.map((b: any) => b.code)).toContain('044');
+    expect(banks[0].country).toBeUndefined();
+    const hit = await app.inject({
+      method: 'POST',
+      url: '/banks/account-resolve',
+      payload: { currency: 'NGN', account: { code: '044', number: '0690000031' } },
+    });
+    expect(hit.json().data.account_name).toBe('Ada Lovelace');
+    const miss = await app.inject({
+      method: 'POST',
+      url: '/banks/account-resolve',
+      payload: { currency: 'NGN', account: { code: '044', number: '0000000000' } },
+    });
+    expect(miss.statusCode).toBe(400);
+    await app.close();
+  });
+
+  it('quotes fees and reads wallet balances', async () => {
+    const { app } = await createSystemServer(flutterwave, config, { logLevel: 'silent' });
+    const fees = (await app.inject({ method: 'GET', url: '/fees?amount=10000&currency=NGN&payment_method=card' })).json().data;
+    expect(fees.charge_amount).toBe(10150.5);
+    const ngn = (await app.inject({ method: 'GET', url: '/wallets/balances/ngn' })).json().data;
+    expect(ngn.currency).toBe('NGN');
+    const missing = await app.inject({ method: 'GET', url: '/wallets/balances/EUR' });
+    expect(missing.statusCode).toBe(404);
+    await app.close();
+  });
 });
