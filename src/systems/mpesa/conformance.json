@@ -5,15 +5,28 @@
   },
   "coverage": {
     "operations": 52,
-    "exercised": 6
+    "exercised": 19
   },
   "routes": {
     "GET /oauth/v1/generate": "conforming",
+    "POST /mpesa/accountbalance/v1/query": "conforming",
     "POST /mpesa/b2b/v1/paymentrequest": "conforming",
     "POST /mpesa/b2b/v1/remittax": "conforming",
+    "POST /mpesa/b2c/v3/paymentrequest": "conforming",
+    "POST /mpesa/b2pochi/v1/paymentrequest": "conforming",
     "POST /mpesa/c2b/v1/registerurl": "conforming",
+    "POST /mpesa/c2b/v2/registerurl": "conforming",
+    "POST /mpesa/c2b/v2/simulate": "conforming",
+    "POST /mpesa/qrcode/v1/generate": "conforming",
+    "POST /mpesa/reversal/v1/request": "conforming",
     "POST /mpesa/stkpush/v1/processrequest": "conforming",
-    "POST /mpesa/transactionstatus/v1/query": "conforming"
+    "POST /mpesa/stkpushquery/v1/query": "conforming",
+    "POST /mpesa/transactionstatus/v1/query": "conforming",
+    "POST /pulltransactions/v1/query": "conforming",
+    "POST /pulltransactions/v1/register": "conforming",
+    "POST /sfcverify/v1/query/info": "conforming",
+    "POST /standingorder/v1/createStandingOrderExternal": "conforming",
+    "POST /v1/ussdpush/get-msisdn": "conforming"
   },
   "failures": {},
   "unrouted": [],

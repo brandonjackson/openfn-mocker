@@ -41,4 +41,19 @@ export function seed(store: DataStore, _config: SystemConfig): void {
     },
   ];
   for (const t of transactions) store.create('transactions', t.CheckoutRequestID, t);
+
+  // C2B payments into the 600000 paybill, served by the Pull Transactions query.
+  const pulls = [
+    { transactionId: 'QGR7ABCD12', trxDate: '2026-11-02T09:00:12Z', msisdn: 254708374149, sender: 'MPESA', transactiontype: 'c2b-pay-bill-debit', billreference: 'INV-1042', amount: '100.00', organizationname: 'OpenFn Clinic Fees' },
+    { transactionId: 'QGR7EFGH34', trxDate: '2026-11-02T09:31:40Z', msisdn: 254708374150, sender: 'MPESA', transactiontype: 'c2b-pay-bill-debit', billreference: 'INV-1043', amount: '250.00', organizationname: 'OpenFn Clinic Fees' },
+    { transactionId: 'QGS2JKLM56', trxDate: '2026-11-04T15:12:03Z', msisdn: 254708374151, sender: 'MPESA', transactiontype: 'c2b-buy-goods-debit', billreference: '', amount: '75.00', organizationname: 'OpenFn Clinic Fees' },
+  ];
+  for (const p of pulls) store.create('pulltransactions', p.transactionId, p);
+
+  // Organisations behind shortcodes, for the B2B Hakikisha lookup.
+  const organizations = [
+    { shortCode: '600000', name: 'OpenFn Clinic Fees', chargeProfileId: '1001' },
+    { shortCode: '572572', name: 'Kenya Revenue Authority', chargeProfileId: '1003' },
+  ];
+  for (const o of organizations) store.create('organizations', o.shortCode, o);
 }

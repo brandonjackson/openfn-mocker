@@ -5,17 +5,25 @@
   },
   "coverage": {
     "operations": 60,
-    "exercised": 8
+    "exercised": 17
   },
   "routes": {
+    "DELETE /maximo/oslc/os/:os/:id": "conforming",
+    "GET /maximo/oslc/apimeta/:os": "conforming",
     "GET /maximo/oslc/os/:os": "conforming",
     "GET /maximo/oslc/os/:os/:id": "conforming",
+    "GET /maximo/oslc/os/:os/:id/:child": "conforming",
+    "GET /maximo/oslc/os/:os/:id/doclinks": "conforming",
+    "GET /maximo/oslc/systeminfo": "conforming",
+    "GET /maximo/oslc/whoami": "conforming",
     "GET /maxrest/rest/mbo/:name": "conforming",
     "GET /maxrest/rest/mbo/:name/:id": "conforming",
     "GET /maxrest/rest/os/:name": "conforming",
+    "GET /maxrest/rest/os/:name/:id": "conforming",
     "POST /collector": "unexercised",
     "POST /maximo/oslc/os/:os": "conforming",
     "POST /maximo/oslc/os/:os/:id": "conforming",
+    "POST /maxrest/rest/mbo/:name": "conforming",
     "POST /maxrest/rest/mbo/:name/:id": "conforming"
   },
   "failures": {},

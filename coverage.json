@@ -3,8 +3,8 @@
   "totals": {
     "systems": 64,
     "specOperations": 18014,
-    "exercised": 599,
-    "percent": 3.3
+    "exercised": 621,
+    "percent": 3.4
   },
   "systems": [
     {
@@ -475,12 +475,12 @@
       "system": "maximo",
       "adaptor": "maximo",
       "specOperations": 60,
-      "exercised": 8,
-      "percent": 13.3,
-      "routes": 9,
-      "verified": 8,
+      "exercised": 17,
+      "percent": 28.3,
+      "routes": 17,
+      "verified": 16,
       "counts": {
-        "conforming": 8,
+        "conforming": 16,
         "deviating": 0,
         "unchecked": 0,
         "failing": 0,
@@ -523,12 +523,12 @@
       "system": "mpesa",
       "adaptor": "mpesa",
       "specOperations": 52,
-      "exercised": 6,
-      "percent": 11.5,
-      "routes": 6,
-      "verified": 6,
+      "exercised": 19,
+      "percent": 36.5,
+      "routes": 19,
+      "verified": 19,
       "counts": {
-        "conforming": 6,
+        "conforming": 19,
         "deviating": 0,
         "unchecked": 0,
         "failing": 0,
