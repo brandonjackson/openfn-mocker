@@ -34,6 +34,18 @@ export const guide: SystemGuide = {
       label: 'Update a work order (PATCH via x-methodoverride) — update / update75',
       body: JSON.stringify({ status: 'INPROG' }, null, 2),
     },
+    { id: 'whoami', method: 'GET', path: '/maximo/oslc/whoami', label: 'Who am I: the profile of the authenticated user' },
+    { id: 'systeminfo', method: 'GET', path: '/maximo/oslc/systeminfo', label: 'System information (version, database, app server)' },
+    { id: 'apimeta-wo', method: 'GET', path: '/maximo/oslc/apimeta/mxwo', label: 'Metadata of the mxwo object structure' },
+    {
+      id: 'wo-worklog',
+      method: 'GET',
+      path: '/maximo/oslc/os/mxwo/1001/worklog?oslc.select=worklogid,logtype,description,createdate',
+      label: 'A work order\'s work log (child collection)',
+    },
+    { id: 'wo-doclinks', method: 'GET', path: '/maximo/oslc/os/mxwo/1001/doclinks', label: 'A work order\'s attachments (metadata)' },
+    { id: 'wo-status-lookup', method: 'GET', path: '/maximo/oslc/os/mxwo/1001/getlist~status', label: 'Lookup: valid status values for a work order' },
+    { id: 'delete-wo', method: 'DELETE', path: '/maximo/oslc/os/mxwo/1050', label: 'Delete a work order (the one create-wo made)' },
     {
       id: 'legacy-inventory',
       method: 'GET',
@@ -47,6 +59,19 @@ export const guide: SystemGuide = {
       label: 'Legacy REST: approved work orders',
     },
     { id: 'legacy-wo-read', method: 'GET', path: '/maxrest/rest/mbo/workorder/1001?_format=json', label: 'Legacy REST: read one work order' },
+    {
+      id: 'legacy-asset-read',
+      method: 'GET',
+      path: '/maxrest/rest/os/mxasset/11430?_format=json&_compact=1',
+      label: 'Legacy REST: read one asset through the mxasset object structure',
+    },
+    {
+      id: 'legacy-wo-create',
+      method: 'POST',
+      path: '/maxrest/rest/mbo/workorder?_format=json',
+      label: 'Legacy REST: create a work order',
+      body: JSON.stringify({ DESCRIPTION: 'Inspect vaccine fridge thermostat', SITEID: 'NAIROBI', ASSETNUM: '13120', WORKTYPE: 'CM' }, null, 2),
+    },
     {
       id: 'legacy-wo-update',
       method: 'POST',

@@ -38,4 +38,20 @@ export function seed(store: DataStore, _config: SystemConfig): void {
     { itemnum: '0-0031', description: 'Vaccine carrier, 1.7 L', location: 'CLINIC-A', siteid: 'NAIROBI', curbal: 6, issueunit: 'EACH' },
   ];
   for (const i of inventory) store.create('mxinventory', i.itemnum, i);
+
+  // Child objects of a work order, read through the record's related collection
+  // (GET /maximo/oslc/os/mxwo/<wonum>/worklog) rather than embedded in the lean member.
+  const worklogs = [
+    { worklogid: '5001', recordkey: '1001', logtype: 'WORK', description: 'Seal leaking at the impeller housing', createby: 'MAXADMIN', createdate: '2026-11-02T09:15:00+03:00' },
+    { worklogid: '5002', recordkey: '1001', logtype: 'CLIENTNOTE', description: 'Operator reports pressure drop on shift B', createby: 'WILSON', createdate: '2026-11-03T14:40:00+03:00' },
+    { worklogid: '5003', recordkey: '1002', logtype: 'WORK', description: 'Compressor relay replaced', createby: 'MAXADMIN', createdate: '2026-11-05T11:05:00+03:00' },
+  ];
+  for (const w of worklogs) store.create('worklog', w.worklogid, w);
+
+  // Attachment metadata (doclinks) of a record. Only the metadata list is served:
+  // no adaptor function downloads attachment bytes.
+  const doclinks = [
+    { docinfoid: '7001', ownertable: 'WORKORDER', ownerid: '1001', document: 'PUMP-SOP', description: 'Pump inspection procedure', urltype: 'FILE', doctype: 'Attachments', fileName: 'pump-sop.pdf' },
+  ];
+  for (const d of doclinks) store.create('doclinks', d.docinfoid, d);
 }

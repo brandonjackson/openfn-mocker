@@ -88,4 +88,47 @@ describe('maximo (OSLC REST)', () => {
     expect(inv.json().QueryMXINVENTORYResponse.MXINVENTORYSet.INVENTORY[0].Attributes.CURBAL.content).toBe(14);
     await app.close();
   });
+
+  it('serves child collections, attachment metadata and attribute lookups of a record', async () => {
+    const { app } = await createSystemServer(maximo, config, { logLevel: 'silent' });
+    const log = await app.inject({ method: 'GET', url: '/maximo/oslc/os/mxwo/1001/worklog?oslc.select=worklogid,logtype' });
+    expect(log.statusCode).toBe(200);
+    expect(log.json().member).toEqual([
+      { worklogid: '5001', logtype: 'WORK' },
+      { worklogid: '5002', logtype: 'CLIENTNOTE' },
+    ]);
+    const docs = await app.inject({ method: 'GET', url: '/maximo/oslc/os/mxwo/1001/doclinks' });
+    expect(docs.json().member[0].describedBy.fileName).toBe('pump-sop.pdf');
+    const lookup = await app.inject({ method: 'GET', url: '/maximo/oslc/os/mxwo/1001/getlist~status' });
+    expect(lookup.json().member.map((m: any) => m.value)).toContain('INPROG');
+    await app.close();
+  });
+
+  it('deletes a record, then 404s on it', async () => {
+    const { app } = await createSystemServer(maximo, config, { logLevel: 'silent' });
+    const del = await app.inject({ method: 'DELETE', url: '/maximo/oslc/os/mxwo/1002' });
+    expect(del.statusCode).toBe(204);
+    const again = await app.inject({ method: 'GET', url: '/maximo/oslc/os/mxwo/1002' });
+    expect(again.statusCode).toBe(404);
+    await app.close();
+  });
+
+  it('serves whoami, systeminfo and apimeta', async () => {
+    const { app } = await createSystemServer(maximo, config, { logLevel: 'silent' });
+    expect((await app.inject({ method: 'GET', url: '/maximo/oslc/whoami' })).json().userName).toBe('MAXADMIN');
+    expect((await app.inject({ method: 'GET', url: '/maximo/oslc/systeminfo' })).statusCode).toBe(200);
+    expect((await app.inject({ method: 'GET', url: '/maximo/oslc/apimeta/mxwo' })).json().mbo).toBe('WORKORDER');
+    expect((await app.inject({ method: 'GET', url: '/maximo/oslc/apimeta/nosuch' })).statusCode).toBe(404);
+    await app.close();
+  });
+
+  it('creates and reads records over legacy /maxrest', async () => {
+    const { app } = await createSystemServer(maximo, config, { logLevel: 'silent' });
+    const created = await app.inject({ method: 'POST', url: '/maxrest/rest/mbo/workorder', payload: { DESCRIPTION: 'Thermostat check', SITEID: 'NAIROBI' } });
+    expect(created.statusCode).toBe(200);
+    expect(created.json().WORKORDER.Attributes.DESCRIPTION).toBe('Thermostat check');
+    const asset = await app.inject({ method: 'GET', url: '/maxrest/rest/os/mxasset/11430?_compact=1' });
+    expect(asset.json().QueryMXASSETResponse.MXASSETSet.ASSET[0].Attributes.ASSETNUM).toBe('11430');
+    await app.close();
+  });
 });

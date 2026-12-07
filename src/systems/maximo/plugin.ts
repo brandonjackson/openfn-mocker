@@ -144,6 +144,106 @@ const plugin: MockSystemPlugin = {
       return merged;
     });
 
+    // DELETE /maximo/oslc/os/<os>/<id> — remove a record (204, no body).
+    app.delete('/maximo/oslc/os/:os/:id', async (req, reply) => {
+      const { os, id } = req.params as { os: string; id: string };
+      if (!store.get(os, id)) {
+        reply.code(404);
+        return { Error: { reasonCode: 'BMXAA0024E', message: `${os} ${id} not found`, statusCode: '404' } };
+      }
+      store.destroy(os, id);
+      reply.code(204);
+      return reply.send();
+    });
+
+    // GET /maximo/oslc/os/<os>/<id>/doclinks — the record's attachment metadata.
+    app.get('/maximo/oslc/os/:os/:id/doclinks', async (req, reply) => {
+      const { os, id } = req.params as { os: string; id: string };
+      if (!store.get(os, id)) {
+        reply.code(404);
+        return { Error: { reasonCode: 'BMXAA0024E', message: `${os} ${id} not found`, statusCode: '404' } };
+      }
+      const base = `/maximo/oslc/os/${os}/${id}/doclinks`;
+      const member = store
+        .list('doclinks')
+        .filter((d: any) => d.ownerid === id)
+        .map((d: any) => ({ href: `${base}/${d.docinfoid}`, describedBy: { ...d, href: `${base}/meta/${d.docinfoid}` } }));
+      return { href: base, member, responseInfo: { totalCount: member.length } };
+    });
+
+    // GET /maximo/oslc/os/<os>/<id>/<child> — a child object / related collection
+    // (worklog of a work order), or `getlist~<attribute>`, the lookup of an
+    // attribute's valid values (status, worktype).
+    const DOMAINS: Record<string, { value: string; description: string }[]> = {
+      status: [
+        { value: 'WAPPR', description: 'Waiting on Approval' },
+        { value: 'APPR', description: 'Approved' },
+        { value: 'INPROG', description: 'In Progress' },
+        { value: 'COMP', description: 'Completed' },
+        { value: 'CLOSE', description: 'Closed' },
+      ],
+      worktype: [
+        { value: 'CM', description: 'Corrective Maintenance' },
+        { value: 'PM', description: 'Preventive Maintenance' },
+        { value: 'EM', description: 'Emergency Maintenance' },
+      ],
+    };
+    app.get('/maximo/oslc/os/:os/:id/:child', async (req, reply) => {
+      const { os, id, child } = req.params as { os: string; id: string; child: string };
+      if (!store.get(os, id)) {
+        reply.code(404);
+        return { Error: { reasonCode: 'BMXAA0024E', message: `${os} ${id} not found`, statusCode: '404' } };
+      }
+      const href = `/maximo/oslc/os/${os}/${id}/${child}`;
+      if (child.startsWith('getlist~')) {
+        const values = DOMAINS[child.slice('getlist~'.length).toLowerCase()] ?? [];
+        return { href, member: values, responseInfo: { totalCount: values.length } };
+      }
+      const q = (req.query ?? {}) as Record<string, any>;
+      let member = store.list(child.toLowerCase()).filter((c: any) => c.recordkey === id);
+      member = applyWhere(member, q['oslc.where']).map((m) => projectSelect(m, q['oslc.select']));
+      return { href, member, responseInfo: { totalCount: member.length } };
+    });
+
+    // --- API home: who am I, system info and object-structure metadata ---
+    app.get('/maximo/oslc/whoami', async () => ({
+      userName: 'MAXADMIN',
+      personid: 'MAXADMIN',
+      displayName: 'Max Admin',
+      defaultSite: 'BEDFORD',
+      insertOrg: 'EAGLENA',
+      langcode: 'EN',
+    }));
+    app.get('/maximo/oslc/systeminfo', async () => ({
+      appVersion: { rdf_resource: 'Tivoli\'s process automation engine 7.6.1.3' },
+      database: { dbProductName: 'DB2/LINUXX8664', dbVersion: 'SQL11050' },
+      appServer: 'IBM WebSphere Application Server/9.0',
+      os: { osName: 'Linux', osVersion: '5.14' },
+      serverTimeZone: 'Africa/Nairobi',
+    }));
+    app.get('/maximo/oslc/apimeta/:os', async (req, reply) => {
+      const { os } = req.params as { os: string };
+      const known: Record<string, { app: string; mbo: string }> = {
+        mxasset: { app: 'ASSET', mbo: 'ASSET' },
+        mxwo: { app: 'WOTRACK', mbo: 'WORKORDER' },
+      };
+      const meta = known[os.toLowerCase()];
+      if (!meta) {
+        reply.code(404);
+        return { Error: { reasonCode: 'BMXAA9549E', message: `Object structure ${os} is not API-eligible`, statusCode: '404' } };
+      }
+      return {
+        name: os.toLowerCase(),
+        title: os.toUpperCase(),
+        mbo: meta.mbo,
+        securityApp: meta.app,
+        href: `/maximo/oslc/os/${os.toLowerCase()}`,
+        jsonSchema: `/maximo/oslc/jsonschemas/${os.toLowerCase()}`,
+        creationAPIURL: `/maximo/oslc/os/${os.toLowerCase()}`,
+        queryCapability: [{ name: 'All', ispublic: true }],
+      };
+    });
+
     // --- Legacy MIF REST (/maxrest/rest), the API the adaptor's README examples use ---
     // GET /maxrest/rest/mbo/<mbo> and /maxrest/rest/os/<os>: a filtered set in the
     // <MBO>MboSet / Query<OS>Response envelope, paged by _rsStart / _maxItems.
@@ -188,12 +288,35 @@ const plugin: MockSystemPlugin = {
       reply.code(200);
       return { [mbo.toUpperCase()]: legacyRecord(record, true) };
     };
-    // Only what the adaptor's documented calls reach: fetch() on an MBO or object
-    // structure, a record read, and update()/update75() on an MBO record.
+    // fetch() on an MBO or object structure, a record read, update()/update75()
+    // on an MBO record, and a legacy create.
     app.get('/maxrest/rest/mbo/:name', legacyQuery('mbo'));
     app.get('/maxrest/rest/mbo/:name/:id', legacyGet);
     app.post('/maxrest/rest/mbo/:name/:id', legacyUpdate);
     app.get('/maxrest/rest/os/:name', legacyQuery('os'));
+    app.get('/maxrest/rest/os/:name/:id', async (req: any, reply: any) => {
+      const os = String(req.params.name).toLowerCase();
+      const mbo = OS_MBO[os] ?? os.replace(/^mx/, '');
+      const found = store.get(MBO_COLLECTION[mbo] ?? os, String(req.params.id));
+      if (!found) {
+        reply.code(404);
+        return { Error: { reasonCode: 'BMXAA0024E', message: `${os} ${req.params.id} not found`, statusCode: '404' } };
+      }
+      const compact = String((req.query ?? {})._compact) === '1';
+      return { [`Query${os.toUpperCase()}Response`]: { rsStart: 0, rsCount: 1, rsTotal: 1, [`${os.toUpperCase()}Set`]: { [mbo.toUpperCase()]: [legacyRecord(found, compact)] } } };
+    });
+    // POST /maxrest/rest/mbo/<mbo>: create a record (form or JSON body of upper-case attributes).
+    app.post('/maxrest/rest/mbo/:name', async (req: any, reply: any) => {
+      const mbo = String(req.params.name).toLowerCase();
+      const collection = MBO_COLLECTION[mbo] ?? mbo;
+      const body = Object.fromEntries(Object.entries((req.body ?? {}) as Record<string, any>).map(([k, v]) => [k.toLowerCase(), v]));
+      const kf = keyField(collection);
+      const id = String(body[kf] ?? `${store.count(collection) + 1001}`);
+      const record = { ...body, [kf]: id, href: `/maximo/oslc/os/${collection}/${id}` };
+      store.create(collection, id, record);
+      reply.code(200);
+      return { [mbo.toUpperCase()]: legacyRecord(record, true) };
+    });
 
     // Sink for fetch()'s `postUrl` — the adaptor re-POSTs the body it fetched here.
     app.post('/collector', async () => ({ status: 'received' }));
