@@ -5,7 +5,7 @@
   },
   "coverage": {
     "operations": 60,
-    "exercised": 16
+    "exercised": 17
   },
   "routes": {
     "DELETE /maximo/oslc/os/:os/:id": "conforming",

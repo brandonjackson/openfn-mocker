@@ -3,7 +3,7 @@
   "totals": {
     "systems": 64,
     "specOperations": 18014,
-    "exercised": 620,
+    "exercised": 621,
     "percent": 3.4
   },
   "systems": [
@@ -475,8 +475,8 @@
       "system": "maximo",
       "adaptor": "maximo",
       "specOperations": 60,
-      "exercised": 16,
-      "percent": 26.7,
+      "exercised": 17,
+      "percent": 28.3,
       "routes": 17,
       "verified": 16,
       "counts": {
