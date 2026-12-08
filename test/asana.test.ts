@@ -44,4 +44,65 @@ describe('asana', () => {
     expect(Array.isArray(res.json().errors)).toBe(true);
     await app.close();
   });
+
+  it('moves a task into a section and lists it there', async () => {
+    const { app } = await createSystemServer(asana, config, { logLevel: 'silent' });
+    const add = await app.inject({
+      method: 'POST',
+      url: '/api/1.0/sections/sect_seed03/addTask',
+      payload: { data: { task: 'task_seed01' } },
+    });
+    expect(add.statusCode).toBe(200);
+    expect(add.json()).toEqual({ data: {} });
+    const tasks = await app.inject({ method: 'GET', url: '/api/1.0/sections/sect_seed03/tasks' });
+    expect(tasks.json().data.map((t: any) => t.gid)).toEqual(['task_seed01']);
+    const inProject = await app.inject({ method: 'GET', url: '/api/1.0/projects/proj_seed02/tasks' });
+    expect(inProject.json().data.map((t: any) => t.gid)).toContain('task_seed01');
+    await app.close();
+  });
+
+  it('duplicates a task through a succeeded job', async () => {
+    const { app } = await createSystemServer(asana, config, { logLevel: 'silent' });
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/1.0/tasks/task_seed01/duplicate',
+      payload: { data: { name: 'Copy', include: 'notes' } },
+    });
+    expect(res.statusCode).toBe(201);
+    const job = res.json().data;
+    expect(job.status).toBe('succeeded');
+    const copy = await app.inject({ method: 'GET', url: `/api/1.0/tasks/${job.new_task.gid}` });
+    expect(copy.json().data.name).toBe('Copy');
+    const polled = await app.inject({ method: 'GET', url: `/api/1.0/jobs/${job.gid}` });
+    expect(polled.json().data.gid).toBe(job.gid);
+    await app.close();
+  });
+
+  it('finds projects by typeahead and users by email or me', async () => {
+    const { app } = await createSystemServer(asana, config, { logLevel: 'silent' });
+    const hits = await app.inject({
+      method: 'GET',
+      url: '/api/1.0/workspaces/12345/typeahead?resource_type=project&query=measles',
+    });
+    expect(hits.json().data).toEqual([{ gid: 'proj_seed02', resource_type: 'project', name: 'Measles vaccination campaign' }]);
+    const byEmail = await app.inject({ method: 'GET', url: '/api/1.0/workspaces/12345/users/kofi@example.org' });
+    expect(byEmail.json().data.gid).toBe('user_seed02');
+    const me = await app.inject({ method: 'GET', url: '/api/1.0/users/me' });
+    expect(me.json().data.gid).toBe('user_seed01');
+    await app.close();
+  });
+
+  it('creates a project (201) and 404s an unknown project', async () => {
+    const { app } = await createSystemServer(asana, config, { logLevel: 'silent' });
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/1.0/projects',
+      payload: { data: { name: 'Cold chain audit', workspace: '12345', team: 'team_seed01' } },
+    });
+    expect(res.statusCode).toBe(201);
+    expect(res.json().data.team.name).toBe('Immunisation programme');
+    const missing = await app.inject({ method: 'GET', url: '/api/1.0/projects/nope/sections' });
+    expect(missing.statusCode).toBe(404);
+    await app.close();
+  });
 });

@@ -2,25 +2,25 @@
   "$comment": "Generated from src/systems/*/conformance.json by `pnpm test:conformance -- --update-baseline`; do not edit by hand. Mock coverage = spec operations the guide examples exercised / every operation in the adaptor's openapi.json.",
   "totals": {
     "systems": 64,
-    "specOperations": 18014,
-    "exercised": 621,
-    "percent": 3.4
+    "specOperations": 18056,
+    "exercised": 647,
+    "percent": 3.6
   },
   "systems": [
     {
       "system": "asana",
       "adaptor": "asana",
-      "specOperations": 271,
-      "exercised": 6,
-      "percent": 2.2,
-      "routes": 7,
-      "verified": 6,
+      "specOperations": 306,
+      "exercised": 32,
+      "percent": 10.5,
+      "routes": 32,
+      "verified": 32,
       "counts": {
-        "conforming": 6,
+        "conforming": 32,
         "deviating": 0,
         "unchecked": 0,
         "failing": 0,
-        "unexercised": 1
+        "unexercised": 0
       }
     },
     {
@@ -234,9 +234,9 @@
     {
       "system": "gemini",
       "adaptor": "gemini",
-      "specOperations": 88,
+      "specOperations": 92,
       "exercised": 2,
-      "percent": 2.3,
+      "percent": 2.2,
       "routes": 1,
       "verified": 1,
       "counts": {
@@ -1018,9 +1018,9 @@
     {
       "system": "zata",
       "adaptor": "zata",
-      "specOperations": 106,
+      "specOperations": 109,
       "exercised": 4,
-      "percent": 3.8,
+      "percent": 3.7,
       "routes": 4,
       "verified": 4,
       "counts": {
