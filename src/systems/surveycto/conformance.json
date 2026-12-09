@@ -5,17 +5,23 @@
   },
   "coverage": {
     "operations": 53,
-    "exercised": 4
+    "exercised": 14
   },
   "routes": {
+    "GET /api/v1/forms/data/csv/:formId": "conforming",
+    "GET /api/v1/forms/data/wide/csv/:formId": "conforming",
     "GET /api/v1/forms/data/wide/json/:formId": "failing",
     "GET /api/v2/datasets": "conforming",
-    "GET /api/v2/datasets/:datasetId": "unexercised",
-    "GET /api/v2/forms/data/wide/json/:formId": "unexercised",
+    "GET /api/v2/datasets/:datasetId": "conforming",
+    "GET /api/v2/datasets/:datasetId/record": "conforming",
+    "GET /api/v2/datasets/:datasetId/records": "conforming",
+    "GET /api/v2/forms/ids": "conforming",
+    "GET /api/v2/groups": "conforming",
+    "GET /api/v2/teams/ids": "conforming",
     "PATCH /api/v2/datasets/:datasetId/record": "conforming",
     "POST /api/v2/datasets": "conforming",
-    "POST /api/v2/datasets/:datasetId/upload": "unexercised",
-    "PUT /api/v2/datasets/:datasetId": "unexercised"
+    "POST /api/v2/datasets/:datasetId/records/upload": "conforming",
+    "PUT /api/v2/datasets/:datasetId": "conforming"
   },
   "failures": {
     "GET /api/v1/forms/data/wide/json/:formId": [

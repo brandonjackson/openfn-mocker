@@ -1,9 +1,9 @@
 {
   "$comment": "Generated from src/systems/*/conformance.json by `pnpm test:conformance -- --update-baseline`; do not edit by hand. Mock coverage = spec operations the guide examples exercised / every operation in the adaptor's openapi.json.",
   "totals": {
-    "systems": 64,
-    "specOperations": 18056,
-    "exercised": 647,
+    "systems": 65,
+    "specOperations": 18503,
+    "exercised": 658,
     "percent": 3.6
   },
   "systems": [
@@ -85,6 +85,22 @@
         "unchecked": 0,
         "failing": 0,
         "unexercised": 5
+      }
+    },
+    {
+      "system": "claude",
+      "adaptor": "claude",
+      "specOperations": 447,
+      "exercised": 1,
+      "percent": 0.2,
+      "routes": 1,
+      "verified": 1,
+      "counts": {
+        "conforming": 1,
+        "deviating": 0,
+        "unchecked": 0,
+        "failing": 0,
+        "unexercised": 0
       }
     },
     {
@@ -939,16 +955,16 @@
       "system": "surveycto",
       "adaptor": "surveycto",
       "specOperations": 53,
-      "exercised": 4,
-      "percent": 7.5,
-      "routes": 8,
-      "verified": 3,
+      "exercised": 14,
+      "percent": 26.4,
+      "routes": 14,
+      "verified": 13,
       "counts": {
-        "conforming": 3,
+        "conforming": 13,
         "deviating": 0,
         "unchecked": 0,
         "failing": 1,
-        "unexercised": 4
+        "unexercised": 0
       }
     },
     {

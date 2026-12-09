@@ -27,12 +27,15 @@ if (!existsSync(dir)) throw new Error(`no system at ${dir}`);
 
 let commit = null;
 try {
+  // Only when `from` is itself a checkout. An installed package has no .git, and
+  // `git -C` would walk up and report this repo's own HEAD instead.
+  if (!existsSync(join(from, '.git'))) throw new Error('not a checkout');
   commit = execFileSync('git', ['-C', from, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 } catch {
-  // Installed package (no .git): fall back to the commit pnpm resolved it to.
+  // Installed package: the commit pnpm resolved it to, from the lockfile.
   try {
-    const pkg = JSON.parse(readFileSync(join(from, 'package.json'), 'utf8'));
-    commit = pkg.gitHead ?? null;
+    const lock = readFileSync('pnpm-lock.yaml', 'utf8');
+    commit = /openfn-api-specs\/tar\.gz\/([0-9a-f]{40})/.exec(lock)?.[1] ?? null;
   } catch {}
 }
 
