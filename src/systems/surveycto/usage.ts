@@ -2,8 +2,9 @@ import type { UsageExample } from '../types.js';
 
 /**
  * Usage examples for the surveycto sandbox "Usage" tab: fetching submissions
- * from a form and managing server datasets. `cursor` and `jsonToCSVBuffer` are
- * pure helpers with no API call, so they are not listed here.
+ * from a form, managing server datasets, and reaching the rest of the API with
+ * http.get. `cursor` and `jsonToCSVBuffer` are pure helpers with no API call,
+ * so they are not listed here.
  *
  * The credential's `apiVersion` defaults to 'v1' (matching the adaptor's own
  * default), which is where fetchSubmissions' plain GET is actually documented.
@@ -20,6 +21,13 @@ export const usage: UsageExample[] = [
     description: 'Fetch form submissions as a wide-JSON array, optionally after a date.',
     code: "fetchSubmissions('my_form', { date: 'Jan 01, 2024 12:00:00 AM' });",
     apiRef: 'fetch',
+  },
+  {
+    fn: 'fetchSubmissions',
+    signature: 'fetchSubmissions(formId, options?, callback?)',
+    description: "Fetch submissions as long-format CSV text instead ({ format: 'csv' }).",
+    code: "fetchSubmissions('my_form', { format: 'csv' });",
+    apiRef: 'fetchCsv',
   },
   {
     fn: 'list',
@@ -41,5 +49,23 @@ export const usage: UsageExample[] = [
     description: 'Insert or update a single row in a server dataset (a v2-only endpoint).',
     code: useApiV2 + "upsertRecord('my_dataset', { id: 'r1', name: 'Ada' });",
     apiRef: 'upsertRecord',
+  },
+  {
+    fn: 'uploadCsvRecords',
+    signature: 'uploadCsvRecords(datasetId, rows, metadata?)',
+    description:
+      'Upload rows to a dataset as one CSV file (a v2-only endpoint). metadata picks the upload mode: append (default), clear, or merge on a joiningField.',
+    code:
+      useApiV2 +
+      "uploadCsvRecords(\n  'demographics',\n  [\n    { id: 'P003', name: 'Wanjiru', age: '30', village: 'Eldoret' },\n    { id: 'P004', name: 'Achieng', age: '52', village: 'Kisumu' },\n  ],\n  { uploadMode: 'merge', joiningField: 'id' }\n);",
+    apiRef: 'uploadRecords',
+  },
+  {
+    fn: 'http.get',
+    signature: 'http.get(path, params?)',
+    description:
+      'GET any other SurveyCTO endpoint; the path is relative to /api/{apiVersion}. Here, one page of a dataset\'s records.',
+    code: useApiV2 + "http.get('datasets/demographics/records', { query: { limit: 2 } });",
+    apiRef: 'listRecords',
   },
 ];

@@ -531,6 +531,7 @@ Every system is mounted at `/<name>` on the shared port. The credential URL fiel
 | beyonic | `/beyonic` | `apiUrl` | API key | stable |
 | dagu | `/dagu` | `baseUrl` | username & password | stable |
 | gemini | `/gemini` | `baseUrl` | API key | stable |
+| claude | `/claude` | `baseUrl` | API key | stable |
 | googlesheets | `/googlesheets` | `baseUrl` | API key | stable |
 | gmail | `/gmail` | `baseUrl` | API key | stable |
 | pesapal | `/pesapal` | `baseUrl` | OAuth client credentials | stable |
@@ -745,6 +746,9 @@ Create (or edit) the credential for each adaptor and point its URL field at the 
 
 // Gemini  (API key)
 { "baseUrl": "http://localhost:4000/gemini", "apiKey": "<generated>" }
+
+// Claude  (API key)
+{ "baseUrl": "http://localhost:4000/claude", "apiKey": "<generated>" }
 
 // Google Sheets  (API key)
 { "baseUrl": "http://localhost:4000/googlesheets", "access_token": "<generated>" }
@@ -1201,8 +1205,8 @@ picture, rated per system, at [`/status`](#conformance-status-page).
 whole `openapi.json`, how many the guide examples exercise. It is recorded in
 each ledger and collected in the repo-root [`coverage.json`](./coverage.json)
 (rebuilt by `--update-baseline`, checked in CI), which the adaptors storybook
-shows next to spec and snippet coverage. Today: **404 of 17,373 spec
-operations (2%)** across 64 systems. Mocks cover what adaptors commonly call,
+shows next to spec and snippet coverage. Today: **658 of 18,503 spec
+operations (3.6%)** across 65 systems. Mocks cover what adaptors commonly call,
 so a low share of a large vendor API is expected.
 
 **The ledgers.** Each system has `src/systems/<name>/conformance.json`: a
@@ -1309,6 +1313,18 @@ box:
   correctly serialized multipart POST to both upload endpoints (the sandbox
   examples exercise them). The fix is upstream in the adaptor. Until then these
   two examples fail fast in `pnpm test:usage`.
+- **SurveyCTO `uploadCsvRecords`.** The same `FormData` fault as CommCare's bulk
+  uploads: adaptor 3.1.4 builds the upload with Node's global `FormData`/`Blob`
+  and hands it to `@openfn/language-common`'s undici (7.30.5) `request`, which
+  aborts with `TypeError: action is not a function` (thrown from
+  `undici/lib/web/fetch/body.js`) before any request is sent. It reproduces on
+  Node 22 with no mock involved, by importing the adaptor's `dist/index.js` and
+  calling `uploadCsvRecords('d', [{ id: '1' }])(state)`. The mock serves the
+  endpoint the adaptor targets (`POST /api/v2/datasets/:datasetId/records/upload`,
+  with the `file` and `metadata` parts and the append / clear / merge modes), and
+  the sandbox example exercises it with a correctly serialized multipart body.
+  The fix is upstream in the adaptor; until then this one example fails fast in
+  `pnpm test:usage`.
 - **sunbird-rc can't be loaded by the OpenFn runtime.** `@openfn/language-sunbird-rc`
   (confirmed against 1.1.2 and still in 1.1.3) is published as ESM (`"type": "module"`, runtime entry `dist/index.js`) but
   esbuild bundled `undici` into it and left CommonJS-style dynamic requires

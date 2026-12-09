@@ -1,0 +1,16 @@
+{
+  "spec": {
+    "adaptor": "claude",
+    "origin": "found-openapi"
+  },
+  "coverage": {
+    "operations": 447,
+    "exercised": 1
+  },
+  "routes": {
+    "POST /v1/messages": "conforming"
+  },
+  "failures": {},
+  "unrouted": [],
+  "deviations": []
+}

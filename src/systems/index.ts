@@ -64,6 +64,7 @@ import awsS3 from './aws-s3/plugin.js';
 import beyonic from './beyonic/plugin.js';
 import dagu from './dagu/plugin.js';
 import gemini from './gemini/plugin.js';
+import claude from './claude/plugin.js';
 import googlesheets from './googlesheets/plugin.js';
 import gmail from './gmail/plugin.js';
 import pesapal from './pesapal/plugin.js';
@@ -135,6 +136,7 @@ export const plugins: Record<string, MockSystemPlugin> = {
   beyonic,
   dagu,
   gemini,
+  claude,
   googlesheets,
   gmail,
   pesapal,
