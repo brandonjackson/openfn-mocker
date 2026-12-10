@@ -5,7 +5,8 @@ import type { SystemConfig } from '../types.js';
  * OpenConceptLab (OCL) seed — an open terminology-management platform. OCL's
  * REST API nests concepts and mappings under an owner (an org or user) and a
  * repository (a source or collection). A demo org with one source (two
- * concepts) and one collection (one mapping) is seeded so the ocl adaptor's
+ * concepts, keyed by their CIEL ids: 116128 Malaria, 5089 Body weight) and one
+ * collection (one mapping) is seeded so the ocl adaptor's
  * get() and getMappings() return data on first boot.
  */
 
@@ -31,7 +32,42 @@ export function seed(store: DataStore, config: SystemConfig): void {
     id: OWNER,
     name: 'Demo Organization',
     url: `${origin}/orgs/${OWNER}/`,
+    description: 'Demo terminology owner for OpenFn workflow testing.',
     public_access: 'View',
+    created_on: CREATED_ON,
+    updated_on: UPDATED_ON,
+  });
+
+  // The org's landing-page banner (GET /orgs/{org}/banner/, OCL 2.3.290+): the
+  // OrganizationOverview shape, whose only required field is `overview`.
+  store.create('banners', OWNER, {
+    id: OWNER,
+    name: 'Demo Organization',
+    url: `${origin}/orgs/${OWNER}/`,
+    description: 'Demo terminology owner for OpenFn workflow testing.',
+    overview: { elements: [{ type: 'text', title: 'About', text: 'Malaria and vitals concepts mapped to ICD-10.' }] },
+    text: 'Malaria and vitals concepts mapped to ICD-10.',
+  });
+
+  // An OCL user account (GET /users/{user}/), member of the demo org.
+  store.create('users', 'demo-user', {
+    type: 'User',
+    uuid: 'user-uuid-0001',
+    username: 'demo-user',
+    name: 'Demo User',
+    first_name: 'Demo',
+    last_name: 'User',
+    company: 'OpenFn',
+    location: 'Nairobi',
+    preferred_locale: 'en',
+    url: `${origin}/users/demo-user/`,
+    organizations_url: `${origin}/users/demo-user/orgs/`,
+    sources_url: `${origin}/users/demo-user/sources/`,
+    collections_url: `${origin}/users/demo-user/collections/`,
+    is_superuser: false,
+    is_staff: false,
+    verified: true,
+    status: 'verified',
     created_on: CREATED_ON,
     updated_on: UPDATED_ON,
   });
@@ -57,11 +93,11 @@ export function seed(store: DataStore, config: SystemConfig): void {
     updated_on: UPDATED_ON,
   });
 
-  const concept = (id: string, cls: string, datatype: string, name: string) => ({
+  const concept = (id: string, cls: string, datatype: string, name: string, externalId: string) => ({
     type: 'Concept',
     uuid: `concept-uuid-${id}`,
     id,
-    external_id: null,
+    external_id: externalId,
     concept_class: cls,
     datatype,
     url: `${origin}/orgs/${OWNER}/sources/${SOURCE}/concepts/${id}/`,
@@ -79,8 +115,32 @@ export function seed(store: DataStore, config: SystemConfig): void {
     version: 'HEAD',
   });
 
-  store.create('concepts', 'MALARIA', concept('MALARIA', 'Diagnosis', 'N/A', 'Malaria'));
-  store.create('concepts', 'BODY_WEIGHT', concept('BODY_WEIGHT', 'Finding', 'Numeric', 'Body weight'));
+  // Released versions of the source (GET /orgs/{org}/sources/{source}/versions/),
+  // newest first, HEAD included as OCL lists it.
+  const sourceVersion = (version: string, released: boolean, previous: string | null) => ({
+    type: 'Source Version',
+    short_code: SOURCE,
+    name: 'Demo Source',
+    url: `${origin}/orgs/${OWNER}/sources/${SOURCE}/`,
+    owner: OWNER,
+    owner_type: 'Organization',
+    owner_url: `${origin}/orgs/${OWNER}/`,
+    version,
+    id: version,
+    source_type: 'Dictionary',
+    released,
+    retired: false,
+    version_url: `${origin}/orgs/${OWNER}/sources/${SOURCE}/${version}/`,
+    ...(previous ? { previous_version_url: `${origin}/orgs/${OWNER}/sources/${SOURCE}/${previous}/` } : {}),
+    created_at: CREATED_ON,
+    updated_at: UPDATED_ON,
+  });
+  store.create('sourceVersions', 'HEAD', sourceVersion('HEAD', false, 'v1.1'));
+  store.create('sourceVersions', 'v1.1', sourceVersion('v1.1', true, 'v1.0'));
+  store.create('sourceVersions', 'v1.0', sourceVersion('v1.0', true, null));
+
+  store.create('concepts', '116128', concept('116128', 'Diagnosis', 'N/A', 'Malaria', '116128AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'));
+  store.create('concepts', '5089', concept('5089', 'Finding', 'Numeric', 'Body weight', '5089AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'));
 
   store.create('collections', COLLECTION, {
     type: 'Collection',
@@ -103,7 +163,9 @@ export function seed(store: DataStore, config: SystemConfig): void {
     uuid: 'mapping-uuid-0001',
     id: 'MAP-1',
     map_type: 'SAME-AS',
-    from_concept_url: `${origin}/orgs/${OWNER}/sources/${SOURCE}/concepts/MALARIA/`,
+    from_concept_url: `${origin}/orgs/${OWNER}/sources/${SOURCE}/concepts/116128/`,
+    from_concept_code: '116128',
+    from_concept_name: 'Malaria',
     to_concept_code: 'B54',
     to_concept_name: 'Malaria, unspecified',
     to_source_url: `${origin}/orgs/WHO/sources/ICD-10-WHO/`,

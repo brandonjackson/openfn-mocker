@@ -4,17 +4,29 @@
     "origin": "converted"
   },
   "coverage": {
-    "operations": 1522,
-    "exercised": 7
+    "operations": 1525,
+    "exercised": 19
   },
   "routes": {
+    "GET /collections": "conforming",
+    "GET /concepts": "conforming",
+    "GET /mappings": "conforming",
+    "GET /orgs": "conforming",
     "GET /orgs/:ownerId": "conforming",
+    "GET /orgs/:ownerId/banner": "conforming",
+    "GET /orgs/:ownerId/collections": "conforming",
     "GET /orgs/:ownerId/collections/:repo/:version/concepts": "conforming",
     "GET /orgs/:ownerId/collections/:repo/:version/mappings": "conforming",
     "GET /orgs/:ownerId/sources": "conforming",
     "GET /orgs/:ownerId/sources/:repo": "conforming",
     "GET /orgs/:ownerId/sources/:repo/:version/mappings": "conforming",
-    "GET /orgs/:ownerId/sources/:repo/concepts": "conforming"
+    "GET /orgs/:ownerId/sources/:repo/concepts": "conforming",
+    "GET /orgs/:ownerId/sources/:repo/concepts/:concept": "conforming",
+    "GET /orgs/:ownerId/sources/:repo/concepts/:concept/mappings": "conforming",
+    "GET /orgs/:ownerId/sources/:repo/versions": "conforming",
+    "GET /repos": "conforming",
+    "GET /sources": "conforming",
+    "GET /users/:user": "conforming"
   },
   "failures": {},
   "unrouted": [],
