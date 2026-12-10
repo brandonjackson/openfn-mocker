@@ -3,7 +3,7 @@
   "totals": {
     "systems": 65,
     "specOperations": 18544,
-    "exercised": 669,
+    "exercised": 670,
     "percent": 3.6
   },
   "systems": [
@@ -603,12 +603,12 @@
       "system": "ocl",
       "adaptor": "ocl",
       "specOperations": 1525,
-      "exercised": 18,
+      "exercised": 19,
       "percent": 1.2,
-      "routes": 18,
-      "verified": 18,
+      "routes": 19,
+      "verified": 19,
       "counts": {
-        "conforming": 18,
+        "conforming": 19,
         "deviating": 0,
         "unchecked": 0,
         "failing": 0,

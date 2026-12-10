@@ -25,7 +25,7 @@ describe('ocl (OpenConceptLab REST)', () => {
     const body = res.json();
     expect(Array.isArray(body)).toBe(true);
     expect(body.length).toBe(2);
-    expect(body.map((c: any) => c.id)).toContain('MALARIA');
+    expect(body.map((c: any) => c.id)).toContain('116128');
     await app.close();
   });
 
@@ -72,7 +72,7 @@ describe('ocl (OpenConceptLab REST)', () => {
     const { app } = await createSystemServer(ocl, config, { logLevel: 'silent' });
     const res = await app.inject({ method: 'GET', url: '/concepts/?q=malaria' });
     expect(res.statusCode).toBe(200);
-    expect(res.json().map((c: any) => c.id)).toEqual(['MALARIA']);
+    expect(res.json().map((c: any) => c.id)).toEqual(['116128']);
     const all = await app.inject({ method: 'GET', url: '/concepts' });
     expect(all.json().length).toBe(2);
     await app.close();
@@ -80,10 +80,12 @@ describe('ocl (OpenConceptLab REST)', () => {
 
   it('reads one concept, source versions, banner and a user profile', async () => {
     const { app } = await createSystemServer(ocl, config, { logLevel: 'silent' });
-    const concept = await app.inject({ method: 'GET', url: '/orgs/DemoOrg/sources/DemoSource/concepts/MALARIA/' });
+    const concept = await app.inject({ method: 'GET', url: '/orgs/DemoOrg/sources/DemoSource/concepts/116128/' });
     expect(concept.json().names[0].name).toBe('Malaria');
     const missing = await app.inject({ method: 'GET', url: '/orgs/DemoOrg/sources/DemoSource/concepts/NOPE' });
     expect(missing.statusCode).toBe(404);
+    const maps = await app.inject({ method: 'GET', url: '/orgs/DemoOrg/sources/DemoSource/concepts/116128/mappings/' });
+    expect(maps.json().map((m: any) => m.to_concept_code)).toEqual(['B54']);
     const versions = await app.inject({ method: 'GET', url: '/orgs/DemoOrg/sources/DemoSource/versions' });
     expect(versions.json().map((v: any) => v.id)).toEqual(['HEAD', 'v1.1', 'v1.0']);
     const banner = await app.inject({ method: 'GET', url: '/orgs/DemoOrg/banner/' });

@@ -44,9 +44,14 @@ export const guide: SystemGuide = {
     { method: 'GET', path: '/orgs/DemoOrg/sources', label: 'List an org’s sources' },
     {
       method: 'GET',
-      path: '/orgs/DemoOrg/sources/DemoSource/concepts/MALARIA',
+      path: '/orgs/DemoOrg/sources/DemoSource/concepts/116128',
       label: 'One concept, with its names',
       id: 'concept',
+    },
+    {
+      method: 'GET',
+      path: '/orgs/DemoOrg/sources/DemoSource/concepts/116128/mappings',
+      label: 'Mappings from one concept (e.g. to ICD-10)',
     },
     {
       method: 'GET',

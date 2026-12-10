@@ -85,6 +85,16 @@ const plugin: MockSystemPlugin = {
       return found;
     });
 
+    // Mappings that start from one concept (e.g. CIEL -> ICD-10).
+    app.get('/orgs/:ownerId/sources/:repo/concepts/:concept/mappings', async (req, reply) => {
+      const { concept } = req.params as Record<string, any>;
+      if (store.get('concepts', concept) === undefined) {
+        reply.code(404);
+        return { detail: 'Not found.' };
+      }
+      return listPage(reply, store.list('mappings', (m: any) => m.from_concept_code === concept));
+    });
+
     // --- An org's collections, and its landing-page banner (OCL 2.3.290+). ---
     app.get('/orgs/:ownerId/collections', async (_req, reply) => listPage(reply, store.list('collections')));
     app.get('/orgs/:ownerId/banner', async (req, reply) => {

@@ -1205,7 +1205,7 @@ picture, rated per system, at [`/status`](#conformance-status-page).
 whole `openapi.json`, how many the guide examples exercise. It is recorded in
 each ledger and collected in the repo-root [`coverage.json`](./coverage.json)
 (rebuilt by `--update-baseline`, checked in CI), which the adaptors storybook
-shows next to spec and snippet coverage. Today: **669 of 18,544 spec
+shows next to spec and snippet coverage. Today: **670 of 18,544 spec
 operations (3.6%)** across 65 systems. Mocks cover what adaptors commonly call,
 so a low share of a large vendor API is expected.
 

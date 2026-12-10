@@ -5,7 +5,8 @@ import type { SystemConfig } from '../types.js';
  * OpenConceptLab (OCL) seed — an open terminology-management platform. OCL's
  * REST API nests concepts and mappings under an owner (an org or user) and a
  * repository (a source or collection). A demo org with one source (two
- * concepts) and one collection (one mapping) is seeded so the ocl adaptor's
+ * concepts, keyed by their CIEL ids: 116128 Malaria, 5089 Body weight) and one
+ * collection (one mapping) is seeded so the ocl adaptor's
  * get() and getMappings() return data on first boot.
  */
 
@@ -138,8 +139,8 @@ export function seed(store: DataStore, config: SystemConfig): void {
   store.create('sourceVersions', 'v1.1', sourceVersion('v1.1', true, 'v1.0'));
   store.create('sourceVersions', 'v1.0', sourceVersion('v1.0', true, null));
 
-  store.create('concepts', 'MALARIA', concept('MALARIA', 'Diagnosis', 'N/A', 'Malaria', '116128AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'));
-  store.create('concepts', 'BODY_WEIGHT', concept('BODY_WEIGHT', 'Finding', 'Numeric', 'Body weight', '5089AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'));
+  store.create('concepts', '116128', concept('116128', 'Diagnosis', 'N/A', 'Malaria', '116128AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'));
+  store.create('concepts', '5089', concept('5089', 'Finding', 'Numeric', 'Body weight', '5089AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'));
 
   store.create('collections', COLLECTION, {
     type: 'Collection',
@@ -162,7 +163,9 @@ export function seed(store: DataStore, config: SystemConfig): void {
     uuid: 'mapping-uuid-0001',
     id: 'MAP-1',
     map_type: 'SAME-AS',
-    from_concept_url: `${origin}/orgs/${OWNER}/sources/${SOURCE}/concepts/MALARIA/`,
+    from_concept_url: `${origin}/orgs/${OWNER}/sources/${SOURCE}/concepts/116128/`,
+    from_concept_code: '116128',
+    from_concept_name: 'Malaria',
     to_concept_code: 'B54',
     to_concept_name: 'Malaria, unspecified',
     to_source_url: `${origin}/orgs/WHO/sources/ICD-10-WHO/`,
