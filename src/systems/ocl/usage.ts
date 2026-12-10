@@ -22,4 +22,18 @@ export const usage: UsageExample[] = [
     code: "get('orgs/DemoOrg/sources/DemoSource/concepts');",
     apiRef: 'concepts',
   },
+  {
+    fn: 'get',
+    signature: 'get(path, query, callback = false)',
+    description: 'Search concepts across every OCL repository with free text.',
+    code: "get('concepts', { q: 'malaria' });",
+    apiRef: 'concept-search',
+  },
+  {
+    fn: 'get',
+    signature: 'get(path, query, callback = false)',
+    description: 'List the released versions of a source, e.g. to pin a dictionary version.',
+    code: "get('orgs/DemoOrg/sources/DemoSource/versions');",
+    apiRef: 'versions',
+  },
 ];

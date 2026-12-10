@@ -2,8 +2,8 @@
   "$comment": "Generated from src/systems/*/conformance.json by `pnpm test:conformance -- --update-baseline`; do not edit by hand. Mock coverage = spec operations the guide examples exercised / every operation in the adaptor's openapi.json.",
   "totals": {
     "systems": 65,
-    "specOperations": 18503,
-    "exercised": 658,
+    "specOperations": 18544,
+    "exercised": 669,
     "percent": 3.6
   },
   "systems": [
@@ -90,7 +90,7 @@
     {
       "system": "claude",
       "adaptor": "claude",
-      "specOperations": 447,
+      "specOperations": 465,
       "exercised": 1,
       "percent": 0.2,
       "routes": 1,
@@ -554,7 +554,7 @@
     {
       "system": "msgraph",
       "adaptor": "msgraph",
-      "specOperations": 2677,
+      "specOperations": 2697,
       "exercised": 7,
       "percent": 0.3,
       "routes": 10,
@@ -602,13 +602,13 @@
     {
       "system": "ocl",
       "adaptor": "ocl",
-      "specOperations": 1522,
-      "exercised": 7,
-      "percent": 0.5,
-      "routes": 7,
-      "verified": 7,
+      "specOperations": 1525,
+      "exercised": 18,
+      "percent": 1.2,
+      "routes": 18,
+      "verified": 18,
       "counts": {
-        "conforming": 7,
+        "conforming": 18,
         "deviating": 0,
         "unchecked": 0,
         "failing": 0,

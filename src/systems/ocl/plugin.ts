@@ -71,6 +71,74 @@ const plugin: MockSystemPlugin = {
     });
     app.get('/orgs/:ownerId/sources', async (_req, reply) => listPage(reply, store.list('sources')));
 
+    // --- Source versions and a single concept within a source. ---
+    app.get('/orgs/:ownerId/sources/:repo/versions', async (_req, reply) =>
+      listPage(reply, store.list('sourceVersions')),
+    );
+    app.get('/orgs/:ownerId/sources/:repo/concepts/:concept', async (req, reply) => {
+      const { concept } = req.params as Record<string, any>;
+      const found = store.get('concepts', concept);
+      if (found === undefined) {
+        reply.code(404);
+        return { detail: 'Not found.' };
+      }
+      return found;
+    });
+
+    // --- An org's collections, and its landing-page banner (OCL 2.3.290+). ---
+    app.get('/orgs/:ownerId/collections', async (_req, reply) => listPage(reply, store.list('collections')));
+    app.get('/orgs/:ownerId/banner', async (req, reply) => {
+      const { ownerId } = req.params as Record<string, any>;
+      const found = store.get('banners', ownerId);
+      if (found === undefined) {
+        reply.code(404);
+        return { detail: 'Not found.' };
+      }
+      return found;
+    });
+
+    // --- Global (cross-owner) search. OCL's top-level list views take `q` as a
+    // free-text search; here it matches id and display/name case-insensitively. ---
+    const search = (items: any[], q: unknown) => {
+      if (typeof q !== 'string' || q === '') return items;
+      const needle = q.toLowerCase();
+      return items.filter((i) =>
+        [i.id, i.display_name, i.name, i.to_concept_name].some(
+          (v) => typeof v === 'string' && v.toLowerCase().includes(needle),
+        ),
+      );
+    };
+    const globalList = (collection: string) => async (req: any, reply: FastifyReply) =>
+      listPage(reply, search(store.list(collection), (req.query as Record<string, unknown>)?.q));
+    app.get('/concepts', globalList('concepts'));
+    app.get('/mappings', globalList('mappings'));
+    app.get('/sources', globalList('sources'));
+    app.get('/collections', globalList('collections'));
+    app.get('/orgs', async (_req, reply) =>
+      listPage(
+        reply,
+        store.list('orgs').map(({ id, name, url, type, description }: any) => ({ id, name, url, type, description })),
+      ),
+    );
+    // Repositories of every kind (sources and collections together).
+    app.get('/repos', async (req, reply) =>
+      listPage(
+        reply,
+        search([...store.list('sources'), ...store.list('collections')], (req.query as Record<string, unknown>)?.q),
+      ),
+    );
+
+    // --- A user's profile ---
+    app.get('/users/:user', async (req, reply) => {
+      const { user } = req.params as Record<string, any>;
+      const found = store.get('users', user);
+      if (found === undefined) {
+        reply.code(404);
+        return { detail: 'Not found.' };
+      }
+      return found;
+    });
+
     // --- Organization metadata ---
     app.get('/orgs/:ownerId', async (req, reply) => {
       const { ownerId } = req.params as Record<string, any>;
