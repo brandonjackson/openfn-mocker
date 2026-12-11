@@ -37,5 +37,6 @@ export function seed(store: DataStore, _config: SystemConfig): void {
     list_id: 'list_seed01',
     tags: [],
     timestamp_signup: nowIso(),
+    date_added: nowIso(),
   });
 }

@@ -1,18 +1,18 @@
 {
   "$comment": "Generated from src/systems/*/conformance.json by `pnpm test:conformance -- --update-baseline`; do not edit by hand. Mock coverage = spec operations the guide examples exercised / every operation in the adaptor's openapi.json.",
   "totals": {
-    "systems": 65,
-    "specOperations": 18544,
-    "exercised": 670,
+    "systems": 66,
+    "specOperations": 18729,
+    "exercised": 671,
     "percent": 3.6
   },
   "systems": [
     {
       "system": "asana",
       "adaptor": "asana",
-      "specOperations": 306,
+      "specOperations": 311,
       "exercised": 32,
-      "percent": 10.5,
+      "percent": 10.3,
       "routes": 32,
       "verified": 32,
       "counts": {
@@ -964,6 +964,22 @@
         "deviating": 0,
         "unchecked": 0,
         "failing": 1,
+        "unexercised": 0
+      }
+    },
+    {
+      "system": "telerivet",
+      "adaptor": "telerivet",
+      "specOperations": 180,
+      "exercised": 1,
+      "percent": 0.6,
+      "routes": 1,
+      "verified": 1,
+      "counts": {
+        "conforming": 1,
+        "deviating": 0,
+        "unchecked": 0,
+        "failing": 0,
         "unexercised": 0
       }
     },
