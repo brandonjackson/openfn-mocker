@@ -83,6 +83,7 @@ const plugin: MockSystemPlugin = {
         list_id: id,
         tags: [],
         timestamp_signup: nowIso(),
+        date_added: nowIso(),
       };
       store.create('members', hash, member);
       return member;
@@ -139,6 +140,8 @@ const plugin: MockSystemPlugin = {
         merge_fields: body.merge_fields ?? {},
         list_id: id,
         tags: [],
+        // Set once, when the contact first joins the audience.
+        date_added: store.get('members', hash)?.date_added ?? nowIso(),
         last_changed: nowIso(),
       };
       store.upsert('members', hash, member);

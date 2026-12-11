@@ -532,6 +532,7 @@ Every system is mounted at `/<name>` on the shared port. The credential URL fiel
 | dagu | `/dagu` | `baseUrl` | username & password | stable |
 | gemini | `/gemini` | `baseUrl` | API key | stable |
 | claude | `/claude` | `baseUrl` | API key | stable |
+| telerivet | `/telerivet` | `baseUrl` | API key | stable |
 | googlesheets | `/googlesheets` | `baseUrl` | API key | stable |
 | gmail | `/gmail` | `baseUrl` | API key | stable |
 | pesapal | `/pesapal` | `baseUrl` | OAuth client credentials | stable |
@@ -749,6 +750,9 @@ Create (or edit) the credential for each adaptor and point its URL field at the 
 
 // Claude  (API key)
 { "baseUrl": "http://localhost:4000/claude", "apiKey": "<generated>" }
+
+// Telerivet  (API key)
+{ "baseUrl": "http://localhost:4000/telerivet", "projectId": "PJ2ad0100821a98bea", "apiKey": "<generated>" }
 
 // Google Sheets  (API key)
 { "baseUrl": "http://localhost:4000/googlesheets", "access_token": "<generated>" }
@@ -1205,8 +1209,8 @@ picture, rated per system, at [`/status`](#conformance-status-page).
 whole `openapi.json`, how many the guide examples exercise. It is recorded in
 each ledger and collected in the repo-root [`coverage.json`](./coverage.json)
 (rebuilt by `--update-baseline`, checked in CI), which the adaptors storybook
-shows next to spec and snippet coverage. Today: **670 of 18,544 spec
-operations (3.6%)** across 65 systems. Mocks cover what adaptors commonly call,
+shows next to spec and snippet coverage. Today: **671 of 18,729 spec
+operations (3.6%)** across 66 systems. Mocks cover what adaptors commonly call,
 so a low share of a large vendor API is expected.
 
 **The ledgers.** Each system has `src/systems/<name>/conformance.json`: a
