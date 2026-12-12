@@ -47,6 +47,8 @@ describe('per-plugin credential spec', () => {
       [
         'asana',
         'beyonic',
+        'chatgpt',
+        'claude',
         'collections',
         'commcare',
         'dagu',
@@ -68,6 +70,7 @@ describe('per-plugin credential spec', () => {
         'primero',
         'stripe',
         'surveycto',
+        'telerivet',
         'twilio',
         'whatsapp',
         'zata',

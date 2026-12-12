@@ -60,7 +60,7 @@ describe('telerivet', () => {
   });
 
   it('answers 401 without an API key and 404 for another project', async () => {
-    const { app } = await createSystemServer(telerivet, config, { logLevel: 'silent' });
+    const { app } = await createSystemServer(telerivet, config, { logLevel: 'silent', autoAuth: false });
     const payload = { to_number: '+16505550123', content: 'hi' };
     const noKey = await app.inject({ method: 'POST', url, payload });
     expect(noKey.statusCode).toBe(401);

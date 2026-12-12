@@ -40,6 +40,11 @@ const TYPES = ['text', 'sms', 'mms', 'ussd', 'call', 'chat', 'service'];
 
 const plugin: MockSystemPlugin = {
   name: 'telerivet',
+  // A key is required, so the sandbox and the conformance run attach one and
+  // reach the 200 responses. `/v1` is exempt from the shared enforcement only
+  // so the handler can answer a missing key itself, with Telerivet's error
+  // envelope instead of the mock's generic 401 body.
+  auth: { required: true, schemes: ['basic'], exemptPaths: ['/v1'] },
   credential: {
     type: 'apikey',
     authHeader: { scheme: 'basic', userField: 'apiKey' },
@@ -60,9 +65,7 @@ const plugin: MockSystemPlugin = {
 
   async overrides(app: FastifyInstance, _store: DataStore, config: SystemConfig) {
     app.post('/v1/projects/:projectId/messages/send', async (req, reply) => {
-      // Telerivet answers a missing key with its own error envelope, so this
-      // is not declared as `auth.required` (which would send the mock's
-      // generic 401 body instead).
+      // Telerivet answers a missing key with its own error envelope.
       if (!req.headers.authorization) {
         reply.code(401);
         return error('unauthorized', 'An API key is required (HTTP Basic auth, API key as the username).');
