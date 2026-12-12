@@ -1,0 +1,17 @@
+{
+  "spec": {
+    "adaptor": "chatgpt",
+    "origin": "found-openapi"
+  },
+  "coverage": {
+    "operations": 425,
+    "exercised": 2
+  },
+  "routes": {
+    "POST /v1/chat/completions": "conforming",
+    "POST /v1/responses": "conforming"
+  },
+  "failures": {},
+  "unrouted": [],
+  "deviations": []
+}

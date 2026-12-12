@@ -533,6 +533,7 @@ Every system is mounted at `/<name>` on the shared port. The credential URL fiel
 | gemini | `/gemini` | `baseUrl` | API key | stable |
 | claude | `/claude` | `baseUrl` | API key | stable |
 | telerivet | `/telerivet` | `baseUrl` | API key | stable |
+| chatgpt | `/chatgpt` | `baseUrl` | API key | stable |
 | googlesheets | `/googlesheets` | `baseUrl` | API key | stable |
 | gmail | `/gmail` | `baseUrl` | API key | stable |
 | pesapal | `/pesapal` | `baseUrl` | OAuth client credentials | stable |
@@ -753,6 +754,9 @@ Create (or edit) the credential for each adaptor and point its URL field at the 
 
 // Telerivet  (API key)
 { "baseUrl": "http://localhost:4000/telerivet", "projectId": "PJ2ad0100821a98bea", "apiKey": "<generated>" }
+
+// ChatGPT  (API key)
+{ "baseUrl": "http://localhost:4000/chatgpt", "apiKey": "<generated>" }
 
 // Google Sheets  (API key)
 { "baseUrl": "http://localhost:4000/googlesheets", "access_token": "<generated>" }

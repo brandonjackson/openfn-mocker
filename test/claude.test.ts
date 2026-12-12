@@ -61,7 +61,7 @@ describe('claude', () => {
   });
 
   it('rejects a request without an API key', async () => {
-    const { app } = await createSystemServer(claude, config, { logLevel: 'silent' });
+    const { app } = await createSystemServer(claude, config, { logLevel: 'silent', autoAuth: false });
     const res = await app.inject({ method: 'POST', url: '/v1/messages', payload });
     expect(res.statusCode).toBe(401);
     expect(res.json().error.type).toBe('authentication_error');

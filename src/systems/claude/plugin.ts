@@ -39,8 +39,16 @@ function error(type: string, message: string) {
 
 const plugin: MockSystemPlugin = {
   name: 'claude',
+  // A key is required, so the sandbox and the conformance run attach one and
+  // reach the 200 responses. `/v1` is exempt from the shared enforcement only
+  // so the handler can answer a missing key itself, with Anthropic's error
+  // envelope instead of the mock's generic 401 body.
+  auth: { required: true, schemes: ['apikey', 'bearer'], exemptPaths: ['/v1'] },
   credential: {
     type: 'apikey',
+    // The adaptor's SDK sends the key as `x-api-key`; the sandbox can only set
+    // `Authorization`, which the handler accepts as well.
+    authHeader: { scheme: 'bearer', passField: 'apiKey' },
     fields: [
       { name: 'baseUrl', role: 'url' },
       { name: 'apiKey', role: 'secret', secret: { charset: 'alnum', length: 95, prefix: 'sk-ant-api03-' } },
@@ -57,9 +65,7 @@ const plugin: MockSystemPlugin = {
 
   async overrides(app: FastifyInstance, _store: DataStore, _config: SystemConfig) {
     app.post('/v1/messages', async (req, reply) => {
-      // The real API answers a missing key with 401 authentication_error. Not
-      // declared as `auth.required`, because that would answer with the mock's
-      // generic 401 body instead of Anthropic's error envelope.
+      // The real API answers a missing key with 401 authentication_error.
       if (!req.headers['x-api-key'] && !req.headers.authorization) {
         reply.code(401);
         return error('authentication_error', 'x-api-key header is required');
