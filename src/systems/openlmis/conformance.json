@@ -4,24 +4,28 @@
     "origin": "converted"
   },
   "coverage": {
-    "operations": 461,
-    "exercised": 5
+    "operations": 484,
+    "exercised": 15
   },
   "routes": {
     "GET /api/facilities": "conforming",
-    "GET /api/facilities/:id": "unexercised",
+    "GET /api/facilities/:id": "conforming",
+    "GET /api/manufacturers": "conforming",
+    "GET /api/manufacturers/:id": "conforming",
     "GET /api/orderables": "conforming",
-    "GET /api/orderables/:id": "unexercised",
-    "GET /api/programs": "unexercised",
-    "GET /api/programs/:id": "unexercised",
+    "GET /api/orderables/:id": "conforming",
+    "GET /api/programs": "conforming",
+    "GET /api/programs/:id": "conforming",
     "GET /api/requisitions": "conforming",
-    "GET /api/requisitions/:id": "unexercised",
+    "GET /api/requisitions/:id": "conforming",
+    "POST /api/manufacturers": "conforming",
     "POST /api/oauth/token": "conforming",
     "POST /api/requisitions": "unexercised",
     "POST /api/requisitions/initiate": "conforming",
     "PUT /api/facilities/:id": "unexercised",
+    "PUT /api/manufacturers/:id": "conforming",
     "PUT /api/orderables/:id": "unexercised",
-    "PUT /api/programs/:id": "unexercised",
+    "PUT /api/programs/:id": "conforming",
     "PUT /api/requisitions/:id": "unexercised"
   },
   "failures": {},

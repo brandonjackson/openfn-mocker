@@ -4,7 +4,7 @@
     "origin": "generated"
   },
   "coverage": {
-    "operations": 27,
+    "operations": 29,
     "exercised": 4
   },
   "routes": {

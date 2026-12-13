@@ -106,7 +106,7 @@ const plugin: MockSystemPlugin = {
     });
 
     // --- Paginated reference-data + requisitions (Spring page envelope). ---
-    for (const collection of ['facilities', 'orderables', 'requisitions', 'programs'] as const) {
+    for (const collection of ['facilities', 'orderables', 'requisitions', 'programs', 'manufacturers'] as const) {
       app.get(`/api/${collection}`, async (req) => springPage(store.list(collection), req));
 
       app.get(`/api/${collection}/:id`, async (req, reply) => {
@@ -129,6 +129,22 @@ const plugin: MockSystemPlugin = {
         return record;
       });
     }
+
+    // --- Create a manufacturer (referencedata; code, name and countryCode are
+    // required by the vendor schema). ---
+    app.post('/api/manufacturers', async (req, reply) => {
+      const body = (req.body ?? {}) as Record<string, any>;
+      const missing = ['code', 'name', 'countryCode'].filter((k) => typeof body[k] !== 'string' || !body[k]);
+      if (missing.length) {
+        reply.code(400);
+        return { message: `${missing.join(', ')} required`, messageKey: 'referenceData.error.manufacturer.invalid' };
+      }
+      const id = randomUUID();
+      const record = { active: true, address: null, email: null, extraData: null, ...body, id };
+      store.create('manufacturers', id, record);
+      reply.code(201);
+      return record;
+    });
 
     // --- Create a requisition (POST /api/requisitions/initiate is the real
     // trigger; accept a plain POST /api/requisitions for the generic adaptor). ---
