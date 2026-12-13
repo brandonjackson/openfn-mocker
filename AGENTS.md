@@ -17,7 +17,7 @@ getting better:
    share of the adaptor's whole API (its `openapi.json` in openfn-api-specs)
    that the guide examples reach. This is the headline, and the number the
    adaptors storybook shows for every adaptor. Today 683 of 19,185 across 67
-   systems (3.5%), and 0% for the ~40 adaptors with no mock at all.
+   systems (3.6%), and 0% for the ~40 adaptors with no mock at all.
 2. **The yardstick: verified routes ÷ mock routes.** The quality guard. Raising
    coverage with routes that then fail the spec is not progress.
 
