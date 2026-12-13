@@ -62,4 +62,22 @@ describe('openlmis', () => {
     expect(res.statusCode).toBe(404);
     await app.close();
   });
+
+  it('lists, reads and creates manufacturers', async () => {
+    const { app } = await createSystemServer(openlmis, config, { logLevel: 'silent' });
+    const list = await app.inject({ method: 'GET', url: '/api/manufacturers' });
+    expect(list.json().totalElements).toBe(2);
+    const one = await app.inject({ method: 'GET', url: `/api/manufacturers/${IDS.manufacturerCipla}` });
+    expect(one.json().countryCode).toBe('IN');
+    const created = await app.inject({
+      method: 'POST',
+      url: '/api/manufacturers',
+      payload: { code: 'ABBOTT', name: 'Abbott Diagnostics', countryCode: 'US' },
+    });
+    expect(created.statusCode).toBe(201);
+    expect(created.json().id).toBeTruthy();
+    const invalid = await app.inject({ method: 'POST', url: '/api/manufacturers', payload: { name: 'No code' } });
+    expect(invalid.statusCode).toBe(400);
+    await app.close();
+  });
 });

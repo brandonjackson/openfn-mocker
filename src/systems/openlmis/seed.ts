@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import type { DataStore } from '../../store.js';
 import type { SystemConfig } from '../types.js';
 
@@ -29,6 +28,9 @@ export const IDS = {
   facilityOperatorMoh: '9456c3e9-c4a6-4a28-9e08-47ceb16a4121',
   geoLevelDistrict: '5ef1b2a4-6a49-4c1b-8f6a-0e4d4a3f0200',
   geoZoneBo: '4f9b1f2a-f2b5-4a3a-9b58-0e4d4a3f0201',
+  requisitionEpi: 'b1f3a7c2-5d4e-4f6a-9b58-0e4d4a3f0300',
+  manufacturerCipla: '7c2e5a10-3b9d-4c1e-8f6a-0e4d4a3f0400',
+  manufacturerSdBiosensor: '7c2e5a10-3b9d-4c1e-8f6a-0e4d4a3f0401',
 };
 
 /** The district Bo sits in — the vendor schema requires `code` and `level`. */
@@ -197,7 +199,33 @@ export function seed(store: DataStore, _config: SystemConfig): void {
   ];
   for (const o of orderables) store.create('orderables', o.id, o);
 
-  const reqId = randomUUID();
+  // Manufacturers (referencedata `manufacturer.json`: code, name and
+  // countryCode are required; the rest are nullable).
+  const manufacturers = [
+    {
+      id: IDS.manufacturerCipla,
+      code: 'CIPLA',
+      name: 'Cipla Ltd',
+      countryCode: 'IN',
+      active: true,
+      address: 'Cipla House, Peninsula Business Park, Mumbai',
+      email: null,
+      extraData: null,
+    },
+    {
+      id: IDS.manufacturerSdBiosensor,
+      code: 'SDB',
+      name: 'SD Biosensor',
+      countryCode: 'KR',
+      active: true,
+      address: null,
+      email: null,
+      extraData: null,
+    },
+  ];
+  for (const m of manufacturers) store.create('manufacturers', m.id, m);
+
+  const reqId = IDS.requisitionEpi;
   store.create('requisitions', reqId, {
     id: reqId,
     status: 'INITIATED',
