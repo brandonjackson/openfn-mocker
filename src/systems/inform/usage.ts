@@ -2,8 +2,9 @@ import type { UsageExample } from '../types.js';
 
 /**
  * Usage examples for the inform sandbox "Usage" tab: listing/reading forms and
- * submissions, plus attachment metadata. downloadAttachment shares the media
- * endpoint with getAttachmentMetadata.
+ * submissions, plus attachment metadata and download, and the generic
+ * http.get / http.request for the rest of the API (paths are relative to
+ * <baseUrl>/api/<apiVersion>/, like the named functions').
  */
 export const usage: UsageExample[] = [
   {
@@ -47,5 +48,26 @@ export const usage: UsageExample[] = [
     description: 'Download a submission attachment’s bytes (as base64).',
     code: "downloadAttachment('621985', { parseAs: 'base64' });",
     apiRef: 'files',
+  },
+  {
+    fn: 'http.get',
+    signature: 'http.get(path, options?)',
+    description: 'GET any other InForm endpoint, here the attachments of one submission.',
+    code: "http.get('media', { query: { instance: 7783155 } });",
+    apiRef: 'mediaList',
+  },
+  {
+    fn: 'http.get (submission stats)',
+    signature: 'http.get(path, options?)',
+    description: 'Count a form’s submissions grouped by a field.',
+    code: "http.get('stats/submissions/6225', { query: { group: 'district' } });",
+    apiRef: 'submissionStats',
+  },
+  {
+    fn: 'http.request',
+    signature: 'http.request(method, path, options?)',
+    description: 'Any method against any InForm endpoint, here labelling a submission once it has been synced.',
+    code: "http.request('POST', 'data/6225/7783155/labels', { body: { tags: 'synced' } });",
+    apiRef: 'addLabels',
   },
 ];

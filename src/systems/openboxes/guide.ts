@@ -16,12 +16,16 @@ const PRODUCT = '0000000000000000000000000000a001';
 const LOCATION = '0000000000000000000000000000b001';
 const MOVEMENT = '0000000000000000000000000000c001';
 const SEEDED_MOVEMENT = '736d2d30303031000000000000000000';
+// The shipment behind the seeded movement: its `associations.shipment.id`.
+const SEEDED_SHIPMENT = '7368702d303030310000000000000000';
+const ACT = '70726f642d6163740000000000000000';
+const RDT = '70726f642d7264740000000000000000';
 
 export const guide: SystemGuide = {
   title: 'OpenBoxes',
   docs: 'https://docs.openfn.org/adaptors/packages/openboxes-docs',
   blurb:
-    'Supply-chain & inventory management. Cookie login at POST /api/login (a JSESSIONID the adaptor replays); payloads nest under a `data` key and ids are 32-char hex. Products, locations and stock movements (with line items) are served; records update with POST or PUT on the item path.',
+    'Supply-chain & inventory management. Cookie login at POST /api/login (a JSESSIONID the adaptor replays); payloads nest under a `data` key and ids are 32-char hex. Products, locations and stock movements (with line items) are served; records update with POST or PUT on the item path. Also readable: the receipts of a shipment (Receiving v2), the availability of product lots across depots, and the roles of a user.',
   auth: 'Session cookie (POST /api/login)',
   examples: [
     {
@@ -124,6 +128,29 @@ export const guide: SystemGuide = {
         2
       ),
     },
+    {
+      id: 'shipment-receipts',
+      method: 'GET',
+      path: `/api/receipts/v2/shipment/${SEEDED_SHIPMENT}`,
+      label: 'Receipts of the shipment behind SL-2024-0001 (Receiving v2)',
+    },
+    {
+      id: 'lot-availability',
+      method: 'POST',
+      path: '/api/products/inventoryItems/getAvailabilityInAllDepots',
+      label: 'Where product lots are in stock, across all depots',
+      body: JSON.stringify(
+        {
+          productLots: [
+            { product: ACT, lotNumber: 'ACT-2024-A' },
+            { product: RDT, lotNumber: 'RDT-2024-A' },
+          ],
+        },
+        null,
+        2
+      ),
+    },
+    { id: 'user-roles', method: 'GET', path: '/api/users/1/roles', label: 'Global and location roles of the admin user' },
     {
       id: 'delete-stock-movement',
       method: 'DELETE',

@@ -22,6 +22,11 @@ import { guide } from './guide.js';
  *    stock movements have no update action at all.
  *  - Creates: products 200, locations 200 (LocationApiController.create sets no
  *    status), stock movements 201 (StockMovementApiController.create).
+ *  - Newer controllers answer through renderResponse, which repeats the HTTP
+ *    status in the body: { data, status } (plus `count` for a list). That covers
+ *    a user's roles (UserRoleApiController) and Receiving v2
+ *    (receiving/v2/ReceiptApiController). Availability across depots
+ *    (ProductApiController.getAvailabilityInAllDepots) renders plain { data }.
  *  - Errors render as { errorCode, errorMessage } (ErrorsController).
  *  - Ids are 32-char hex strings.
  */
@@ -146,6 +151,67 @@ const plugin: MockSystemPlugin = {
           return reply.send();
         });
       }
+    }
+
+    // GET /api/users/:userId/roles — a user's global roles and location roles
+    // (UserRoleService.getUserRoles). ?facilityId= keeps only that location's
+    // roles; an unknown user or facility is a 404.
+    for (const path of both('/users/:userId/roles')) {
+      app.get(path, async (req, reply) => {
+        const userId = String((req.params as Record<string, any>).userId);
+        const facilityId = (req.query as Record<string, any>).facilityId;
+        const user = store.get('users', userId);
+        if (user === undefined) return notFound(reply, 'User', userId);
+        if (typeof facilityId === 'string' && facilityId && store.get('locations', facilityId) === undefined) {
+          return notFound(reply, 'Location', facilityId);
+        }
+        const locationRoles = (user.locationRoles as any[]).filter((lr) => !facilityId || lr.location.id === facilityId);
+        return { data: { roles: user.roles, locationRoles }, status: 200 };
+      });
+    }
+
+    // GET /api/receipts/v2/shipment/:shipmentId — every receipt of a shipment
+    // with its items (ReceiptApiController.listShipmentReceipts). The shipment id
+    // is the stock movement's associations.shipment.id.
+    for (const path of both('/receipts/v2/shipment/:shipmentId')) {
+      app.get(path, async (req, reply) => {
+        const shipmentId = String((req.params as Record<string, any>).shipmentId);
+        const known = store.list('stockMovements', (m) => m.associations?.shipment?.id === shipmentId).length > 0;
+        if (!known) return notFound(reply, 'Shipment', shipmentId);
+        const receipts = store.list('receipts', (r) => r.shipmentId === shipmentId);
+        return { data: receipts, status: 200, count: receipts.length };
+      });
+    }
+
+    // POST /api/products/inventoryItems/getAvailabilityInAllDepots — for each
+    // posted product lot, its expiration date and the depots holding it
+    // (positive quantities only). A read, despite the verb: the lots travel in
+    // the body as { productLots: [{ product, lotNumber }] }.
+    for (const path of both('/products/inventoryItems/getAvailabilityInAllDepots')) {
+      app.post(path, async (req, reply) => {
+        const body = (req.body ?? {}) as Record<string, any>;
+        if (!Array.isArray(body.productLots) || body.productLots.length === 0) {
+          reply.code(400);
+          return { errorCode: 400, errorMessage: 'productLots must contain at least one product lot' };
+        }
+        const data = [];
+        for (const wanted of body.productLots as any[]) {
+          const productId = typeof wanted?.product === 'string' ? wanted.product : wanted?.product?.id;
+          const lot = store
+            .list('lots', (l) => l.productId === productId && l.lotNumber === (wanted?.lotNumber ?? null))
+            .at(0);
+          if (!lot) continue;
+          const depots = (lot.depots as any[]).filter((d) => d.quantityOnHand > 0);
+          data.push({
+            productId: lot.productId,
+            lotNumber: lot.lotNumber,
+            expirationDate: lot.expirationDate,
+            quantityOnHand: depots.reduce((sum, d) => sum + d.quantityOnHand, 0),
+            depots,
+          });
+        }
+        return { data };
+      });
     }
 
     // GET /api/stockMovements/:id/stockMovementItems — line items of a movement.

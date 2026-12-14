@@ -93,4 +93,61 @@ describe('openboxes', () => {
     expect(res.json().data.length).toBe(2);
     await app.close();
   });
+
+  it('lists a user\'s global and location roles, filtered by facility', async () => {
+    const { app, store } = await boot();
+    const res = await app.inject({ method: 'GET', url: '/api/users/1/roles' });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().status).toBe(200);
+    expect(res.json().data.roles.map((r: any) => r.roleType)).toEqual(['ROLE_ADMIN']);
+    expect(res.json().data.locationRoles.length).toBe(2);
+    const kenema = store.list('locations', (l) => l.name.startsWith('Kenema'))[0].id;
+    const one = await app.inject({ method: 'GET', url: `/api/users/1/roles?facilityId=${kenema}` });
+    expect(one.json().data.locationRoles.map((lr: any) => lr.location.id)).toEqual([kenema]);
+    expect(one.json().data.roles.length).toBe(1);
+    expect((await app.inject({ method: 'GET', url: '/api/users/nope/roles' })).statusCode).toBe(404);
+    expect((await app.inject({ method: 'GET', url: '/api/users/1/roles?facilityId=nope' })).statusCode).toBe(404);
+    // The adaptor's get('users/1/roles') lands on the mount-root alias.
+    expect((await app.inject({ method: 'GET', url: '/users/1/roles' })).statusCode).toBe(200);
+    await app.close();
+  });
+
+  it('lists the receipts of the shipment a stock movement points at', async () => {
+    const { app, store } = await boot();
+    const sm = store.list('stockMovements')[0];
+    const read = await app.inject({ method: 'GET', url: `/api/stockMovements/${sm.id}` });
+    const shipmentId = read.json().data.associations.shipment.id;
+    const res = await app.inject({ method: 'GET', url: `/api/receipts/v2/shipment/${shipmentId}` });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.count).toBe(1);
+    expect(body.status).toBe(200);
+    expect(body.data[0].receiptStatus).toBe('RECEIVED');
+    expect(body.data[0].receiptItems.map((i: any) => i.quantityReceived)).toEqual([300, 300]);
+    // Each receipt item points back at a line item of the movement.
+    const lineIds = sm.lineItems.map((li: any) => li.id);
+    expect(body.data[0].receiptItems.every((i: any) => lineIds.includes(i.shipmentItemId))).toBe(true);
+    expect((await app.inject({ method: 'GET', url: '/api/receipts/v2/shipment/nope' })).statusCode).toBe(404);
+    await app.close();
+  });
+
+  it('reports lot availability across depots', async () => {
+    const { app, store } = await boot();
+    const act = store.list('products', (p) => p.productCode === 'MAL-ACT-001')[0].id;
+    const url = '/api/products/inventoryItems/getAvailabilityInAllDepots';
+    const res = await app.inject({
+      method: 'POST',
+      url,
+      payload: { productLots: [{ product: act, lotNumber: 'ACT-2024-A' }, { product: { id: act }, lotNumber: 'ACT-2024-B' }, { product: act, lotNumber: 'NOPE' }] },
+    });
+    expect(res.statusCode).toBe(200);
+    const data = res.json().data;
+    expect(data.map((d: any) => [d.lotNumber, d.quantityOnHand, d.depots.length])).toEqual([
+      ['ACT-2024-A', 2000, 2],
+      ['ACT-2024-B', 450, 1],
+    ]);
+    expect(data[0].expirationDate).toBe('2026-08-31');
+    expect((await app.inject({ method: 'POST', url, payload: {} })).statusCode).toBe(400);
+    await app.close();
+  });
 });

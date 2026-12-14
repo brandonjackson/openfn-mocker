@@ -4,8 +4,8 @@
     "origin": "generated"
   },
   "coverage": {
-    "operations": 295,
-    "exercised": 18
+    "operations": 310,
+    "exercised": 21
   },
   "routeAliases": [
     {
@@ -21,14 +21,17 @@
     "GET /api/locations/:id": "conforming",
     "GET /api/products": "conforming",
     "GET /api/products/:id": "conforming",
+    "GET /api/receipts/v2/shipment/:shipmentId": "conforming",
     "GET /api/stockMovements": "conforming",
     "GET /api/stockMovements/:id": "conforming",
     "GET /api/stockMovements/:id/stockMovementItems": "conforming",
+    "GET /api/users/:userId/roles": "conforming",
     "POST /api/locations": "conforming",
     "POST /api/locations/:id": "conforming",
     "POST /api/login": "conforming",
     "POST /api/products": "conforming",
     "POST /api/products/:id": "conforming",
+    "POST /api/products/inventoryItems/getAvailabilityInAllDepots": "conforming",
     "POST /api/stockMovements": "conforming",
     "PUT /api/locations/:id": "conforming",
     "PUT /api/products/:id": "conforming"

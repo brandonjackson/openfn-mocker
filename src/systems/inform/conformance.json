@@ -4,20 +4,34 @@
     "origin": "generated"
   },
   "coverage": {
-    "operations": 194,
-    "exercised": 7
+    "operations": 245,
+    "exercised": 13
   },
   "routes": {
+    "DELETE /api/v1/data/:id/:subId/labels/:label": "conforming",
     "GET /api/v1/data/:id": "conforming",
     "GET /api/v1/data/:id/:subId": "conforming",
+    "GET /api/v1/data/:id/:subId/labels": "conforming",
     "GET /api/v1/files/:id": "conforming",
     "GET /api/v1/forms": "conforming",
     "GET /api/v1/forms/:id": "conforming",
+    "GET /api/v1/forms/:id/bbox": "conforming",
     "GET /api/v1/forms/:id/form.json": "conforming",
+    "GET /api/v1/media": "conforming",
     "GET /api/v1/media/:id": "conforming",
-    "GET /storage/:id": "unexercised"
+    "GET /api/v1/stats/submissions/:id": "conforming",
+    "GET /storage/:id": "unchecked",
+    "POST /api/v1/data/:id/:subId/labels": "conforming"
   },
   "failures": {},
   "unrouted": [],
-  "deviations": []
+  "deviations": [
+    {
+      "route": "GET /storage/:id",
+      "kind": "unknown-operation",
+      "category": "mock-only",
+      "reason": "Not an onadata endpoint, so no spec operation can match it. GET /api/v1/files/{pk} answers 302 to a signed S3/Azure storage URL (generate_media_download_url returns HttpResponseRedirect(download_url) for those backends), and the adaptor's downloadAttachment fetches that URL without a token. /storage/:id stands in for the storage backend so the redirect has somewhere to land; it stays unchecked, not verified.",
+      "evidence": "https://github.com/onaio/onadata/blob/4842ca39545909994947b1deda353c187ad82a94/onadata/libs/utils/image_tools.py#L33-L53"
+    }
+  ]
 }

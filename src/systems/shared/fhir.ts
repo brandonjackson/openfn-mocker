@@ -27,6 +27,24 @@ export interface FhirMockOptions {
    */
   loginPath?: string;
   loginResponse?: () => Record<string, any>;
+  /**
+   * Parts of the generic FHIR surface this system does not have. openIMIS's
+   * api_fhir_r4 is a Django REST router of per-resource viewsets, not a FHIR
+   * server: it has no transaction endpoint at the base, no /metadata
+   * CapabilityStatement and no POST {type}/_search.
+   */
+  omit?: Array<'transaction' | 'metadata' | 'search-post'>;
+  /**
+   * How a delete answers: 200 with an OperationOutcome (the default, as HAPI
+   * does) or 204 with no body (a DRF DestroyModelMixin, as openIMIS does).
+   */
+  deleteStatus?: 200 | 204;
+  /**
+   * Whether PUT {type}/{id} creates the resource when the id is unknown (FHIR
+   * "update as create", the default) or answers 404 (openIMIS: a DRF
+   * UpdateModelMixin only updates).
+   */
+  updateAsCreate?: boolean;
 }
 
 export function nowIso(): string {
@@ -188,12 +206,15 @@ export function registerFhirRoutes(app: FastifyInstance, store: DataStore, opts:
     return { resourceType: 'Bundle', type: `${kind}-response`, entry: entries.map(processEntry) };
   };
 
-  app.post(apiSeg || '/', async (req, reply) => handleBundle(req, reply));
-  app.get(`${apiSeg}/metadata`, async () => capabilityStatement());
+  const omit = new Set(opts.omit ?? []);
+  if (!omit.has('transaction')) app.post(apiSeg || '/', async (req, reply) => handleBundle(req, reply));
+  if (!omit.has('metadata')) app.get(`${apiSeg}/metadata`, async () => capabilityStatement());
 
-  app.post(`${apiSeg}/:resourceType/_search`, async (req) =>
-    doSearch(req, (req.params as Record<string, any>).resourceType)
-  );
+  if (!omit.has('search-post')) {
+    app.post(`${apiSeg}/:resourceType/_search`, async (req) =>
+      doSearch(req, (req.params as Record<string, any>).resourceType)
+    );
+  }
   app.get(`${apiSeg}/:resourceType`, async (req) =>
     doSearch(req, (req.params as Record<string, any>).resourceType)
   );
@@ -221,6 +242,10 @@ export function registerFhirRoutes(app: FastifyInstance, store: DataStore, opts:
   app.put(`${apiSeg}/:resourceType/:id`, async (req, reply) => {
     const { resourceType, id } = req.params as Record<string, any>;
     const existing = store.get(resourceType, id);
+    if (!existing && opts.updateAsCreate === false) {
+      reply.code(404);
+      return operationOutcome('error', 'not-found', `Resource ${resourceType}/${id} not found`);
+    }
     const versionId = existing
       ? String((parseInt(existing?.meta?.versionId ?? '1', 10) || 1) + 1)
       : '1';
@@ -232,6 +257,14 @@ export function registerFhirRoutes(app: FastifyInstance, store: DataStore, opts:
 
   app.delete(`${apiSeg}/:resourceType/:id`, async (req, reply) => {
     const { resourceType, id } = req.params as Record<string, any>;
+    if (opts.deleteStatus === 204) {
+      if (!store.destroy(resourceType, id)) {
+        reply.code(404);
+        return operationOutcome('error', 'not-found', `Resource ${resourceType}/${id} not found`);
+      }
+      reply.code(204);
+      return reply.send();
+    }
     store.destroy(resourceType, id);
     reply.code(200);
     return operationOutcome('information', 'informational', `Successfully deleted ${resourceType}/${id}`);
