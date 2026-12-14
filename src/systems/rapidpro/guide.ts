@@ -10,7 +10,7 @@ export const guide: SystemGuide = {
   title: 'RapidPro / TextIt',
   docs: 'https://docs.openfn.org/adaptors/packages/rapidpro-docs',
   blurb:
-    'Messaging & flow automation. Token auth over /api/v2 with .json suffixes and DRF { next, previous, results } envelopes. addContact/upsertContact, startFlow and sendBroadcast are covered; posting a contact whose urn already exists updates it. Groups, fields, messages, labels, runs, campaigns, globals, the workspace and bulk contact actions are there for workflows that call the rest of the API over HTTP.',
+    'Messaging & flow automation. Token auth over /api/v2 with .json suffixes and DRF { next, previous, results } envelopes. addContact/upsertContact, startFlow and sendBroadcast are covered; posting a contact whose urn already exists updates it. Groups, fields (list and create), messages, labels, runs, campaigns, globals, the workspace with its users and channels, contact deletion and bulk contact actions are there for workflows that call the rest of the API over HTTP.',
   auth: 'Token',
   examples: [
     { method: 'GET', path: '/api/v2/contacts.json', label: 'List contacts (DRF envelope)' },
@@ -49,6 +49,12 @@ export const guide: SystemGuide = {
       body: JSON.stringify({ contacts: ['tel:+23276000003'], action: 'add', group: 'ANC Mothers' }, null, 2),
     },
     { method: 'GET', path: '/api/v2/fields.json', label: 'List contact fields' },
+    {
+      method: 'POST',
+      path: '/api/v2/fields.json',
+      label: 'Create a contact field',
+      body: JSON.stringify({ name: 'Health Facility', type: 'text' }, null, 2),
+    },
     { method: 'GET', path: '/api/v2/messages.json?folder=inbox', label: 'List inbox messages' },
     {
       method: 'POST',
@@ -57,9 +63,16 @@ export const guide: SystemGuide = {
       body: JSON.stringify({ contact: 'a052b00c-15b3-48e6-9771-edbaa277a353', text: 'Thanks, see you at the clinic.' }, null, 2),
     },
     { method: 'GET', path: '/api/v2/labels.json', label: 'List message labels' },
-    { method: 'GET', path: '/api/v2/runs.json?flow=flow-0001-anc-reminder', label: 'List runs of a flow (with results)' },
+    { method: 'GET', path: '/api/v2/runs.json?flow=flow-0001-anc-reminder&paths=false', label: 'List runs of a flow (results only, no paths)' },
     { method: 'GET', path: '/api/v2/campaigns.json', label: 'List campaigns' },
     { method: 'GET', path: '/api/v2/globals.json', label: 'List globals' },
     { method: 'GET', path: '/api/v2/workspace.json', label: 'View the workspace' },
+    { method: 'GET', path: '/api/v2/users.json?role=operator', label: 'List workspace users with the operator role' },
+    { method: 'GET', path: '/api/v2/channels.json', label: 'List channels' },
+    {
+      method: 'DELETE',
+      path: '/api/v2/contacts.json?urn=tel:%2B23276123456',
+      label: 'Delete the contact added above (by urn, 204)',
+    },
   ],
 };
