@@ -2,9 +2,9 @@
   "$comment": "Generated from src/systems/*/conformance.json by `pnpm test:conformance -- --update-baseline`; do not edit by hand. Mock coverage = spec operations the guide examples exercised / every operation in the adaptor's openapi.json.",
   "totals": {
     "systems": 67,
-    "specOperations": 19258,
+    "specOperations": 20932,
     "exercised": 708,
-    "percent": 3.7
+    "percent": 3.4
   },
   "systems": [
     {
@@ -138,9 +138,9 @@
     {
       "system": "commcare",
       "adaptor": "commcare",
-      "specOperations": 199,
+      "specOperations": 267,
       "exercised": 33,
-      "percent": 16.6,
+      "percent": 12.4,
       "routes": 27,
       "verified": 27,
       "counts": {
@@ -698,7 +698,7 @@
     {
       "system": "openelis",
       "adaptor": "openelis",
-      "specOperations": 1426,
+      "specOperations": 1440,
       "exercised": 13,
       "percent": 0.9,
       "routes": 26,
@@ -890,9 +890,9 @@
     {
       "system": "salesforce",
       "adaptor": "salesforce",
-      "specOperations": 337,
+      "specOperations": 1929,
       "exercised": 19,
-      "percent": 5.6,
+      "percent": 1,
       "routes": 19,
       "verified": 19,
       "counts": {
