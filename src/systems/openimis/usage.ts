@@ -15,4 +15,10 @@ export const usage: UsageExample[] = [
     code: "getFHIR('Contract');", apiRef: "ex3" },
   { fn: "getFHIR (Claim)", signature: "getFHIR(path, params, callback = s => s)", description: "Fetch claims as FHIR Claim resources.",
     code: "getFHIR('Claim');", apiRef: "ex4" },
+  { fn: "getFHIR (search)", signature: "getFHIR(path, params, callback = s => s)", description: "Find an insuree by insurance number (params become the query string).",
+    code: "getFHIR('Patient', { identifier: '070707070' });", apiRef: "find-insuree" },
+  { fn: "getFHIR (Group)", signature: "getFHIR(path, params, callback = s => s)", description: "Fetch families as FHIR Group resources.",
+    code: "getFHIR('Group');", apiRef: "groups" },
+  { fn: "getFHIR (CodeSystem)", signature: "getFHIR(path, params, callback = s => s)", description: "Fetch one of openIMIS's code lists, here the professions.",
+    code: "getFHIR('CodeSystem/patient-profession');", apiRef: "profession-codes" },
 ];

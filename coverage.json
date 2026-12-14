@@ -2,9 +2,9 @@
   "$comment": "Generated from src/systems/*/conformance.json by `pnpm test:conformance -- --update-baseline`; do not edit by hand. Mock coverage = spec operations the guide examples exercised / every operation in the adaptor's openapi.json.",
   "totals": {
     "systems": 67,
-    "specOperations": 19185,
-    "exercised": 683,
-    "percent": 3.6
+    "specOperations": 19258,
+    "exercised": 708,
+    "percent": 3.7
   },
   "systems": [
     {
@@ -426,17 +426,17 @@
     {
       "system": "inform",
       "adaptor": "inform",
-      "specOperations": 194,
-      "exercised": 7,
-      "percent": 3.6,
-      "routes": 8,
-      "verified": 7,
+      "specOperations": 245,
+      "exercised": 13,
+      "percent": 5.3,
+      "routes": 14,
+      "verified": 13,
       "counts": {
-        "conforming": 7,
+        "conforming": 13,
         "deviating": 0,
-        "unchecked": 0,
+        "unchecked": 1,
         "failing": 0,
-        "unexercised": 1
+        "unexercised": 0
       }
     },
     {
@@ -666,13 +666,13 @@
     {
       "system": "openboxes",
       "adaptor": "openboxes",
-      "specOperations": 295,
-      "exercised": 18,
-      "percent": 6.1,
-      "routes": 18,
-      "verified": 18,
+      "specOperations": 310,
+      "exercised": 21,
+      "percent": 6.8,
+      "routes": 21,
+      "verified": 21,
       "counts": {
-        "conforming": 18,
+        "conforming": 21,
         "deviating": 0,
         "unchecked": 0,
         "failing": 0,
@@ -746,17 +746,17 @@
     {
       "system": "openimis",
       "adaptor": "openimis",
-      "specOperations": 136,
-      "exercised": 5,
-      "percent": 3.7,
-      "routes": 9,
-      "verified": 3,
+      "specOperations": 137,
+      "exercised": 17,
+      "percent": 12.4,
+      "routes": 7,
+      "verified": 7,
       "counts": {
-        "conforming": 3,
+        "conforming": 7,
         "deviating": 0,
         "unchecked": 0,
         "failing": 0,
-        "unexercised": 6
+        "unexercised": 0
       }
     },
     {
@@ -858,13 +858,13 @@
     {
       "system": "rapidpro",
       "adaptor": "rapidpro",
-      "specOperations": 49,
-      "exercised": 18,
-      "percent": 36.7,
-      "routes": 18,
-      "verified": 18,
+      "specOperations": 50,
+      "exercised": 22,
+      "percent": 44,
+      "routes": 22,
+      "verified": 22,
       "counts": {
-        "conforming": 18,
+        "conforming": 22,
         "deviating": 0,
         "unchecked": 0,
         "failing": 0,
@@ -1018,9 +1018,9 @@
     {
       "system": "vtiger",
       "adaptor": "vtiger",
-      "specOperations": 35,
+      "specOperations": 40,
       "exercised": 9,
-      "percent": 25.7,
+      "percent": 22.5,
       "routes": 2,
       "verified": 2,
       "counts": {

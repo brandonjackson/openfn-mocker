@@ -39,6 +39,12 @@ export interface FhirMockOptions {
    * does) or 204 with no body (a DRF DestroyModelMixin, as openIMIS does).
    */
   deleteStatus?: 200 | 204;
+  /**
+   * Whether PUT {type}/{id} creates the resource when the id is unknown (FHIR
+   * "update as create", the default) or answers 404 (openIMIS: a DRF
+   * UpdateModelMixin only updates).
+   */
+  updateAsCreate?: boolean;
 }
 
 export function nowIso(): string {
@@ -236,6 +242,10 @@ export function registerFhirRoutes(app: FastifyInstance, store: DataStore, opts:
   app.put(`${apiSeg}/:resourceType/:id`, async (req, reply) => {
     const { resourceType, id } = req.params as Record<string, any>;
     const existing = store.get(resourceType, id);
+    if (!existing && opts.updateAsCreate === false) {
+      reply.code(404);
+      return operationOutcome('error', 'not-found', `Resource ${resourceType}/${id} not found`);
+    }
     const versionId = existing
       ? String((parseInt(existing?.meta?.versionId ?? '1', 10) || 1) + 1)
       : '1';

@@ -4,12 +4,14 @@
     "origin": "generated"
   },
   "coverage": {
-    "operations": 49,
-    "exercised": 18
+    "operations": 50,
+    "exercised": 22
   },
   "routes": {
+    "DELETE /api/v2/contacts.json": "conforming",
     "GET /api/v2/broadcasts.json": "conforming",
     "GET /api/v2/campaigns.json": "conforming",
+    "GET /api/v2/channels.json": "conforming",
     "GET /api/v2/contacts.json": "conforming",
     "GET /api/v2/fields.json": "conforming",
     "GET /api/v2/flow_starts.json": "conforming",
@@ -19,10 +21,12 @@
     "GET /api/v2/labels.json": "conforming",
     "GET /api/v2/messages.json": "conforming",
     "GET /api/v2/runs.json": "conforming",
+    "GET /api/v2/users.json": "conforming",
     "GET /api/v2/workspace.json": "conforming",
     "POST /api/v2/broadcasts.json": "conforming",
     "POST /api/v2/contact_actions.json": "conforming",
     "POST /api/v2/contacts.json": "conforming",
+    "POST /api/v2/fields.json": "conforming",
     "POST /api/v2/flow_starts.json": "conforming",
     "POST /api/v2/groups.json": "conforming",
     "POST /api/v2/messages.json": "conforming"
