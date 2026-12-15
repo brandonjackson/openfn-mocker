@@ -31,6 +31,20 @@ export const IDS = {
   requisitionEpi: 'b1f3a7c2-5d4e-4f6a-9b58-0e4d4a3f0300',
   manufacturerCipla: '7c2e5a10-3b9d-4c1e-8f6a-0e4d4a3f0400',
   manufacturerSdBiosensor: '7c2e5a10-3b9d-4c1e-8f6a-0e4d4a3f0401',
+  orderableBcg: 'cd9e1412-8703-40e1-8b3c-0e4d4a3f0102',
+  orderableBcgSyringe: 'cd9e1412-8703-40e1-8b3c-0e4d4a3f0103',
+  segmentSurvivingInfants: '2a6d1f0e-9c3b-4e7a-8f6a-0e4d4a3f0500',
+  segmentPregnantWomen: '2a6d1f0e-9c3b-4e7a-8f6a-0e4d4a3f0501',
+  forecastingSettingBcg: '3b7e2a1f-0d4c-4f8b-8f6a-0e4d4a3f0600',
+  supplyRatioBcgSyringe: '4c8f3b20-1e5d-4a9c-8f6a-0e4d4a3f0700',
+  requisitionEssMedsAuthorized: 'b1f3a7c2-5d4e-4f6a-9b58-0e4d4a3f0301',
+  requisitionEssMedsSubmitted: 'b1f3a7c2-5d4e-4f6a-9b58-0e4d4a3f0302',
+  orderEssMeds: '5d9a4c31-2f6e-4bad-8f6a-0e4d4a3f0800',
+  shipmentEssMeds: '6eab5d42-3a7f-4cbe-8f6a-0e4d4a3f0900',
+  podEssMeds: '7fbc6e53-4b80-4dcf-8f6a-0e4d4a3f0a00',
+  stockCardAct: '80cd7f64-5c91-4ed0-8f6a-0e4d4a3f0b00',
+  stockCardRdt: '80cd7f64-5c91-4ed0-8f6a-0e4d4a3f0b01',
+  userStoreManager: '91de8075-6da2-4fe1-8f6a-0e4d4a3f0c00',
 };
 
 /** The district Bo sits in — the vendor schema requires `code` and `level`. */
@@ -196,8 +210,99 @@ export function seed(store: DataStore, _config: SystemConfig): void {
       extraData: {},
       meta: { versionNumber: 1, lastUpdated: '2024-01-15T09:00:00Z' },
     },
+    {
+      id: IDS.orderableBcg,
+      productCode: 'V100',
+      fullProductName: 'BCG vaccine, 20-dose vial',
+      description: 'Bacillus Calmette-Guerin vaccine, freeze-dried, with diluent',
+      netContent: 20,
+      packRoundingThreshold: 5,
+      roundToZero: false,
+      programs: [
+        {
+          programId: IDS.programEpi,
+          orderableDisplayCategoryId: '15b8ef1f-3c1d-4f0f-9b0e-0e4d4a3f0302',
+          orderableCategoryDisplayName: 'Vaccines',
+          orderableCategoryDisplayOrder: 1,
+          dosesPerPatient: 1,
+          active: true,
+          fullSupply: true,
+          displayOrder: 1,
+          pricePerPack: 3.4,
+        },
+      ],
+      identifiers: {},
+      extraData: {},
+      meta: { versionNumber: 1, lastUpdated: '2024-01-15T09:00:00Z' },
+    },
+    {
+      id: IDS.orderableBcgSyringe,
+      productCode: 'V200',
+      fullProductName: 'BCG syringe 0.05ml, auto-disable',
+      description: 'Auto-disable syringe for intradermal BCG, box of 100',
+      netContent: 100,
+      packRoundingThreshold: 50,
+      roundToZero: false,
+      programs: [
+        {
+          programId: IDS.programEpi,
+          orderableDisplayCategoryId: '15b8ef1f-3c1d-4f0f-9b0e-0e4d4a3f0303',
+          orderableCategoryDisplayName: 'Injection supplies',
+          orderableCategoryDisplayOrder: 2,
+          dosesPerPatient: 1,
+          active: true,
+          fullSupply: true,
+          displayOrder: 2,
+          pricePerPack: 6.0,
+        },
+      ],
+      identifiers: {},
+      extraData: {},
+      meta: { versionNumber: 1, lastUpdated: '2024-01-15T09:00:00Z' },
+    },
   ];
   for (const o of orderables) store.create('orderables', o.id, o);
+
+  // Population-based forecasting (the Bottom-Up Quantification service's
+  // `populationSegment.json`, `forecastingSetting.json` and `supplyRatio.json`):
+  // which share of a catchment population a vaccine targets, how it is forecast
+  // in a program, and the supplies each dose pulls along.
+  const populationSegments = [
+    {
+      id: IDS.segmentSurvivingInfants,
+      code: 'SURVIVING_INFANTS',
+      name: 'Surviving infants',
+      description: 'Children under one year of age',
+      populationPercentage: 3.5,
+    },
+    {
+      id: IDS.segmentPregnantWomen,
+      code: 'PREGNANT_WOMEN',
+      name: 'Pregnant women',
+      description: null,
+      populationPercentage: 4.4,
+    },
+  ];
+  for (const s of populationSegments) store.create('populationSegments', s.id, s);
+
+  store.create('forecastingSettings', IDS.forecastingSettingBcg, {
+    id: IDS.forecastingSettingBcg,
+    programId: IDS.programEpi,
+    orderableId: IDS.orderableBcg,
+    populationSegmentId: IDS.segmentSurvivingInfants,
+    dosesPerTarget: 1,
+    coveragePercentage: 90,
+    wastagePercentage: 50,
+    bufferMonths: 3,
+  });
+
+  store.create('supplyRatios', IDS.supplyRatioBcgSyringe, {
+    id: IDS.supplyRatioBcgSyringe,
+    vaccineOrderableId: IDS.orderableBcg,
+    supplyOrderableId: IDS.orderableBcgSyringe,
+    type: 'DOSE',
+    ratio: 1.1,
+  });
 
   // Manufacturers (referencedata `manufacturer.json`: code, name and
   // countryCode are required; the rest are nullable).
@@ -224,6 +329,104 @@ export function seed(store: DataStore, _config: SystemConfig): void {
     },
   ];
   for (const m of manufacturers) store.create('manufacturers', m.id, m);
+
+  // A second requisition further along the workflow, so search-by-status and
+  // approve have something to act on (INITIATED -> SUBMITTED -> AUTHORIZED -> APPROVED).
+  store.create('requisitions', IDS.requisitionEssMedsAuthorized, {
+    id: IDS.requisitionEssMedsAuthorized,
+    status: 'AUTHORIZED',
+    emergency: false,
+    createdDate: '2024-03-02T08:15:00Z',
+    modifiedDate: '2024-03-05T14:40:00Z',
+    program: { id: IDS.programEssMeds, name: 'Essential Meds' },
+    facility: { id: IDS.facilityNgelehun, name: 'Ngelehun CHC' },
+    processingPeriod: { name: 'March 2024', startDate: '2024-03-01', endDate: '2024-03-31' },
+    requisitionLineItems: [
+      { orderable: { id: IDS.orderableAct }, requestedQuantity: 240, approvedQuantity: null },
+      { orderable: { id: IDS.orderableRdt }, requestedQuantity: 100, approvedQuantity: null },
+    ],
+  });
+
+  // And an emergency one waiting to be authorized.
+  store.create('requisitions', IDS.requisitionEssMedsSubmitted, {
+    id: IDS.requisitionEssMedsSubmitted,
+    status: 'SUBMITTED',
+    emergency: true,
+    createdDate: '2024-03-10T07:30:00Z',
+    modifiedDate: '2024-03-10T07:45:00Z',
+    program: { id: IDS.programEssMeds, name: 'Essential Meds' },
+    facility: { id: IDS.facilityNgelehun, name: 'Ngelehun CHC' },
+    processingPeriod: { name: 'March 2024', startDate: '2024-03-01', endDate: '2024-03-31' },
+    requisitionLineItems: [{ orderable: { id: IDS.orderableRdt }, requestedQuantity: 150, approvedQuantity: null }],
+  });
+
+  // Fulfillment: one order the Bo warehouse ships to Ngelehun, and the proof of
+  // delivery of its shipment (fulfillment `orderDto.json` / `proofOfDeliveryDto.json`).
+  const basicFacility = (f: { id: string; code: string; name: string }) => ({ id: f.id, code: f.code, name: f.name, active: true, enabled: true });
+  const ngelehun = basicFacility(facilities[1]);
+  const bo = basicFacility(facilities[0]);
+  store.create('orders', IDS.orderEssMeds, {
+    id: IDS.orderEssMeds,
+    externalId: IDS.requisitionEssMedsAuthorized,
+    emergency: false,
+    facility: ngelehun,
+    processingPeriod: {
+      id: '516ac930-0d28-49f5-a178-64764e22b236',
+      processingSchedule: { id: '9c15bd6e-3f0b-4b03-a4c8-0e4d4a3f0d00', code: 'SCH001', name: 'Monthly' },
+      name: 'February 2024',
+      description: 'February 2024',
+      startDate: '2024-02-01',
+      endDate: '2024-02-29',
+      durationInMonths: 1,
+    },
+    createdDate: '2024-03-06T09:00:00Z',
+    createdBy: {
+      id: IDS.userStoreManager,
+      username: 'smanager',
+      firstName: 'Aminata',
+      lastName: 'Kamara',
+      email: 'smanager@example.org',
+      verified: true,
+      active: true,
+    },
+    program: {
+      id: IDS.programEssMeds,
+      code: 'PRG001',
+      name: 'Essential Meds',
+      active: true,
+      periodsSkippable: true,
+      showNonFullSupplyTab: true,
+    },
+    requestingFacility: ngelehun,
+    receivingFacility: ngelehun,
+    supplyingFacility: bo,
+    orderCode: 'ORDER-00000000-0000-0000-0000-000000000007R',
+    status: 'SHIPPED',
+    quotedCost: 2498.0,
+    lastUpdater: { id: IDS.userStoreManager, href: null },
+    lastUpdatedDate: '2024-03-07T11:30:00Z',
+  });
+
+  store.create('proofsOfDelivery', IDS.podEssMeds, {
+    id: IDS.podEssMeds,
+    status: 'INITIATED',
+    shipment: { id: IDS.shipmentEssMeds, href: null },
+    // Not part of the DTO: which order the shipment fulfils, for the orderId filter.
+    orderId: IDS.orderEssMeds,
+    lineItems: [
+      { id: 'a0ef9186-7eb3-40f2-8f6a-0e4d4a3f0e00', orderable: { id: IDS.orderableAct, href: null, versionNumber: 1 }, quantityAccepted: 240, quantityRejected: 0, useVvm: false },
+      { id: 'a0ef9186-7eb3-40f2-8f6a-0e4d4a3f0e01', orderable: { id: IDS.orderableRdt, href: null, versionNumber: 1 }, quantityAccepted: 95, quantityRejected: 5, useVvm: false, notes: 'One pack water-damaged' },
+    ],
+    deliveredBy: null,
+    receivedDate: null,
+  });
+
+  // Stock management: one stock card per product at Ngelehun under Essential Meds.
+  const stockCards = [
+    { id: IDS.stockCardAct, facilityId: IDS.facilityNgelehun, programId: IDS.programEssMeds, orderableId: IDS.orderableAct, stockOnHand: 1240, processedDate: '2024-03-07' },
+    { id: IDS.stockCardRdt, facilityId: IDS.facilityNgelehun, programId: IDS.programEssMeds, orderableId: IDS.orderableRdt, stockOnHand: 0, processedDate: '2024-03-07' },
+  ];
+  for (const c of stockCards) store.create('stockCards', c.id, c);
 
   const reqId = IDS.requisitionEpi;
   store.create('requisitions', reqId, {

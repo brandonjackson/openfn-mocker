@@ -10,7 +10,7 @@ export const guide: SystemGuide = {
   title: 'OpenLMIS',
   docs: 'https://docs.openfn.org/adaptors/packages/openlmis-docs',
   blurb:
-    'Logistics management (v3). OAuth2 token via POST /api/oauth/token; reference-data + requisition lists use the Spring Data { content, totalElements, totalPages, … } page envelope. Facilities, orderables, programs, manufacturers and requisitions are served.',
+    'Logistics management (v3). OAuth2 token via POST /api/oauth/token; reference-data + requisition lists use the Spring Data { content, totalElements, totalPages, … } page envelope. Facilities, orderables, programs, manufacturers and requisitions (search, submit, authorize, approve) are served, with orders, proofs of delivery, stock on hand and stock events, plus the population-based vaccine forecasting of the Bottom-Up Quantification service (population segments, forecasting settings, supply ratios, POST /api/forecasts/prepare).',
   auth: 'OAuth2 (POST /api/oauth/token)',
   examples: [
     { method: 'POST', path: '/api/oauth/token?grant_type=client_credentials', label: 'Get an access token' },
@@ -47,6 +47,90 @@ export const guide: SystemGuide = {
       path: '/api/manufacturers/7c2e5a10-3b9d-4c1e-8f6a-0e4d4a3f0401',
       label: 'Update a manufacturer',
       body: JSON.stringify({ code: 'SDB', name: 'SD Biosensor Inc.', countryCode: 'KR', active: true }, null, 2),
+    },
+    {
+      method: 'POST',
+      path: '/api/facilities',
+      label: 'Create a facility',
+      body: JSON.stringify(
+        {
+          code: 'FAC003',
+          name: 'Tikonko CHC',
+          geographicZone: { id: '4f9b1f2a-f2b5-4a3a-9b58-0e4d4a3f0201' },
+          type: { id: 'ac1d268b-ce10-455f-bf87-9c667da8f061' },
+          active: true,
+          enabled: true,
+          goLiveDate: '2026-11-01',
+        },
+        null,
+        2
+      ),
+    },
+    {
+      method: 'GET',
+      path: '/api/requisitions/search?facility=a6799d64-d10d-4011-b8c2-0e4d4a3f0001&requisitionStatus=AUTHORIZED',
+      label: 'Search requisitions by facility and status',
+    },
+    { method: 'POST', path: '/api/requisitions/b1f3a7c2-5d4e-4f6a-9b58-0e4d4a3f0300/submit', label: 'Submit an initiated requisition' },
+    { method: 'POST', path: '/api/requisitions/b1f3a7c2-5d4e-4f6a-9b58-0e4d4a3f0302/authorize', label: 'Authorize a submitted requisition' },
+    { method: 'POST', path: '/api/requisitions/b1f3a7c2-5d4e-4f6a-9b58-0e4d4a3f0301/approve', label: 'Approve an authorized requisition' },
+    {
+      method: 'GET',
+      path: '/api/orders?supplyingFacilityId=e6799d64-d10d-4011-b8c2-0e4d4a3f0000&status=SHIPPED',
+      label: 'Orders a warehouse has shipped',
+    },
+    {
+      method: 'GET',
+      path: '/api/proofsOfDelivery?orderId=5d9a4c31-2f6e-4bad-8f6a-0e4d4a3f0800',
+      label: 'Proof of delivery for an order',
+    },
+    {
+      method: 'GET',
+      path: '/api/v2/stockCardSummaries?facilityId=a6799d64-d10d-4011-b8c2-0e4d4a3f0001&programId=418bdc1d-c303-4bd0-b2d3-d8901150a983',
+      label: 'Stock on hand at a facility',
+    },
+    {
+      method: 'POST',
+      path: '/api/public/stockEvents',
+      label: 'Record a stock receipt using codes',
+      body: JSON.stringify(
+        {
+          facility: 'FAC002',
+          program: 'PRG001',
+          documentNumber: 'WB-2024-0312',
+          signature: 'Store Manager',
+          items: [{ orderable: 'C100', quantity: 240, occurredDate: '2024-03-12' }],
+        },
+        null,
+        2
+      ),
+    },
+    { method: 'GET', path: '/api/populationSegments', label: 'Population segments (share of a catchment population)' },
+    {
+      method: 'GET',
+      path: '/api/forecastingSettings?programId=10845cb9-d365-4aaa-badd-b4fa39c6a26a',
+      label: 'How each vaccine of the EPI program is forecast',
+    },
+    {
+      method: 'GET',
+      path: '/api/supplyRatios?vaccineOrderableId=cd9e1412-8703-40e1-8b3c-0e4d4a3f0102',
+      label: 'Supplies that go with BCG (syringes per dose)',
+    },
+    {
+      method: 'POST',
+      path: '/api/forecasts/prepare',
+      label: 'Prepare a draft vaccine forecast for a facility',
+      body: JSON.stringify(
+        {
+          facilityId: 'a6799d64-d10d-4011-b8c2-0e4d4a3f0001',
+          programId: '10845cb9-d365-4aaa-badd-b4fa39c6a26a',
+          targetYear: 2027,
+          catchmentPopulation: 12500,
+        },
+        null,
+        2
+      ),
+      id: 'prepare-forecast',
     },
   ],
 };

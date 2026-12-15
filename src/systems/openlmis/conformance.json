@@ -30,5 +30,22 @@
   },
   "failures": {},
   "unrouted": [],
-  "deviations": []
+  "deviations": [
+    {
+      "route": "POST /api/facilities",
+      "kind": "request-schema",
+      "pointer": "/geographicZone",
+      "category": "vendor-spec-wrong",
+      "reason": "The RAML reuses the response schema (facility.json) for the request body, so it asks for the zone's code and level. FacilityBuilder.build looks the zone up by id alone (geographicZoneRepository::findById) and ignores its other fields, so a body that references the zone as { id } is accepted.",
+      "evidence": "https://github.com/OpenLMIS/openlmis-referencedata/blob/2ae63add4b4e4feb12ef71a3599227269bd7a516/src/main/java/org/openlmis/referencedata/service/FacilityBuilder.java#L64-L70"
+    },
+    {
+      "route": "POST /api/facilities",
+      "kind": "request-schema",
+      "pointer": "/type",
+      "category": "vendor-spec-wrong",
+      "reason": "Same reuse of facility.json for the request: it asks for the facility type's code, but FacilityBuilder.build resolves the type by id alone (facilityTypeRepository::findById), so { id } is accepted.",
+      "evidence": "https://github.com/OpenLMIS/openlmis-referencedata/blob/2ae63add4b4e4feb12ef71a3599227269bd7a516/src/main/java/org/openlmis/referencedata/service/FacilityBuilder.java#L64-L70"
+    }
+  ]
 }

@@ -11,6 +11,8 @@ export const usage: UsageExample[] = [
     code: "get('/facilities');", apiRef: "ex1" },
   { fn: "post", signature: "post(path, body, callback?)", description: "Send a POST request to create a resource, e.g. initiate a requisition.",
     code: "post(`/requisitions/initiate?program=${$.programId}&facility=${$.facilityId}&emergency=false`, {});", apiRef: "ex4" },
+  { fn: "post", signature: "post(path, body, callback?)", description: "Prepare a draft vaccine forecast for a facility from its catchment population.",
+    code: "post('/forecasts/prepare', {\n  facilityId: 'a6799d64-d10d-4011-b8c2-0e4d4a3f0001',\n  programId: '10845cb9-d365-4aaa-badd-b4fa39c6a26a',\n  targetYear: 2027,\n  catchmentPopulation: 12500,\n});", apiRef: "prepare-forecast" },
   { fn: "put", signature: "put(path, body, callback?)", description: "Send a PUT request to update an existing OpenLMIS resource.",
     code: "put('/programs/418bdc1d-c303-4bd0-b2d3-d8901150a983', { name: 'Essential Meds', code: 'PRG001' });", apiRef: "put-program" },
   { fn: "request", signature: "request(method, path, body, options, callback?)", description: "Send a custom HTTP request (any method), e.g. to fetch an OAuth token.",

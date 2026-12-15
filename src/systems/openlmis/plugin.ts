@@ -146,6 +146,289 @@ const plugin: MockSystemPlugin = {
       return record;
     });
 
+    // --- Population-based forecasting (Bottom-Up Quantification service). ---
+    // Page reads of the three configuration resources, with the filters the
+    // vendor RAML declares for each.
+    const buqFilters: Record<string, string[]> = {
+      populationSegments: [],
+      forecastingSettings: ['programId', 'orderableId'],
+      supplyRatios: ['vaccineOrderableId', 'supplyOrderableId'],
+    };
+    for (const [collection, filters] of Object.entries(buqFilters)) {
+      app.get(`/api/${collection}`, async (req) => {
+        const q = (req.query ?? {}) as Record<string, any>;
+        const rows = store
+          .list(collection)
+          .filter((row: any) => filters.every((f) => q[f] === undefined || row[f] === String(q[f])));
+        const page = springPage(rows, req);
+        // The BUQ page schemas declare `sort` as an array of sort orders.
+        return { ...page, sort: [] };
+      });
+    }
+
+    // POST /api/forecasts/prepare builds a DRAFT forecast for a facility, program
+    // and target year: one VACCINE line item per forecasting setting of the
+    // program, and one SUPPLY line item per supply ratio of those vaccines. The
+    // arithmetic is the usual target-population method (population x segment
+    // share x doses x coverage, grossed up for wastage, plus buffer months); the
+    // real service's rounding may differ.
+    app.post('/api/forecasts/prepare', async (req, reply) => {
+      const body = (req.body ?? {}) as Record<string, any>;
+      const bad = (message: string, messageKey: string, code = 400) => {
+        reply.code(code);
+        return { message, messageKey };
+      };
+      const missing = ['facilityId', 'programId', 'targetYear'].filter((k) => body[k] === undefined || body[k] === null);
+      if (missing.length) return bad(`${missing.join(', ')} required`, 'buq.error.forecast.missingField');
+      const targetYear = Number(body.targetYear);
+      if (!Number.isInteger(targetYear) || targetYear < 1900 || targetYear > 2999) {
+        return bad('targetYear must be from 1900 to 2999', 'buq.error.forecast.targetYear.invalid');
+      }
+      const facility = store.get('facilities', String(body.facilityId)) as Record<string, any> | undefined;
+      if (!facility) return bad(`facility ${body.facilityId} not found`, 'buq.error.facility.notFound', 404);
+      const program = store.get('programs', String(body.programId)) as Record<string, any> | undefined;
+      if (!program) return bad(`program ${body.programId} not found`, 'buq.error.program.notFound', 404);
+      const catchmentPopulation = body.catchmentPopulation ?? facility.extraData?.catchmentPopulation;
+      if (!Number.isInteger(catchmentPopulation) || catchmentPopulation < 0) {
+        return bad(
+          'catchmentPopulation is not in the body and the facility has no extraData.catchmentPopulation',
+          'buq.error.forecast.catchmentPopulation.missing'
+        );
+      }
+
+      const lineItems: Record<string, any>[] = [];
+      const settings = store.list('forecastingSettings').filter((s: any) => s.programId === program.id);
+      for (const s of settings as Record<string, any>[]) {
+        const segment = store.get('populationSegments', s.populationSegmentId) as Record<string, any> | undefined;
+        const bufferMonths = s.bufferMonths ?? 1;
+        const targetPopulation = Math.round((catchmentPopulation * (segment?.populationPercentage ?? 0)) / 100);
+        const annualDemand = Math.ceil(
+          (targetPopulation * s.dosesPerTarget * (s.coveragePercentage / 100)) / (1 - s.wastagePercentage / 100)
+        );
+        const bufferStock = Math.ceil((annualDemand * bufferMonths) / 12);
+        lineItems.push({
+          id: randomUUID(),
+          orderableId: s.orderableId,
+          type: 'VACCINE',
+          populationSegmentId: s.populationSegmentId,
+          dosesPerTarget: s.dosesPerTarget,
+          coveragePercentage: s.coveragePercentage,
+          wastagePercentage: s.wastagePercentage,
+          bufferMonths,
+          targetPopulation,
+          annualDemand,
+          bufferStock,
+          forecastedAmount: annualDemand + bufferStock,
+        });
+      }
+      for (const vaccine of [...lineItems]) {
+        const ratios = store.list('supplyRatios').filter((r: any) => r.vaccineOrderableId === vaccine.orderableId);
+        for (const r of ratios as Record<string, any>[]) {
+          lineItems.push({
+            id: randomUUID(),
+            orderableId: r.supplyOrderableId,
+            type: 'SUPPLY',
+            forecastedAmount: Math.ceil(vaccine.forecastedAmount * r.ratio),
+          });
+        }
+      }
+      const forecast = {
+        id: randomUUID(),
+        facilityId: facility.id,
+        programId: program.id,
+        targetYear,
+        status: 'DRAFT',
+        catchmentPopulation,
+        lineItems,
+      };
+      store.create('forecasts', forecast.id, forecast);
+      reply.code(201);
+      return forecast;
+    });
+
+    // --- Create a facility (referencedata). `code`, `geographicZone`, `type`,
+    // `active` and `enabled` are required; the zone and type are references to
+    // existing records, resolved here from the ones seeded facilities use. ---
+    app.post('/api/facilities', async (req, reply) => {
+      const body = (req.body ?? {}) as Record<string, any>;
+      const bad = (message: string, messageKey: string) => {
+        reply.code(400);
+        return { message, messageKey };
+      };
+      if (typeof body.code !== 'string' || !body.code) return bad('code is required', 'referenceData.error.facility.code.required');
+      const known = store.list('facilities') as Record<string, any>[];
+      if (known.some((f) => f.code === body.code)) return bad(`facility code ${body.code} is already used`, 'referenceData.error.facility.code.duplicated');
+      const zone = known.map((f) => f.geographicZone).find((z) => z?.id === body.geographicZone?.id);
+      if (!zone) return bad('geographicZone does not exist', 'referenceData.error.geographicZone.notFound');
+      const type = known.map((f) => f.type).find((x) => x?.id === body.type?.id);
+      if (!type) return bad('type does not exist', 'referenceData.error.facilityType.notFound');
+      const id = randomUUID();
+      const record = { active: true, enabled: true, supportedPrograms: [], ...body, geographicZone: zone, type, id };
+      store.create('facilities', id, record);
+      reply.code(201);
+      return record;
+    });
+
+    // --- Requisition search and workflow (requisition service). Search and the
+    // workflow actions answer with the BasicRequisitionDto, not the full one. ---
+    const basicRequisition = (r: Record<string, any>) => {
+      const facility = store.get('facilities', r.facility?.id) as Record<string, any> | undefined;
+      const program = store.get('programs', r.program?.id) as Record<string, any> | undefined;
+      return {
+        id: r.id,
+        emergency: Boolean(r.emergency),
+        reportOnly: false,
+        ...(r.createdDate ? { createdDate: r.createdDate } : {}),
+        ...(r.modifiedDate ? { modifiedDate: r.modifiedDate } : {}),
+        status: r.status,
+        statusChanges: r.statusChanges ?? null,
+        processingPeriod: r.processingPeriod,
+        facility: facility ? { id: facility.id, code: facility.code, name: facility.name } : r.facility,
+        program: program ? { id: program.id, code: program.code, name: program.name } : r.program,
+        extraData: r.extraData ?? {},
+      };
+    };
+
+    app.get('/api/requisitions/search', async (req) => {
+      const q = (req.query ?? {}) as Record<string, any>;
+      const statuses = q.requisitionStatus === undefined ? null : ([] as string[]).concat(q.requisitionStatus);
+      const rows = (store.list('requisitions') as Record<string, any>[]).filter(
+        (r) =>
+          (q.facility === undefined || r.facility?.id === q.facility) &&
+          (q.program === undefined || r.program?.id === q.program) &&
+          (statuses === null || statuses.includes(r.status)) &&
+          (q.emergency === undefined || Boolean(r.emergency) === boolParam(q.emergency)) &&
+          (q.modifiedDateFrom === undefined || (r.modifiedDate ?? '9999') >= String(q.modifiedDateFrom)) &&
+          (q.modifiedDateTo === undefined || (r.modifiedDate ?? '') <= `${q.modifiedDateTo}T23:59:59Z`)
+      );
+      return { ...springPage(rows.map(basicRequisition), req), sort: [] };
+    });
+
+    // submit: INITIATED|REJECTED -> SUBMITTED; authorize: SUBMITTED -> AUTHORIZED;
+    // approve: AUTHORIZED|IN_APPROVAL -> APPROVED. Any other starting status is a 400.
+    const transitions: Record<string, { from: string[]; to: string }> = {
+      submit: { from: ['INITIATED', 'REJECTED'], to: 'SUBMITTED' },
+      authorize: { from: ['SUBMITTED'], to: 'AUTHORIZED' },
+      approve: { from: ['AUTHORIZED', 'IN_APPROVAL'], to: 'APPROVED' },
+    };
+    for (const [action, { from, to }] of Object.entries(transitions)) {
+      app.post(`/api/requisitions/:id/${action}`, async (req, reply) => {
+        const id = String((req.params as Record<string, any>).id);
+        const found = store.get('requisitions', id) as Record<string, any> | undefined;
+        if (!found) {
+          reply.code(404);
+          return { message: `requisition ${id} not found`, messageKey: 'requisition.error.requisition.notFound' };
+        }
+        if (!from.includes(found.status)) {
+          reply.code(400);
+          return {
+            message: `cannot ${action} a requisition in status ${found.status}`,
+            messageKey: `requisition.error.${action}.invalidStatus`,
+          };
+        }
+        const now = new Date().toISOString();
+        const record = {
+          ...found,
+          status: to,
+          modifiedDate: now,
+          statusChanges: { ...(found.statusChanges ?? {}), [to]: { changeDate: now } },
+        };
+        store.create('requisitions', id, record);
+        return basicRequisition(record);
+      });
+    }
+
+    // --- Orders and proofs of delivery (fulfillment service). ---
+    app.get('/api/orders', async (req) => {
+      const q = (req.query ?? {}) as Record<string, any>;
+      const statuses = q.status === undefined ? null : ([] as string[]).concat(q.status);
+      const rows = (store.list('orders') as Record<string, any>[]).filter(
+        (o) =>
+          (q.supplyingFacilityId === undefined || o.supplyingFacility?.id === q.supplyingFacilityId) &&
+          (q.requestingFacilityId === undefined || o.requestingFacility?.id === q.requestingFacilityId) &&
+          (q.programId === undefined || o.program?.id === q.programId) &&
+          (statuses === null || statuses.includes(o.status))
+      );
+      return { ...springPage(rows, req), sort: [] };
+    });
+
+    app.get('/api/proofsOfDelivery', async (req) => {
+      const q = (req.query ?? {}) as Record<string, any>;
+      const rows = (store.list('proofsOfDelivery') as Record<string, any>[])
+        .filter(
+          (pod) =>
+            (q.orderId === undefined || pod.orderId === q.orderId) &&
+            (q.shipmentId === undefined || pod.shipment?.id === q.shipmentId)
+        )
+        .map(({ orderId: _orderId, ...pod }) => pod);
+      return { ...springPage(rows, req), sort: [] };
+    });
+
+    // --- Stock on hand (stockmanagement v2 summaries): one entry per product
+    // with a stock card at the facility under the program. ---
+    app.get('/api/v2/stockCardSummaries', async (req, reply) => {
+      const q = (req.query ?? {}) as Record<string, any>;
+      if (!q.facilityId || !q.programId) {
+        reply.code(400);
+        return { message: 'facilityId and programId are required', messageKey: 'stockmanagement.error.stockCardSummaries.missingParameters' };
+      }
+      const ref = (resource: string, id: string) => ({ id, href: `/api/${resource}/${id}` });
+      const rows = (store.list('stockCards') as Record<string, any>[])
+        .filter(
+          (c) =>
+            c.facilityId === q.facilityId &&
+            c.programId === q.programId &&
+            (q.orderableId === undefined || ([] as string[]).concat(q.orderableId).includes(c.orderableId)) &&
+            (!boolParam(q.nonEmptyOnly) || c.stockOnHand > 0)
+        )
+        .map((c) => ({
+          orderable: ref('orderables', c.orderableId),
+          stockOnHand: c.stockOnHand,
+          canFulfillForMe: [
+            {
+              stockCard: ref('stockCards', c.id),
+              orderable: ref('orderables', c.orderableId),
+              stockOnHand: c.stockOnHand,
+              processedDate: c.processedDate,
+            },
+          ],
+        }));
+      return { ...springPage(rows, req), sort: [] };
+    });
+
+    // --- Record a stock event by code (stockmanagement public API): facility,
+    // program and orderable are codes, not UUIDs. Answers 201 with the new
+    // event's id as a bare JSON string. The mock stores the event but does not
+    // move stock on hand: whether a reason debits or credits is configuration
+    // the mock does not carry. ---
+    app.post('/api/public/stockEvents', async (req, reply) => {
+      const body = (req.body ?? {}) as Record<string, any>;
+      const bad = (message: string, messageKey: string) => {
+        reply.code(400);
+        return { message, messageKey };
+      };
+      const facility = (store.list('facilities') as Record<string, any>[]).find((f) => f.code === body.facility);
+      if (!facility) return bad(`facility ${body.facility} not found`, 'stockmanagement.error.event.facility.invalid');
+      const program = (store.list('programs') as Record<string, any>[]).find((p) => p.code === body.program);
+      if (!program) return bad(`program ${body.program} not found`, 'stockmanagement.error.event.program.invalid');
+      if (!Array.isArray(body.items) || body.items.length === 0) {
+        return bad('at least one item is required', 'stockmanagement.error.event.noLineItems');
+      }
+      const orderables = store.list('orderables') as Record<string, any>[];
+      for (const item of body.items as Record<string, any>[]) {
+        if (!orderables.some((o) => o.productCode === item?.orderable)) {
+          return bad(`orderable ${item?.orderable} not found`, 'stockmanagement.error.event.orderable.invalid');
+        }
+        if (!Number.isInteger(item.quantity) || item.quantity < 0) {
+          return bad('quantity must be a non-negative integer', 'stockmanagement.error.event.quantity.invalid');
+        }
+      }
+      const id = randomUUID();
+      store.create('stockEvents', id, { ...body, id, facilityId: facility.id, programId: program.id });
+      reply.code(201).type('application/json');
+      return JSON.stringify(id);
+    });
+
     // --- Create a requisition (POST /api/requisitions/initiate is the real
     // trigger; accept a plain POST /api/requisitions for the generic adaptor). ---
     app.post('/api/requisitions', async (req, reply) => {
