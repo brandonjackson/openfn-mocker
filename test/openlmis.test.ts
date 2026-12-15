@@ -80,4 +80,107 @@ describe('openlmis', () => {
     expect(invalid.statusCode).toBe(400);
     await app.close();
   });
+
+  it('prepares a draft vaccine forecast from the catchment population', async () => {
+    const { app } = await createSystemServer(openlmis, config, { logLevel: 'silent' });
+    const settings = await app.inject({ method: 'GET', url: `/api/forecastingSettings?programId=${IDS.programEpi}` });
+    expect(settings.json().content).toHaveLength(1);
+    const none = await app.inject({ method: 'GET', url: `/api/forecastingSettings?programId=${IDS.programEssMeds}` });
+    expect(none.json().totalElements).toBe(0);
+
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/forecasts/prepare',
+      payload: { facilityId: IDS.facilityNgelehun, programId: IDS.programEpi, targetYear: 2027, catchmentPopulation: 12500 },
+    });
+    expect(res.statusCode).toBe(201);
+    const forecast = res.json();
+    expect(forecast.status).toBe('DRAFT');
+    const [vaccine, supply] = forecast.lineItems;
+    // 12,500 x 3.5% = 438 infants; 438 x 0.9 / 0.5 = 789 doses (rounded up), plus 3 of 12 months' buffer.
+    expect(vaccine).toMatchObject({ type: 'VACCINE', orderableId: IDS.orderableBcg, targetPopulation: 438, annualDemand: 789, bufferStock: 198, forecastedAmount: 987 });
+    expect(supply).toMatchObject({ type: 'SUPPLY', orderableId: IDS.orderableBcgSyringe, forecastedAmount: 1086 });
+
+    const noFacility = await app.inject({
+      method: 'POST',
+      url: '/api/forecasts/prepare',
+      payload: { facilityId: 'nope', programId: IDS.programEpi, targetYear: 2027 },
+    });
+    expect(noFacility.statusCode).toBe(404);
+    const badYear = await app.inject({
+      method: 'POST',
+      url: '/api/forecasts/prepare',
+      payload: { facilityId: IDS.facilityNgelehun, programId: IDS.programEpi, targetYear: 27 },
+    });
+    expect(badYear.statusCode).toBe(400);
+    await app.close();
+  });
+
+  it('walks a requisition through submit, authorize and approve', async () => {
+    const { app } = await createSystemServer(openlmis, config, { logLevel: 'silent' });
+    const early = await app.inject({ method: 'POST', url: `/api/requisitions/${IDS.requisitionEpi}/approve` });
+    expect(early.statusCode).toBe(400);
+    for (const [action, status] of [['submit', 'SUBMITTED'], ['authorize', 'AUTHORIZED'], ['approve', 'APPROVED']]) {
+      const res = await app.inject({ method: 'POST', url: `/api/requisitions/${IDS.requisitionEpi}/${action}` });
+      expect(res.statusCode).toBe(200);
+      expect(res.json()).toMatchObject({ id: IDS.requisitionEpi, status, facility: { code: 'FAC002' }, program: { code: 'PRG002' } });
+    }
+    const search = await app.inject({ method: 'GET', url: `/api/requisitions/search?requisitionStatus=APPROVED&program=${IDS.programEpi}` });
+    expect(search.json().content.map((r: any) => r.id)).toEqual([IDS.requisitionEpi]);
+    const missing = await app.inject({ method: 'POST', url: '/api/requisitions/nope/submit' });
+    expect(missing.statusCode).toBe(404);
+    await app.close();
+  });
+
+  it('serves orders, proofs of delivery and stock on hand', async () => {
+    const { app } = await createSystemServer(openlmis, config, { logLevel: 'silent' });
+    const orders = await app.inject({ method: 'GET', url: `/api/orders?supplyingFacilityId=${IDS.facilityBo}&status=SHIPPED` });
+    expect(orders.json().content[0].id).toBe(IDS.orderEssMeds);
+    const none = await app.inject({ method: 'GET', url: '/api/orders?status=ORDERED' });
+    expect(none.json().totalElements).toBe(0);
+    const pods = await app.inject({ method: 'GET', url: `/api/proofsOfDelivery?orderId=${IDS.orderEssMeds}` });
+    expect(pods.json().content[0]).toMatchObject({ id: IDS.podEssMeds, shipment: { id: IDS.shipmentEssMeds } });
+    expect(pods.json().content[0]).not.toHaveProperty('orderId');
+
+    const base = `/api/v2/stockCardSummaries?facilityId=${IDS.facilityNgelehun}&programId=${IDS.programEssMeds}`;
+    const soh = await app.inject({ method: 'GET', url: base });
+    expect(soh.json().content.map((s: any) => s.stockOnHand)).toEqual([1240, 0]);
+    const nonEmpty = await app.inject({ method: 'GET', url: `${base}&nonEmptyOnly=true` });
+    expect(nonEmpty.json().totalElements).toBe(1);
+    const noParams = await app.inject({ method: 'GET', url: '/api/v2/stockCardSummaries' });
+    expect(noParams.statusCode).toBe(400);
+    await app.close();
+  });
+
+  it('records a stock event by code and creates a facility', async () => {
+    const { app } = await createSystemServer(openlmis, config, { logLevel: 'silent' });
+    const event = await app.inject({
+      method: 'POST',
+      url: '/api/public/stockEvents',
+      payload: { facility: 'FAC002', program: 'PRG001', items: [{ orderable: 'C100', quantity: 240 }] },
+    });
+    expect(event.statusCode).toBe(201);
+    expect(event.json()).toMatch(/^[0-9a-f-]{36}$/);
+    const unknown = await app.inject({
+      method: 'POST',
+      url: '/api/public/stockEvents',
+      payload: { facility: 'FAC002', program: 'PRG001', items: [{ orderable: 'NOPE', quantity: 1 }] },
+    });
+    expect(unknown.statusCode).toBe(400);
+
+    const facility = await app.inject({
+      method: 'POST',
+      url: '/api/facilities',
+      payload: { code: 'FAC003', name: 'Tikonko CHC', geographicZone: { id: IDS.geoZoneBo }, type: { id: IDS.facilityTypeHealthCenter }, active: true, enabled: true },
+    });
+    expect(facility.statusCode).toBe(201);
+    expect(facility.json()).toMatchObject({ code: 'FAC003', geographicZone: { code: 'BO' }, type: { code: 'health_center' } });
+    const badZone = await app.inject({
+      method: 'POST',
+      url: '/api/facilities',
+      payload: { code: 'FAC004', geographicZone: { id: 'nope' }, type: { id: IDS.facilityTypeHealthCenter }, active: true, enabled: true },
+    });
+    expect(badZone.statusCode).toBe(400);
+    await app.close();
+  });
 });

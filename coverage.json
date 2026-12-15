@@ -2,8 +2,8 @@
   "$comment": "Generated from src/systems/*/conformance.json by `pnpm test:conformance -- --update-baseline`; do not edit by hand. Mock coverage = spec operations the guide examples exercised / every operation in the adaptor's openapi.json.",
   "totals": {
     "systems": 67,
-    "specOperations": 20932,
-    "exercised": 708,
+    "specOperations": 21005,
+    "exercised": 721,
     "percent": 3.4
   },
   "systems": [
@@ -106,7 +106,7 @@
     {
       "system": "claude",
       "adaptor": "claude",
-      "specOperations": 471,
+      "specOperations": 491,
       "exercised": 1,
       "percent": 0.2,
       "routes": 1,
@@ -202,9 +202,9 @@
     {
       "system": "erpnext",
       "adaptor": "erpnext",
-      "specOperations": 6,
+      "specOperations": 39,
       "exercised": 6,
-      "percent": 100,
+      "percent": 15.4,
       "routes": 6,
       "verified": 6,
       "counts": {
@@ -410,7 +410,7 @@
     {
       "system": "ihris",
       "adaptor": "ihris",
-      "specOperations": 168,
+      "specOperations": 170,
       "exercised": 3,
       "percent": 1.8,
       "routes": 9,
@@ -618,7 +618,7 @@
     {
       "system": "ocl",
       "adaptor": "ocl",
-      "specOperations": 1525,
+      "specOperations": 1524,
       "exercised": 19,
       "percent": 1.2,
       "routes": 19,
@@ -650,9 +650,9 @@
     {
       "system": "odoo",
       "adaptor": "odoo",
-      "specOperations": 5,
+      "specOperations": 15,
       "exercised": 2,
-      "percent": 40,
+      "percent": 13.3,
       "routes": 2,
       "verified": 2,
       "counts": {
@@ -762,14 +762,14 @@
     {
       "system": "openlmis",
       "adaptor": "openlmis",
-      "specOperations": 484,
-      "exercised": 15,
-      "percent": 3.1,
-      "routes": 19,
-      "verified": 15,
+      "specOperations": 485,
+      "exercised": 28,
+      "percent": 5.8,
+      "routes": 32,
+      "verified": 28,
       "counts": {
-        "conforming": 15,
-        "deviating": 0,
+        "conforming": 27,
+        "deviating": 1,
         "unchecked": 0,
         "failing": 0,
         "unexercised": 4
@@ -906,9 +906,9 @@
     {
       "system": "satusehat",
       "adaptor": "satusehat",
-      "specOperations": 152,
+      "specOperations": 156,
       "exercised": 7,
-      "percent": 4.6,
+      "percent": 4.5,
       "routes": 10,
       "verified": 6,
       "counts": {
@@ -954,9 +954,9 @@
     {
       "system": "sunbird-rc",
       "adaptor": "sunbird-rc",
-      "specOperations": 101,
+      "specOperations": 105,
       "exercised": 20,
-      "percent": 19.8,
+      "percent": 19,
       "routes": 20,
       "verified": 18,
       "counts": {

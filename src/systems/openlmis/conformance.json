@@ -4,23 +4,36 @@
     "origin": "converted"
   },
   "coverage": {
-    "operations": 484,
-    "exercised": 15
+    "operations": 485,
+    "exercised": 28
   },
   "routes": {
     "GET /api/facilities": "conforming",
     "GET /api/facilities/:id": "conforming",
+    "GET /api/forecastingSettings": "conforming",
     "GET /api/manufacturers": "conforming",
     "GET /api/manufacturers/:id": "conforming",
     "GET /api/orderables": "conforming",
     "GET /api/orderables/:id": "conforming",
+    "GET /api/orders": "conforming",
+    "GET /api/populationSegments": "conforming",
     "GET /api/programs": "conforming",
     "GET /api/programs/:id": "conforming",
+    "GET /api/proofsOfDelivery": "conforming",
     "GET /api/requisitions": "conforming",
     "GET /api/requisitions/:id": "conforming",
+    "GET /api/requisitions/search": "conforming",
+    "GET /api/supplyRatios": "conforming",
+    "GET /api/v2/stockCardSummaries": "conforming",
+    "POST /api/facilities": "deviating",
+    "POST /api/forecasts/prepare": "conforming",
     "POST /api/manufacturers": "conforming",
     "POST /api/oauth/token": "conforming",
+    "POST /api/public/stockEvents": "conforming",
     "POST /api/requisitions": "unexercised",
+    "POST /api/requisitions/:id/approve": "conforming",
+    "POST /api/requisitions/:id/authorize": "conforming",
+    "POST /api/requisitions/:id/submit": "conforming",
     "POST /api/requisitions/initiate": "conforming",
     "PUT /api/facilities/:id": "unexercised",
     "PUT /api/manufacturers/:id": "conforming",
@@ -30,5 +43,22 @@
   },
   "failures": {},
   "unrouted": [],
-  "deviations": []
+  "deviations": [
+    {
+      "route": "POST /api/facilities",
+      "kind": "request-schema",
+      "pointer": "/geographicZone",
+      "category": "vendor-spec-wrong",
+      "reason": "The RAML reuses the response schema (facility.json) for the request body, so it asks for the zone's code and level. FacilityBuilder.build looks the zone up by id alone (geographicZoneRepository::findById) and ignores its other fields, so a body that references the zone as { id } is accepted.",
+      "evidence": "https://github.com/OpenLMIS/openlmis-referencedata/blob/2ae63add4b4e4feb12ef71a3599227269bd7a516/src/main/java/org/openlmis/referencedata/service/FacilityBuilder.java#L64-L70"
+    },
+    {
+      "route": "POST /api/facilities",
+      "kind": "request-schema",
+      "pointer": "/type",
+      "category": "vendor-spec-wrong",
+      "reason": "Same reuse of facility.json for the request: it asks for the facility type's code, but FacilityBuilder.build resolves the type by id alone (facilityTypeRepository::findById), so { id } is accepted.",
+      "evidence": "https://github.com/OpenLMIS/openlmis-referencedata/blob/2ae63add4b4e4feb12ef71a3599227269bd7a516/src/main/java/org/openlmis/referencedata/service/FacilityBuilder.java#L64-L70"
+    }
+  ]
 }
