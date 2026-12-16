@@ -31,6 +31,8 @@ export const IDS = {
   requisitionEpi: 'b1f3a7c2-5d4e-4f6a-9b58-0e4d4a3f0300',
   manufacturerCipla: '7c2e5a10-3b9d-4c1e-8f6a-0e4d4a3f0400',
   manufacturerSdBiosensor: '7c2e5a10-3b9d-4c1e-8f6a-0e4d4a3f0401',
+  tradeItemCiplaAct: '8a1b2c3d-4e5f-4a6b-8f6a-0e4d4a3f0d00',
+  tradeItemSdbRdt: '8a1b2c3d-4e5f-4a6b-8f6a-0e4d4a3f0d01',
   orderableBcg: 'cd9e1412-8703-40e1-8b3c-0e4d4a3f0102',
   orderableBcgSyringe: 'cd9e1412-8703-40e1-8b3c-0e4d4a3f0103',
   segmentSurvivingInfants: '2a6d1f0e-9c3b-4e7a-8f6a-0e4d4a3f0500',
@@ -329,6 +331,28 @@ export function seed(store: DataStore, _config: SystemConfig): void {
     },
   ];
   for (const m of manufacturers) store.create('manufacturers', m.id, m);
+
+  // Trade items (referencedata `tradeItem.json`): the branded products of a
+  // manufacturer. `manufacturer` is the link to a registered manufacturer and
+  // `manufacturerOfTradeItem` is always that manufacturer's name; GTINs are
+  // stored zero-padded to 14 digits.
+  const tradeItems = [
+    {
+      id: IDS.tradeItemCiplaAct,
+      manufacturerOfTradeItem: 'Cipla Ltd',
+      manufacturer: { id: IDS.manufacturerCipla, code: 'CIPLA', name: 'Cipla Ltd' },
+      gtin: '08901117012349',
+      classifications: [{ classificationSystem: 'UNSPSC', classificationId: '51101900' }],
+    },
+    {
+      id: IDS.tradeItemSdbRdt,
+      manufacturerOfTradeItem: 'SD Biosensor',
+      manufacturer: { id: IDS.manufacturerSdBiosensor, code: 'SDB', name: 'SD Biosensor' },
+      gtin: '08809651234565',
+      classifications: [{ classificationSystem: 'UNSPSC', classificationId: '41116100' }],
+    },
+  ];
+  for (const t of tradeItems) store.create('tradeItems', t.id, t);
 
   // A second requisition further along the workflow, so search-by-status and
   // approve have something to act on (INITIATED -> SUBMITTED -> AUTHORIZED -> APPROVED).

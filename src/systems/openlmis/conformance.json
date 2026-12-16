@@ -5,7 +5,7 @@
   },
   "coverage": {
     "operations": 485,
-    "exercised": 28
+    "exercised": 30
   },
   "routes": {
     "GET /api/facilities": "conforming",
@@ -24,6 +24,7 @@
     "GET /api/requisitions/:id": "conforming",
     "GET /api/requisitions/search": "conforming",
     "GET /api/supplyRatios": "conforming",
+    "GET /api/tradeItems": "conforming",
     "GET /api/v2/stockCardSummaries": "conforming",
     "POST /api/facilities": "deviating",
     "POST /api/forecasts/prepare": "conforming",
@@ -39,7 +40,8 @@
     "PUT /api/manufacturers/:id": "conforming",
     "PUT /api/orderables/:id": "unexercised",
     "PUT /api/programs/:id": "conforming",
-    "PUT /api/requisitions/:id": "unexercised"
+    "PUT /api/requisitions/:id": "unexercised",
+    "PUT /api/tradeItems": "conforming"
   },
   "failures": {},
   "unrouted": [],

@@ -15,6 +15,8 @@ export const usage: UsageExample[] = [
     code: "post('/forecasts/prepare', {\n  facilityId: 'a6799d64-d10d-4011-b8c2-0e4d4a3f0001',\n  programId: '10845cb9-d365-4aaa-badd-b4fa39c6a26a',\n  targetYear: 2027,\n  catchmentPopulation: 12500,\n});", apiRef: "prepare-forecast" },
   { fn: "put", signature: "put(path, body, callback?)", description: "Send a PUT request to update an existing OpenLMIS resource.",
     code: "put('/programs/418bdc1d-c303-4bd0-b2d3-d8901150a983', { name: 'Essential Meds', code: 'PRG001' });", apiRef: "put-program" },
+  { fn: "put", signature: "put(path, body, callback?)", description: "Register a trade item and link it to a registered manufacturer by code.",
+    code: "put('/tradeItems', {\n  manufacturer: { code: 'CIPLA' },\n  gtin: '04012344',\n  classifications: [{ classificationSystem: 'UNSPSC', classificationId: '51101500' }],\n});", apiRef: "put-trade-item" },
   { fn: "request", signature: "request(method, path, body, options, callback?)", description: "Send a custom HTTP request (any method), e.g. to fetch an OAuth token.",
     code: "request('POST', '/oauth/token?grant_type=client_credentials', {});", apiRef: "ex0" },
 ];

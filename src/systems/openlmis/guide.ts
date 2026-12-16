@@ -10,7 +10,7 @@ export const guide: SystemGuide = {
   title: 'OpenLMIS',
   docs: 'https://docs.openfn.org/adaptors/packages/openlmis-docs',
   blurb:
-    'Logistics management (v3). OAuth2 token via POST /api/oauth/token; reference-data + requisition lists use the Spring Data { content, totalElements, totalPages, … } page envelope. Facilities, orderables, programs, manufacturers and requisitions (search, submit, authorize, approve) are served, with orders, proofs of delivery, stock on hand and stock events, plus the population-based vaccine forecasting of the Bottom-Up Quantification service (population segments, forecasting settings, supply ratios, POST /api/forecasts/prepare).',
+    'Logistics management (v3). OAuth2 token via POST /api/oauth/token; reference-data + requisition lists use the Spring Data { content, totalElements, totalPages, … } page envelope. Facilities, orderables, programs, manufacturers, trade items and requisitions (search, submit, authorize, approve) are served, with orders, proofs of delivery, stock on hand and stock events, plus the population-based vaccine forecasting of the Bottom-Up Quantification service (population segments, forecasting settings, supply ratios, POST /api/forecasts/prepare).',
   auth: 'OAuth2 (POST /api/oauth/token)',
   examples: [
     { method: 'POST', path: '/api/oauth/token?grant_type=client_credentials', label: 'Get an access token' },
@@ -47,6 +47,28 @@ export const guide: SystemGuide = {
       path: '/api/manufacturers/7c2e5a10-3b9d-4c1e-8f6a-0e4d4a3f0401',
       label: 'Update a manufacturer',
       body: JSON.stringify({ code: 'SDB', name: 'SD Biosensor Inc.', countryCode: 'KR', active: true }, null, 2),
+    },
+    { method: 'GET', path: '/api/tradeItems', label: 'Trade items (branded products), with their manufacturer' },
+    {
+      method: 'GET',
+      path: '/api/tradeItems?manufacturerId=7c2e5a10-3b9d-4c1e-8f6a-0e4d4a3f0400',
+      label: 'Trade items of one manufacturer',
+      id: 'trade-items-by-manufacturer',
+    },
+    {
+      method: 'PUT',
+      path: '/api/tradeItems',
+      label: 'Register a trade item and link its manufacturer by code',
+      body: JSON.stringify(
+        {
+          manufacturer: { code: 'CIPLA' },
+          gtin: '04012344',
+          classifications: [{ classificationSystem: 'UNSPSC', classificationId: '51101500' }],
+        },
+        null,
+        2
+      ),
+      id: 'put-trade-item',
     },
     {
       method: 'POST',

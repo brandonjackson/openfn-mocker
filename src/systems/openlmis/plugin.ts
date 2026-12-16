@@ -54,6 +54,30 @@ function boolParam(value: unknown): boolean {
   return typeof raw === 'string' && raw.trim().toLowerCase() === 'true';
 }
 
+/** The last value of a query parameter (Fastify hands back an array when it repeats). */
+function last(value: unknown): string | undefined {
+  const raw = Array.isArray(value) ? value[value.length - 1] : value;
+  return raw === undefined || raw === null ? undefined : String(raw);
+}
+
+/** Every value of a repeatable query parameter. */
+function many(value: unknown): string[] {
+  if (value === undefined || value === null) return [];
+  return (Array.isArray(value) ? value : [value]).map(String);
+}
+
+/**
+ * A GTIN-8/12/13/14 with a valid check digit, zero-padded to the 14-digit form
+ * OpenLMIS stores; null when it is not one.
+ */
+function normalizeGtin(value: unknown): string | null {
+  const raw = typeof value === 'string' ? value.trim() : '';
+  if (!/^(\d{8}|\d{12}|\d{13}|\d{14})$/.test(raw)) return null;
+  const digits = raw.padStart(14, '0').split('').map(Number);
+  const sum = digits.slice(0, 13).reduce((acc, d, i) => acc + d * (i % 2 === 0 ? 3 : 1), 0);
+  return (10 - (sum % 10)) % 10 === digits[13] ? raw.padStart(14, '0') : null;
+}
+
 const plugin: MockSystemPlugin = {
   name: 'openlmis',
   credential: {
@@ -143,6 +167,101 @@ const plugin: MockSystemPlugin = {
       const record = { active: true, address: null, email: null, extraData: null, ...body, id };
       store.create('manufacturers', id, record);
       reply.code(201);
+      return record;
+    });
+
+    // --- Trade items (referencedata). GET /api/tradeItems filters by gtin, then
+    // id, then classificationId AND manufacturerId, in that order of precedence;
+    // PUT /api/tradeItems creates, or updates in place when the id is stored. ---
+    app.get('/api/tradeItems', async (req) => {
+      const q = (req.query ?? {}) as Record<string, any>;
+      const all = store.list('tradeItems') as Record<string, any>[];
+      const gtin = normalizeGtin(last(q.gtin));
+      if (last(q.gtin) !== undefined) return springPage(all.filter((t) => gtin !== null && t.gtin === gtin).slice(0, 1), req);
+      const ids = many(q.id);
+      if (ids.length) return springPage(all.filter((t) => ids.includes(t.id)), req);
+      const classificationId = last(q.classificationId);
+      const fullMatch = boolParam(q.fullMatch);
+      const manufacturerIds = many(q.manufacturerId);
+      return springPage(
+        all.filter(
+          (t) =>
+            (classificationId === undefined ||
+              (t.classifications ?? []).some((c: any) =>
+                fullMatch ? c.classificationId === classificationId : String(c.classificationId).includes(classificationId)
+              )) &&
+            (manufacturerIds.length === 0 || (t.manufacturer && manufacturerIds.includes(t.manufacturer.id)))
+        ),
+        req
+      );
+    });
+
+    app.put('/api/tradeItems', async (req, reply) => {
+      const body = (req.body ?? {}) as Record<string, any>;
+      const bad = (message: string, messageKey: string) => {
+        reply.code(400);
+        return { message, messageKey };
+      };
+      const existing = typeof body.id === 'string' ? (store.get('tradeItems', body.id) as Record<string, any> | undefined) : undefined;
+      const manufacturers = store.list('manufacturers') as Record<string, any>[];
+
+      // The manufacturer link: an explicit `manufacturer` wins (found by id,
+      // else by code; null removes the link); without the key the name in
+      // manufacturerOfTradeItem is resolved, and a blank one removes the link.
+      let linked: Record<string, any> | undefined;
+      if ('manufacturer' in body) {
+        const ref = body.manufacturer;
+        if (ref !== null) {
+          if (typeof ref !== 'object' || (!ref.id && !ref.code)) {
+            return bad('manufacturer needs an id or a code', 'referenceData.error.tradeItem.manufacturer.idOrCodeRequired');
+          }
+          linked = manufacturers.find((m) => (ref.id ? m.id === ref.id : m.code === ref.code));
+          if (!linked) return bad('manufacturer is not registered', 'referenceData.error.tradeItem.manufacturer.notFound');
+        }
+      } else if (typeof body.manufacturerOfTradeItem === 'string' && body.manufacturerOfTradeItem.trim() !== '') {
+        linked = manufacturers.find((m) => m.name === body.manufacturerOfTradeItem);
+        if (!linked) return bad('manufacturer is not registered', 'referenceData.error.tradeItem.manufacturer.notFound');
+      }
+      if (linked && linked.active === false && linked.id !== existing?.manufacturer?.id) {
+        return bad('manufacturer is inactive', 'referenceData.error.tradeItem.manufacturer.inactive');
+      }
+
+      // gtin is taken from the request, so an omitted one clears it.
+      let gtin: string | undefined;
+      if (body.gtin !== undefined && body.gtin !== null) {
+        const normalized = normalizeGtin(body.gtin);
+        if (normalized === null) return bad('gtin must be a GTIN-8, 12, 13 or 14 with a valid check digit', 'referenceData.error.gtin.invalid');
+        gtin = normalized;
+      }
+
+      // Classifications replace the stored list when sent; omitted, they stay.
+      let classifications = existing?.classifications ?? [];
+      if (Array.isArray(body.classifications)) {
+        const systems = body.classifications.map((c: any) => c?.classificationSystem);
+        const blank = body.classifications.some(
+          (c: any) => !String(c?.classificationSystem ?? '').trim() || !String(c?.classificationId ?? '').trim()
+        );
+        if (blank || new Set(systems).size !== systems.length) {
+          return bad(
+            'each classification needs a distinct classificationSystem and a classificationId',
+            'referenceData.error.tradeItem.classification.invalid'
+          );
+        }
+        classifications = body.classifications.map((c: any) => ({
+          classificationSystem: c.classificationSystem,
+          classificationId: c.classificationId,
+        }));
+      }
+
+      const id = existing?.id ?? (typeof body.id === 'string' && body.id ? body.id : randomUUID());
+      const record: Record<string, any> = {
+        id,
+        manufacturerOfTradeItem: linked ? linked.name : null,
+        manufacturer: linked ? { id: linked.id, code: linked.code, name: linked.name } : null,
+        ...(gtin === undefined ? {} : { gtin }),
+        classifications,
+      };
+      store.create('tradeItems', id, record);
       return record;
     });
 
