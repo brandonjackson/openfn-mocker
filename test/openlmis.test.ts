@@ -81,6 +81,44 @@ describe('openlmis', () => {
     await app.close();
   });
 
+  it('filters trade items and links a manufacturer on PUT', async () => {
+    const { app } = await createSystemServer(openlmis, config, { logLevel: 'silent' });
+    const all = await app.inject({ method: 'GET', url: '/api/tradeItems' });
+    expect(all.json().totalElements).toBe(2);
+    const byMaker = await app.inject({ method: 'GET', url: `/api/tradeItems?manufacturerId=${IDS.manufacturerCipla}` });
+    expect(byMaker.json().content.map((t: any) => t.id)).toEqual([IDS.tradeItemCiplaAct]);
+    // A GTIN-13 resolves the trade item stored in the 14-digit form.
+    const byGtin = await app.inject({ method: 'GET', url: '/api/tradeItems?gtin=8809651234565' });
+    expect(byGtin.json().content.map((t: any) => t.id)).toEqual([IDS.tradeItemSdbRdt]);
+
+    const created = await app.inject({
+      method: 'PUT',
+      url: '/api/tradeItems',
+      payload: { manufacturer: { code: 'CIPLA' }, gtin: '04012344' },
+    });
+    expect(created.statusCode).toBe(200);
+    expect(created.json()).toMatchObject({
+      manufacturerOfTradeItem: 'Cipla Ltd',
+      manufacturer: { id: IDS.manufacturerCipla, code: 'CIPLA', name: 'Cipla Ltd' },
+      gtin: '00000004012344',
+    });
+    // Updating in place: a null manufacturer removes the link, an omitted gtin clears it.
+    const unlinked = await app.inject({
+      method: 'PUT',
+      url: '/api/tradeItems',
+      payload: { id: created.json().id, manufacturer: null },
+    });
+    expect(unlinked.json()).toMatchObject({ id: created.json().id, manufacturer: null, manufacturerOfTradeItem: null });
+    expect(unlinked.json().gtin).toBeUndefined();
+    expect((await app.inject({ method: 'GET', url: '/api/tradeItems' })).json().totalElements).toBe(3);
+
+    const unknown = await app.inject({ method: 'PUT', url: '/api/tradeItems', payload: { manufacturer: { code: 'NOPE' } } });
+    expect(unknown.statusCode).toBe(400);
+    const badGtin = await app.inject({ method: 'PUT', url: '/api/tradeItems', payload: { gtin: '04012345' } });
+    expect(badGtin.statusCode).toBe(400);
+    await app.close();
+  });
+
   it('prepares a draft vaccine forecast from the catchment population', async () => {
     const { app } = await createSystemServer(openlmis, config, { logLevel: 'silent' });
     const settings = await app.inject({ method: 'GET', url: `/api/forecastingSettings?programId=${IDS.programEpi}` });
