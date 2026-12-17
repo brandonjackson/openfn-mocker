@@ -4,7 +4,7 @@
     "origin": "found-openapi"
   },
   "coverage": {
-    "operations": 491,
+    "operations": 500,
     "exercised": 1
   },
   "routes": {

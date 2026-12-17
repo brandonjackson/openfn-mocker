@@ -7,6 +7,8 @@ import { seed } from './seed.js';
 import { usage } from './usage.js';
 import { guide } from './guide.js';
 
+const nowIso = (): string => new Date().toISOString();
+
 /**
  * OpenLMIS v3 (logistics-management Digital Public Good). The openlmis adaptor
  * is a generic client (get/post/put/request) hitting relative paths under /api.
@@ -144,11 +146,20 @@ const plugin: MockSystemPlugin = {
       });
 
       // Update a resource (PUT is a full replace in the reference-data API).
-      app.put(`/api/${collection}/:id`, async (req) => {
+      // The controllers reject a body whose id names another record (400), and
+      // an orderable update saves a new version (meta.versionNumber + 1).
+      app.put(`/api/${collection}/:id`, async (req, reply) => {
         const id = String((req.params as Record<string, any>).id);
         const body = (req.body ?? {}) as Record<string, any>;
-        const existing = store.get(collection, id);
-        const record = { ...(existing ?? {}), ...body, id };
+        if (body.id !== undefined && body.id !== id) {
+          reply.code(400);
+          return { message: `id in the body (${body.id}) does not match the path (${id})`, messageKey: `referenceData.error.${collection}.id.mismatch` };
+        }
+        const existing = store.get(collection, id) as Record<string, any> | undefined;
+        const record: Record<string, any> = { ...(existing ?? {}), ...body, id };
+        if (collection === 'orderables') {
+          record.meta = { versionNumber: Number(existing?.meta?.versionNumber ?? 0) + 1, lastUpdated: nowIso() };
+        }
         store.create(collection, id, record);
         return record;
       });
@@ -395,6 +406,7 @@ const plugin: MockSystemPlugin = {
       const program = store.get('programs', r.program?.id) as Record<string, any> | undefined;
       return {
         id: r.id,
+        code: r.code ?? null,
         emergency: Boolean(r.emergency),
         reportOnly: false,
         ...(r.createdDate ? { createdDate: r.createdDate } : {}),
@@ -413,6 +425,7 @@ const plugin: MockSystemPlugin = {
       const statuses = q.requisitionStatus === undefined ? null : ([] as string[]).concat(q.requisitionStatus);
       const rows = (store.list('requisitions') as Record<string, any>[]).filter(
         (r) =>
+          (q.code === undefined || r.code === String(q.code)) &&
           (q.facility === undefined || r.facility?.id === q.facility) &&
           (q.program === undefined || r.program?.id === q.program) &&
           (statuses === null || statuses.includes(r.status)) &&
@@ -548,6 +561,20 @@ const plugin: MockSystemPlugin = {
       return JSON.stringify(id);
     });
 
+    // Every initiated requisition gets a human-readable code (OLMIS-8447). The
+    // service's default REQUISITION_CODE_PATTERN is
+    // REQ-{facilityCode}-{programCode}-{date:yyyyMM}-{seq:4}, with the counter
+    // kept per facility, program, year and month.
+    const requisitionCode = (facilityId: unknown, programId: unknown): string => {
+      const facility = store.get('facilities', String(facilityId)) as Record<string, any> | undefined;
+      const program = store.get('programs', String(programId)) as Record<string, any> | undefined;
+      const prefix = `REQ-${facility?.code ?? 'UNKNOWN'}-${program?.code ?? 'UNKNOWN'}-${nowIso().slice(0, 7).replace('-', '')}-`;
+      const used = (store.list('requisitions') as Record<string, any>[])
+        .map((r) => (typeof r.code === 'string' && r.code.startsWith(prefix) ? Number(r.code.slice(prefix.length)) : 0))
+        .reduce((a, b) => Math.max(a, b), 0);
+      return `${prefix}${String(used + 1).padStart(4, '0')}`;
+    };
+
     // --- Create a requisition (POST /api/requisitions/initiate is the real
     // trigger; accept a plain POST /api/requisitions for the generic adaptor). ---
     app.post('/api/requisitions', async (req, reply) => {
@@ -569,6 +596,7 @@ const plugin: MockSystemPlugin = {
       const id = randomUUID();
       const record = {
         id,
+        code: requisitionCode(q.facility, q.program),
         status: 'INITIATED',
         emergency: boolParam(q.emergency),
         program: { id: q.program },

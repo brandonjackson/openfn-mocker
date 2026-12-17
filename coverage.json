@@ -2,8 +2,8 @@
   "$comment": "Generated from src/systems/*/conformance.json by `pnpm test:conformance -- --update-baseline`; do not edit by hand. Mock coverage = spec operations the guide examples exercised / every operation in the adaptor's openapi.json.",
   "totals": {
     "systems": 67,
-    "specOperations": 21015,
-    "exercised": 723,
+    "specOperations": 21026,
+    "exercised": 725,
     "percent": 3.4
   },
   "systems": [
@@ -74,7 +74,7 @@
     {
       "system": "chatgpt",
       "adaptor": "chatgpt",
-      "specOperations": 435,
+      "specOperations": 437,
       "exercised": 2,
       "percent": 0.5,
       "routes": 2,
@@ -106,7 +106,7 @@
     {
       "system": "claude",
       "adaptor": "claude",
-      "specOperations": 491,
+      "specOperations": 500,
       "exercised": 1,
       "percent": 0.2,
       "routes": 1,
@@ -763,16 +763,16 @@
       "system": "openlmis",
       "adaptor": "openlmis",
       "specOperations": 485,
-      "exercised": 30,
-      "percent": 6.2,
+      "exercised": 32,
+      "percent": 6.6,
       "routes": 34,
-      "verified": 30,
+      "verified": 32,
       "counts": {
-        "conforming": 29,
+        "conforming": 31,
         "deviating": 1,
         "unchecked": 0,
         "failing": 0,
-        "unexercised": 4
+        "unexercised": 2
       }
     },
     {

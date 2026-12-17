@@ -358,6 +358,7 @@ export function seed(store: DataStore, _config: SystemConfig): void {
   // approve have something to act on (INITIATED -> SUBMITTED -> AUTHORIZED -> APPROVED).
   store.create('requisitions', IDS.requisitionEssMedsAuthorized, {
     id: IDS.requisitionEssMedsAuthorized,
+    code: 'REQ-FAC002-PRG001-202403-0001',
     status: 'AUTHORIZED',
     emergency: false,
     createdDate: '2024-03-02T08:15:00Z',
@@ -374,6 +375,7 @@ export function seed(store: DataStore, _config: SystemConfig): void {
   // And an emergency one waiting to be authorized.
   store.create('requisitions', IDS.requisitionEssMedsSubmitted, {
     id: IDS.requisitionEssMedsSubmitted,
+    code: 'REQ-FAC002-PRG001-202403-0002',
     status: 'SUBMITTED',
     emergency: true,
     createdDate: '2024-03-10T07:30:00Z',
@@ -455,6 +457,7 @@ export function seed(store: DataStore, _config: SystemConfig): void {
   const reqId = IDS.requisitionEpi;
   store.create('requisitions', reqId, {
     id: reqId,
+    code: 'REQ-FAC002-PRG002-202403-0001',
     status: 'INITIATED',
     emergency: false,
     program: { id: IDS.programEpi, name: 'EPI' },
