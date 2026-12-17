@@ -10,7 +10,7 @@ export const guide: SystemGuide = {
   title: 'OpenLMIS',
   docs: 'https://docs.openfn.org/adaptors/packages/openlmis-docs',
   blurb:
-    'Logistics management (v3). OAuth2 token via POST /api/oauth/token; reference-data + requisition lists use the Spring Data { content, totalElements, totalPages, … } page envelope. Facilities, orderables, programs, manufacturers, trade items and requisitions (search, submit, authorize, approve) are served, with orders, proofs of delivery, stock on hand and stock events, plus the population-based vaccine forecasting of the Bottom-Up Quantification service (population segments, forecasting settings, supply ratios, POST /api/forecasts/prepare).',
+    'Logistics management (v3). OAuth2 token via POST /api/oauth/token; reference-data + requisition lists use the Spring Data { content, totalElements, totalPages, … } page envelope. Facilities, orderables, programs, manufacturers, trade items and requisitions (search, including by their human-readable code, submit, authorize, approve) are served, with orders, proofs of delivery, stock on hand and stock events, plus the population-based vaccine forecasting of the Bottom-Up Quantification service (population segments, forecasting settings, supply ratios, POST /api/forecasts/prepare).',
   auth: 'OAuth2 (POST /api/oauth/token)',
   examples: [
     { method: 'POST', path: '/api/oauth/token?grant_type=client_credentials', label: 'Get an access token' },
@@ -89,9 +89,72 @@ export const guide: SystemGuide = {
       ),
     },
     {
+      method: 'PUT',
+      path: '/api/facilities/a6799d64-d10d-4011-b8c2-0e4d4a3f0001',
+      label: 'Update a facility (full replace)',
+      body: JSON.stringify(
+        {
+          id: 'a6799d64-d10d-4011-b8c2-0e4d4a3f0001',
+          code: 'FAC002',
+          name: 'Ngelehun Community Health Centre',
+          description: 'Community health centre in Badjia chiefdom',
+          geographicZone: {
+            id: '4f9b1f2a-f2b5-4a3a-9b58-0e4d4a3f0201',
+            code: 'BO',
+            name: 'Bo',
+            level: { id: '5ef1b2a4-6a49-4c1b-8f6a-0e4d4a3f0200', code: 'District', levelNumber: 3 },
+          },
+          type: { id: 'ac1d268b-ce10-455f-bf87-9c667da8f061', code: 'health_center' },
+          active: true,
+          enabled: true,
+          goLiveDate: '2019-01-01',
+          comment: 'Renamed after the 2026 facility register review',
+        },
+        null,
+        2
+      ),
+      id: 'put-facility',
+    },
+    {
+      method: 'PUT',
+      path: '/api/orderables/cd9e1412-8703-40e1-8b3c-0e4d4a3f0101',
+      label: 'Update a product price (saves a new orderable version)',
+      body: JSON.stringify(
+        {
+          id: 'cd9e1412-8703-40e1-8b3c-0e4d4a3f0101',
+          productCode: 'C200',
+          fullProductName: 'Malaria RDT',
+          description: 'Rapid diagnostic test for malaria, pack of 25',
+          netContent: 25,
+          packRoundingThreshold: 5,
+          roundToZero: true,
+          programs: [
+            {
+              programId: '418bdc1d-c303-4bd0-b2d3-d8901150a983',
+              orderableDisplayCategoryId: '15b8ef1f-3c1d-4f0f-9b0e-0e4d4a3f0301',
+              active: true,
+              fullSupply: true,
+              displayOrder: 2,
+              dosesPerPatient: 1,
+              pricePerPack: 13.75,
+            },
+          ],
+        },
+        null,
+        2
+      ),
+      id: 'put-orderable',
+    },
+    {
       method: 'GET',
       path: '/api/requisitions/search?facility=a6799d64-d10d-4011-b8c2-0e4d4a3f0001&requisitionStatus=AUTHORIZED',
       label: 'Search requisitions by facility and status',
+    },
+    {
+      method: 'GET',
+      path: '/api/requisitions/search?code=REQ-FAC002-PRG001-202403-0001',
+      label: 'Find a requisition by its code',
+      id: 'requisition-by-code',
     },
     { method: 'POST', path: '/api/requisitions/b1f3a7c2-5d4e-4f6a-9b58-0e4d4a3f0300/submit', label: 'Submit an initiated requisition' },
     { method: 'POST', path: '/api/requisitions/b1f3a7c2-5d4e-4f6a-9b58-0e4d4a3f0302/authorize', label: 'Authorize a submitted requisition' },

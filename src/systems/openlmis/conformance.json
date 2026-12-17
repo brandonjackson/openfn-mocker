@@ -5,7 +5,7 @@
   },
   "coverage": {
     "operations": 485,
-    "exercised": 30
+    "exercised": 32
   },
   "routes": {
     "GET /api/facilities": "conforming",
@@ -36,9 +36,9 @@
     "POST /api/requisitions/:id/authorize": "conforming",
     "POST /api/requisitions/:id/submit": "conforming",
     "POST /api/requisitions/initiate": "conforming",
-    "PUT /api/facilities/:id": "unexercised",
+    "PUT /api/facilities/:id": "conforming",
     "PUT /api/manufacturers/:id": "conforming",
-    "PUT /api/orderables/:id": "unexercised",
+    "PUT /api/orderables/:id": "conforming",
     "PUT /api/programs/:id": "conforming",
     "PUT /api/requisitions/:id": "unexercised",
     "PUT /api/tradeItems": "conforming"

@@ -221,4 +221,34 @@ describe('openlmis', () => {
     expect(badZone.statusCode).toBe(400);
     await app.close();
   });
+
+  it('codes requisitions and finds them by code', async () => {
+    const { app } = await createSystemServer(openlmis, config, { logLevel: 'silent' });
+    const found = await app.inject({ method: 'GET', url: '/api/requisitions/search?code=REQ-FAC002-PRG001-202403-0001' });
+    expect(found.statusCode).toBe(200);
+    expect(found.json().content.map((r: any) => r.id)).toEqual([IDS.requisitionEssMedsAuthorized]);
+    expect(found.json().content[0].code).toBe('REQ-FAC002-PRG001-202403-0001');
+
+    const url = `/api/requisitions/initiate?program=${IDS.programEpi}&facility=${IDS.facilityNgelehun}&emergency=false`;
+    const month = new Date().toISOString().slice(0, 7).replace('-', '');
+    const first = await app.inject({ method: 'POST', url });
+    const second = await app.inject({ method: 'POST', url });
+    expect(first.json().code).toBe(`REQ-FAC002-PRG002-${month}-0001`);
+    expect(second.json().code).toBe(`REQ-FAC002-PRG002-${month}-0002`);
+    await app.close();
+  });
+
+  it('versions an orderable on PUT and rejects a mismatched id', async () => {
+    const { app } = await createSystemServer(openlmis, config, { logLevel: 'silent' });
+    const res = await app.inject({
+      method: 'PUT',
+      url: `/api/orderables/${IDS.orderableRdt}`,
+      payload: { id: IDS.orderableRdt, productCode: 'C200', netContent: 25, packRoundingThreshold: 5, roundToZero: true },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().meta.versionNumber).toBe(2);
+    const mismatch = await app.inject({ method: 'PUT', url: `/api/facilities/${IDS.facilityBo}`, payload: { id: IDS.facilityNgelehun, code: 'FAC001' } });
+    expect(mismatch.statusCode).toBe(400);
+    await app.close();
+  });
 });

@@ -9,6 +9,8 @@ import type { UsageExample } from '../types.js';
 export const usage: UsageExample[] = [
   { fn: "get", signature: "get(path, options, callback?)", description: "Send a GET request to retrieve a resource from OpenLMIS.",
     code: "get('/facilities');", apiRef: "ex1" },
+  { fn: "get", signature: "get(path, options, callback?)", description: "Look a requisition up by its human-readable code (assigned when it is initiated).",
+    code: "get('/requisitions/search?code=REQ-FAC002-PRG001-202403-0001');", apiRef: "requisition-by-code" },
   { fn: "post", signature: "post(path, body, callback?)", description: "Send a POST request to create a resource, e.g. initiate a requisition.",
     code: "post(`/requisitions/initiate?program=${$.programId}&facility=${$.facilityId}&emergency=false`, {});", apiRef: "ex4" },
   { fn: "post", signature: "post(path, body, callback?)", description: "Prepare a draft vaccine forecast for a facility from its catchment population.",
