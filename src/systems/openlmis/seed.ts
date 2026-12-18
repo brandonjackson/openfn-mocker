@@ -33,6 +33,9 @@ export const IDS = {
   manufacturerSdBiosensor: '7c2e5a10-3b9d-4c1e-8f6a-0e4d4a3f0401',
   tradeItemCiplaAct: '8a1b2c3d-4e5f-4a6b-8f6a-0e4d4a3f0d00',
   tradeItemSdbRdt: '8a1b2c3d-4e5f-4a6b-8f6a-0e4d4a3f0d01',
+  commodityTypeAntiInfectives: '9b2c3d4e-5f60-4b7c-8f6a-0e4d4a3f0e00',
+  commodityTypeAntimalarials: '9b2c3d4e-5f60-4b7c-8f6a-0e4d4a3f0e01',
+  commodityTypeRdtKits: '9b2c3d4e-5f60-4b7c-8f6a-0e4d4a3f0e02',
   orderableBcg: 'cd9e1412-8703-40e1-8b3c-0e4d4a3f0102',
   orderableBcgSyringe: 'cd9e1412-8703-40e1-8b3c-0e4d4a3f0103',
   segmentSurvivingInfants: '2a6d1f0e-9c3b-4e7a-8f6a-0e4d4a3f0500',
@@ -353,6 +356,35 @@ export function seed(store: DataStore, _config: SystemConfig): void {
     },
   ];
   for (const t of tradeItems) store.create('tradeItems', t.id, t);
+
+  // Commodity types (referencedata `commodityType.json`): the generic product
+  // a trade item may fulfill for, in a classification system. `parentId` is
+  // the stored link; responses nest the whole parent chain (CommodityTypeDto).
+  // A commodity type's trade items are those carrying its classificationId.
+  const commodityTypes = [
+    {
+      id: IDS.commodityTypeAntiInfectives,
+      name: 'Anti-infective drugs',
+      classificationSystem: 'UNSPSC',
+      classificationId: '51100000',
+      parentId: null,
+    },
+    {
+      id: IDS.commodityTypeAntimalarials,
+      name: 'Antimalarials',
+      classificationSystem: 'UNSPSC',
+      classificationId: '51101900',
+      parentId: IDS.commodityTypeAntiInfectives,
+    },
+    {
+      id: IDS.commodityTypeRdtKits,
+      name: 'Rapid diagnostic test kits',
+      classificationSystem: 'UNSPSC',
+      classificationId: '41116100',
+      parentId: null,
+    },
+  ];
+  for (const c of commodityTypes) store.create('commodityTypes', c.id, c);
 
   // A second requisition further along the workflow, so search-by-status and
   // approve have something to act on (INITIATED -> SUBMITTED -> AUTHORIZED -> APPROVED).

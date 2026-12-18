@@ -276,6 +276,116 @@ const plugin: MockSystemPlugin = {
       return record;
     });
 
+    // --- Commodity types (referencedata CommodityTypeController). The search
+    // matches every given filter: name and classificationId as any part,
+    // ignoring case; classificationSystem whole, ignoring case; parentId the
+    // direct children only. Ordered by name ignoring case unless sort is given.
+    // Responses nest the parent chain and omit a null parent (NON_NULL). ---
+    const commodityType = (id: string, depth = 0): Record<string, any> | undefined => {
+      const row = store.get('commodityTypes', id) as Record<string, any> | undefined;
+      if (!row) return undefined;
+      const { parentId, ...rest } = row;
+      const parent = parentId && depth < 10 ? commodityType(parentId, depth + 1) : undefined;
+      return parent ? { ...rest, parent } : rest;
+    };
+    const commodityTypeNotFound = (reply: any, id: string) => {
+      reply.code(404);
+      return { message: `Commodity type with id ${id} not found`, messageKey: 'referenceData.error.commodityType.notFound.withId' };
+    };
+    const sortKeys: Record<string, (c: Record<string, any>) => string> = {
+      name: (c) => String(c.name ?? ''),
+      classificationSystem: (c) => String(c.classificationSystem ?? ''),
+      classificationId: (c) => String(c.classificationId ?? ''),
+      'parent.name': (c) => String(c.parent?.name ?? ''),
+    };
+
+    app.get('/api/commodityTypes', async (req, reply) => {
+      const q = (req.query ?? {}) as Record<string, any>;
+      const contains = (value: unknown, part: string | undefined) =>
+        part === undefined || String(value ?? '').toLowerCase().includes(part.toLowerCase());
+      const name = last(q.name);
+      const system = last(q.classificationSystem);
+      const classificationId = last(q.classificationId);
+      const parentId = last(q.parentId);
+      const rows = (store.list('commodityTypes') as Record<string, any>[])
+        .filter(
+          (c) =>
+            contains(c.name, name) &&
+            (system === undefined || String(c.classificationSystem).toLowerCase() === system.toLowerCase()) &&
+            contains(c.classificationId, classificationId) &&
+            (parentId === undefined || c.parentId === parentId)
+        )
+        .map((c) => commodityType(c.id)!);
+      const orders = many(q.sort).length ? many(q.sort) : ['name'];
+      for (const order of orders) {
+        const [prop] = order.split(',');
+        if (!sortKeys[prop]) {
+          reply.code(400);
+          return { message: `Cannot sort commodity types by ${prop}`, messageKey: 'referenceData.error.commodityType.sort.invalid' };
+        }
+      }
+      rows.sort((a, b) => {
+        for (const order of orders) {
+          const [prop, dir] = order.split(',');
+          const cmp = sortKeys[prop](a).toLowerCase().localeCompare(sortKeys[prop](b).toLowerCase());
+          if (cmp !== 0) return dir?.toLowerCase() === 'desc' ? -cmp : cmp;
+        }
+        return 0;
+      });
+      return springPage(rows, req);
+    });
+
+    app.get('/api/commodityTypes/:id', async (req, reply) => {
+      const id = String((req.params as Record<string, any>).id);
+      return commodityType(id) ?? commodityTypeNotFound(reply, id);
+    });
+
+    // The ids of the trade items that may fulfill for a commodity type: those
+    // classified under its classificationId.
+    app.get('/api/commodityTypes/:id/tradeItems', async (req, reply) => {
+      const id = String((req.params as Record<string, any>).id);
+      const found = store.get('commodityTypes', id) as Record<string, any> | undefined;
+      if (!found) return commodityTypeNotFound(reply, id);
+      return (store.list('tradeItems') as Record<string, any>[])
+        .filter((t) => (t.classifications ?? []).some((c: any) => c.classificationId === found.classificationId))
+        .map((t) => t.id);
+    });
+
+    // PUT /api/commodityTypes creates, or replaces the stored one with the same
+    // id. name, classificationSystem and classificationId are required, and a
+    // parent must name a stored commodity type by id.
+    app.put('/api/commodityTypes', async (req, reply) => {
+      const body = (req.body ?? {}) as Record<string, any>;
+      const missing = ['name', 'classificationSystem', 'classificationId'].filter(
+        (k) => typeof body[k] !== 'string' || !body[k].trim()
+      );
+      if (missing.length) {
+        reply.code(400);
+        return { message: `${missing.join(', ')} required`, messageKey: 'referenceData.error.commodityType.invalid' };
+      }
+      let parentId: string | null = null;
+      if (body.parent != null) {
+        parentId = typeof body.parent.id === 'string' ? body.parent.id : null;
+        if (!parentId || !store.get('commodityTypes', parentId)) {
+          reply.code(400);
+          return { message: 'parent commodity type not found', messageKey: 'referenceData.error.commodityType.parent.notFound' };
+        }
+      }
+      const id = typeof body.id === 'string' && body.id ? body.id : randomUUID();
+      if (parentId === id) {
+        reply.code(400);
+        return { message: 'a commodity type cannot be its own parent', messageKey: 'referenceData.error.commodityType.parent.invalid' };
+      }
+      store.create('commodityTypes', id, {
+        id,
+        name: body.name,
+        classificationSystem: body.classificationSystem,
+        classificationId: body.classificationId,
+        parentId,
+      });
+      return commodityType(id);
+    });
+
     // --- Population-based forecasting (Bottom-Up Quantification service). ---
     // Page reads of the three configuration resources, with the filters the
     // vendor RAML declares for each.

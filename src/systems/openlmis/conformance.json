@@ -4,10 +4,13 @@
     "origin": "converted"
   },
   "coverage": {
-    "operations": 485,
-    "exercised": 32
+    "operations": 486,
+    "exercised": 36
   },
   "routes": {
+    "GET /api/commodityTypes": "conforming",
+    "GET /api/commodityTypes/:id": "conforming",
+    "GET /api/commodityTypes/:id/tradeItems": "conforming",
     "GET /api/facilities": "conforming",
     "GET /api/facilities/:id": "conforming",
     "GET /api/forecastingSettings": "conforming",
@@ -36,6 +39,7 @@
     "POST /api/requisitions/:id/authorize": "conforming",
     "POST /api/requisitions/:id/submit": "conforming",
     "POST /api/requisitions/initiate": "conforming",
+    "PUT /api/commodityTypes": "conforming",
     "PUT /api/facilities/:id": "conforming",
     "PUT /api/manufacturers/:id": "conforming",
     "PUT /api/orderables/:id": "conforming",
