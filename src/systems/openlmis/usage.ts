@@ -11,6 +11,8 @@ export const usage: UsageExample[] = [
     code: "get('/facilities');", apiRef: "ex1" },
   { fn: "get", signature: "get(path, options, callback?)", description: "Look a requisition up by its human-readable code (assigned when it is initiated).",
     code: "get('/requisitions/search?code=REQ-FAC002-PRG001-202403-0001');", apiRef: "requisition-by-code" },
+  { fn: "get", signature: "get(path, options, callback?)", description: "Find the commodity types filed under a parent category, ordered by name.",
+    code: "get('/commodityTypes?parentId=9b2c3d4e-5f60-4b7c-8f6a-0e4d4a3f0e00');", apiRef: "commodity-types-by-parent" },
   { fn: "post", signature: "post(path, body, callback?)", description: "Send a POST request to create a resource, e.g. initiate a requisition.",
     code: "post(`/requisitions/initiate?program=${$.programId}&facility=${$.facilityId}&emergency=false`, {});", apiRef: "ex4" },
   { fn: "post", signature: "post(path, body, callback?)", description: "Prepare a draft vaccine forecast for a facility from its catchment population.",

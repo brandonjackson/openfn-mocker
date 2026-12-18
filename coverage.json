@@ -2,9 +2,9 @@
   "$comment": "Generated from src/systems/*/conformance.json by `pnpm test:conformance -- --update-baseline`; do not edit by hand. Mock coverage = spec operations the guide examples exercised / every operation in the adaptor's openapi.json.",
   "totals": {
     "systems": 67,
-    "specOperations": 21026,
-    "exercised": 725,
-    "percent": 3.4
+    "specOperations": 21027,
+    "exercised": 729,
+    "percent": 3.5
   },
   "systems": [
     {
@@ -762,13 +762,13 @@
     {
       "system": "openlmis",
       "adaptor": "openlmis",
-      "specOperations": 485,
-      "exercised": 32,
-      "percent": 6.6,
-      "routes": 34,
-      "verified": 32,
+      "specOperations": 486,
+      "exercised": 36,
+      "percent": 7.4,
+      "routes": 38,
+      "verified": 36,
       "counts": {
-        "conforming": 31,
+        "conforming": 35,
         "deviating": 1,
         "unchecked": 0,
         "failing": 0,

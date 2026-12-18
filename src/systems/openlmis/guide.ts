@@ -10,7 +10,7 @@ export const guide: SystemGuide = {
   title: 'OpenLMIS',
   docs: 'https://docs.openfn.org/adaptors/packages/openlmis-docs',
   blurb:
-    'Logistics management (v3). OAuth2 token via POST /api/oauth/token; reference-data + requisition lists use the Spring Data { content, totalElements, totalPages, … } page envelope. Facilities, orderables, programs, manufacturers, trade items and requisitions (search, including by their human-readable code, submit, authorize, approve) are served, with orders, proofs of delivery, stock on hand and stock events, plus the population-based vaccine forecasting of the Bottom-Up Quantification service (population segments, forecasting settings, supply ratios, POST /api/forecasts/prepare).',
+    'Logistics management (v3). OAuth2 token via POST /api/oauth/token; reference-data + requisition lists use the Spring Data { content, totalElements, totalPages, … } page envelope. Facilities, orderables, programs, manufacturers, trade items, commodity types (search, parent chain, the trade items that fulfill for one) and requisitions (search, including by their human-readable code, submit, authorize, approve) are served, with orders, proofs of delivery, stock on hand and stock events, plus the population-based vaccine forecasting of the Bottom-Up Quantification service (population segments, forecasting settings, supply ratios, POST /api/forecasts/prepare).',
   auth: 'OAuth2 (POST /api/oauth/token)',
   examples: [
     { method: 'POST', path: '/api/oauth/token?grant_type=client_credentials', label: 'Get an access token' },
@@ -54,6 +54,51 @@ export const guide: SystemGuide = {
       path: '/api/tradeItems?manufacturerId=7c2e5a10-3b9d-4c1e-8f6a-0e4d4a3f0400',
       label: 'Trade items of one manufacturer',
       id: 'trade-items-by-manufacturer',
+    },
+    {
+      method: 'GET',
+      path: '/api/commodityTypes?classificationSystem=UNSPSC&sort=name,asc',
+      label: 'Commodity types in one classification system, by name',
+      id: 'commodity-types',
+    },
+    {
+      method: 'GET',
+      path: '/api/commodityTypes?parentId=9b2c3d4e-5f60-4b7c-8f6a-0e4d4a3f0e00',
+      label: 'Commodity types under a parent category (Anti-infective drugs)',
+      id: 'commodity-types-by-parent',
+    },
+    {
+      method: 'GET',
+      path: '/api/commodityTypes/9b2c3d4e-5f60-4b7c-8f6a-0e4d4a3f0e01',
+      label: 'One commodity type, with its parent (Antimalarials)',
+      id: 'commodity-type',
+    },
+    {
+      method: 'GET',
+      path: '/api/commodityTypes/9b2c3d4e-5f60-4b7c-8f6a-0e4d4a3f0e01/tradeItems',
+      label: 'Trade items that may fulfill for a commodity type',
+      id: 'commodity-type-trade-items',
+    },
+    {
+      method: 'PUT',
+      path: '/api/commodityTypes',
+      label: 'Register a commodity type under a parent',
+      body: JSON.stringify(
+        {
+          name: 'Antimycobacterials',
+          classificationSystem: 'UNSPSC',
+          classificationId: '51101600',
+          parent: {
+            id: '9b2c3d4e-5f60-4b7c-8f6a-0e4d4a3f0e00',
+            name: 'Anti-infective drugs',
+            classificationSystem: 'UNSPSC',
+            classificationId: '51100000',
+          },
+        },
+        null,
+        2
+      ),
+      id: 'put-commodity-type',
     },
     {
       method: 'PUT',

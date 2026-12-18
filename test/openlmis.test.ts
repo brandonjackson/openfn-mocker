@@ -251,4 +251,39 @@ describe('openlmis', () => {
     expect(mismatch.statusCode).toBe(400);
     await app.close();
   });
+
+  it('searches, reads and registers commodity types', async () => {
+    const { app } = await createSystemServer(openlmis, config, { logLevel: 'silent' });
+    const all = (await app.inject({ method: 'GET', url: '/api/commodityTypes' })).json();
+    expect(all.content.map((c: any) => c.name)).toEqual(['Anti-infective drugs', 'Antimalarials', 'Rapid diagnostic test kits']);
+    const desc = (await app.inject({ method: 'GET', url: '/api/commodityTypes?sort=name,desc' })).json();
+    expect(desc.content[0].name).toBe('Rapid diagnostic test kits');
+    const children = (await app.inject({ method: 'GET', url: `/api/commodityTypes?parentId=${IDS.commodityTypeAntiInfectives}` })).json();
+    expect(children.content.map((c: any) => c.id)).toEqual([IDS.commodityTypeAntimalarials]);
+    const byName = (await app.inject({ method: 'GET', url: '/api/commodityTypes?name=RAPID&classificationSystem=unspsc' })).json();
+    expect(byName.totalElements).toBe(1);
+    expect((await app.inject({ method: 'GET', url: '/api/commodityTypes?sort=colour' })).statusCode).toBe(400);
+
+    const one = await app.inject({ method: 'GET', url: `/api/commodityTypes/${IDS.commodityTypeAntimalarials}` });
+    expect(one.statusCode).toBe(200);
+    expect(one.json().parent.name).toBe('Anti-infective drugs');
+    expect(one.json().parent).not.toHaveProperty('parent');
+    expect((await app.inject({ method: 'GET', url: '/api/commodityTypes/00000000-0000-0000-0000-000000000000' })).statusCode).toBe(404);
+
+    const items = await app.inject({ method: 'GET', url: `/api/commodityTypes/${IDS.commodityTypeAntimalarials}/tradeItems` });
+    expect(items.json()).toEqual([IDS.tradeItemCiplaAct]);
+
+    const created = await app.inject({
+      method: 'PUT',
+      url: '/api/commodityTypes',
+      payload: { name: 'Antimycobacterials', classificationSystem: 'UNSPSC', classificationId: '51101600', parent: { id: IDS.commodityTypeAntiInfectives } },
+    });
+    expect(created.statusCode).toBe(200);
+    expect(created.json().parent.id).toBe(IDS.commodityTypeAntiInfectives);
+    expect((await app.inject({ method: 'GET', url: `/api/commodityTypes?parentId=${IDS.commodityTypeAntiInfectives}` })).json().totalElements).toBe(2);
+    const orphan = await app.inject({ method: 'PUT', url: '/api/commodityTypes', payload: { name: 'X', classificationSystem: 'UNSPSC', classificationId: '1', parent: { id: 'nope' } } });
+    expect(orphan.statusCode).toBe(400);
+    expect((await app.inject({ method: 'PUT', url: '/api/commodityTypes', payload: { name: 'X' } })).statusCode).toBe(400);
+    await app.close();
+  });
 });
