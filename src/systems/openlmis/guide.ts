@@ -10,7 +10,7 @@ export const guide: SystemGuide = {
   title: 'OpenLMIS',
   docs: 'https://docs.openfn.org/adaptors/packages/openlmis-docs',
   blurb:
-    'Logistics management (v3). OAuth2 token via POST /api/oauth/token; reference-data + requisition lists use the Spring Data { content, totalElements, totalPages, … } page envelope. Facilities, orderables, programs, manufacturers, trade items, commodity types (search, parent chain, the trade items that fulfill for one) and requisitions (search, including by their human-readable code, submit, authorize, approve) are served, with orders, proofs of delivery, stock on hand and stock events, plus the population-based vaccine forecasting of the Bottom-Up Quantification service (population segments, forecasting settings, supply ratios, POST /api/forecasts/prepare).',
+    'Logistics management (v3). OAuth2 token via POST /api/oauth/token; reference-data + requisition lists use the Spring Data { content, totalElements, totalPages, … } page envelope. Facilities, orderables (search by code, name, program, trade item or commodity type), programs, manufacturers, trade items, lots (search by product, trade item, code or expiry window; register, update), commodity types (search, parent chain, the trade items that fulfill for one) and requisitions (search, including by their human-readable code, submit, authorize, approve) are served, with orders, proofs of delivery, stock on hand and stock events, plus the population-based vaccine forecasting of the Bottom-Up Quantification service (population segments, forecasting settings, supply ratios, POST /api/forecasts/prepare).',
   auth: 'OAuth2 (POST /api/oauth/token)',
   examples: [
     { method: 'POST', path: '/api/oauth/token?grant_type=client_credentials', label: 'Get an access token' },
@@ -54,6 +54,52 @@ export const guide: SystemGuide = {
       path: '/api/tradeItems?manufacturerId=7c2e5a10-3b9d-4c1e-8f6a-0e4d4a3f0400',
       label: 'Trade items of one manufacturer',
       id: 'trade-items-by-manufacturer',
+    },
+    {
+      method: 'GET',
+      path: '/api/orderables?commodityTypeId=9b2c3d4e-5f60-4b7c-8f6a-0e4d4a3f0e01',
+      label: 'Orderables that are a given commodity type (Antimalarials)',
+      id: 'orderables-by-commodity-type',
+    },
+    {
+      method: 'GET',
+      path: '/api/orderables?tradeItemId=8a1b2c3d-4e5f-4a6b-8f6a-0e4d4a3f0d01',
+      label: 'Orderables linked to a trade item (SD Biosensor RDT)',
+      id: 'orderables-by-trade-item',
+    },
+    {
+      method: 'GET',
+      path: '/api/lots?orderableId=cd9e1412-8703-40e1-8b3c-0e4d4a3f0100&expirationDateFrom=2027-06-01',
+      label: 'Lots of a product expiring on or after a date',
+      id: 'lots-by-orderable',
+    },
+    {
+      method: 'GET',
+      path: '/api/lots/ac3d4e5f-6071-4c8d-8f6a-0e4d4a3f0f02',
+      label: 'One lot (SD Biosensor RDT batch)',
+      id: 'lot',
+    },
+    {
+      method: 'POST',
+      path: '/api/lots',
+      label: 'Register a new lot of a trade item',
+      body: JSON.stringify(
+        { lotCode: 'AL2612C', expirationDate: '2027-12-31', manufactureDate: '2026-01-10', tradeItemId: '8a1b2c3d-4e5f-4a6b-8f6a-0e4d4a3f0d00', active: true },
+        null,
+        2
+      ),
+      id: 'post-lot',
+    },
+    {
+      method: 'PUT',
+      path: '/api/lots/ac3d4e5f-6071-4c8d-8f6a-0e4d4a3f0f00',
+      label: 'Deactivate a lot',
+      body: JSON.stringify(
+        { lotCode: 'AL2601A', expirationDate: '2027-01-31', manufactureDate: '2025-02-01', tradeItemId: '8a1b2c3d-4e5f-4a6b-8f6a-0e4d4a3f0d00', active: false },
+        null,
+        2
+      ),
+      id: 'put-lot',
     },
     {
       method: 'GET',

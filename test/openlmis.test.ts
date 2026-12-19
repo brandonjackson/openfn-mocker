@@ -286,4 +286,54 @@ describe('openlmis', () => {
     expect((await app.inject({ method: 'PUT', url: '/api/commodityTypes', payload: { name: 'X' } })).statusCode).toBe(400);
     await app.close();
   });
+  it('searches orderables by code, name, program, trade item and commodity type', async () => {
+    const { app } = await createSystemServer(openlmis, config, { logLevel: 'silent' });
+    const codes = async (qs: string) =>
+      (await app.inject({ method: 'GET', url: `/api/orderables?${qs}` })).json().content.map((o: any) => o.productCode);
+    expect(await codes(`commodityTypeId=${IDS.commodityTypeAntimalarials}`)).toEqual(['C100']);
+    expect(await codes(`tradeItemId=${IDS.tradeItemSdbRdt}&tradeItemId=${IDS.tradeItemCiplaAct}`).then((c) => c.sort())).toEqual(['C100', 'C200']);
+    expect(await codes(`tradeItemId=${IDS.tradeItemSdbRdt}&commodityTypeId=${IDS.commodityTypeAntimalarials}`)).toEqual([]);
+    expect(await codes('code=c1')).toEqual(['C100']);
+    expect(await codes('exactCode=V100&exactCode=V200').then((c) => c.sort())).toEqual(['V100', 'V200']);
+    expect(await codes('name=bcg&program=prg002').then((c) => c.sort())).toEqual(['V100', 'V200']);
+    expect(await codes('program=PRG001').then((c) => c.sort())).toEqual(['C100', 'C200']);
+    expect((await codes('')).length).toBe(4);
+    await app.close();
+  });
+  it('searches, reads, registers and updates lots', async () => {
+    const { app } = await createSystemServer(openlmis, config, { logLevel: 'silent' });
+    const codes = async (qs: string) =>
+      (await app.inject({ method: 'GET', url: `/api/lots?${qs}` })).json().content.map((l: any) => l.lotCode).sort();
+    expect(await codes('')).toEqual(['AL2601A', 'AL2607B', 'RDT2603']);
+    expect(await codes(`tradeItemId=${IDS.tradeItemCiplaAct}`)).toEqual(['AL2601A', 'AL2607B']);
+    expect(await codes(`tradeItemId=${IDS.tradeItemCiplaAct}&tradeItemIdIgnored=true`)).toHaveLength(3);
+    expect(await codes(`orderableId=${IDS.orderableAct}&expirationDateFrom=2027-06-01`)).toEqual(['AL2607B']);
+    expect(await codes(`orderableId=${IDS.orderableBcg}`)).toEqual([]);
+    expect(await codes('lotCode=al26')).toEqual(['AL2601A', 'AL2607B']);
+    expect(await codes('exactCode=RDT2603&lotCode=AL')).toEqual(['RDT2603']);
+    expect(await codes('expirationDateTo=2027-03-31')).toEqual(['AL2601A', 'RDT2603']);
+    const both = await app.inject({ method: 'GET', url: `/api/lots?tradeItemId=${IDS.tradeItemSdbRdt}&orderableId=${IDS.orderableRdt}` });
+    expect(both.statusCode).toBe(400);
+
+    const one = await app.inject({ method: 'GET', url: `/api/lots/${IDS.lotSdbRdt2603}` });
+    expect(one.json().tradeItemId).toBe(IDS.tradeItemSdbRdt);
+    expect((await app.inject({ method: 'GET', url: '/api/lots/00000000-0000-0000-0000-000000000000' })).statusCode).toBe(404);
+
+    const lot = { lotCode: 'AL2612C', expirationDate: '2027-12-31', tradeItemId: IDS.tradeItemCiplaAct };
+    const created = await app.inject({ method: 'POST', url: '/api/lots', payload: lot });
+    expect(created.statusCode).toBe(201);
+    expect(created.json()).toMatchObject({ ...lot, active: true, manufactureDate: null });
+    const dup = await app.inject({ method: 'POST', url: '/api/lots', payload: { ...lot, lotCode: 'al2612c' } });
+    expect(dup.json().messageKey).toBe('referenceData.error.lot.lotCode.mustBeUnique');
+    const otherItem = await app.inject({ method: 'POST', url: '/api/lots', payload: { ...lot, tradeItemId: IDS.tradeItemSdbRdt } });
+    expect(otherItem.statusCode).toBe(201);
+    expect((await app.inject({ method: 'POST', url: '/api/lots', payload: { lotCode: 'X', tradeItemId: 'nope' } })).statusCode).toBe(400);
+    expect((await app.inject({ method: 'POST', url: '/api/lots', payload: { tradeItemId: IDS.tradeItemSdbRdt } })).statusCode).toBe(400);
+
+    const updated = await app.inject({ method: 'PUT', url: `/api/lots/${IDS.lotCiplaAct2601}`, payload: { lotCode: 'AL2601A', tradeItemId: IDS.tradeItemCiplaAct, active: false } });
+    expect(updated.statusCode).toBe(200);
+    expect(updated.json().active).toBe(false);
+    expect((await app.inject({ method: 'PUT', url: '/api/lots/00000000-0000-0000-0000-000000000000', payload: lot })).statusCode).toBe(404);
+    await app.close();
+  });
 });

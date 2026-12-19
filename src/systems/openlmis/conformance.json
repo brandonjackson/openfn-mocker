@@ -5,7 +5,7 @@
   },
   "coverage": {
     "operations": 486,
-    "exercised": 36
+    "exercised": 40
   },
   "routes": {
     "GET /api/commodityTypes": "conforming",
@@ -14,6 +14,8 @@
     "GET /api/facilities": "conforming",
     "GET /api/facilities/:id": "conforming",
     "GET /api/forecastingSettings": "conforming",
+    "GET /api/lots": "conforming",
+    "GET /api/lots/:id": "conforming",
     "GET /api/manufacturers": "conforming",
     "GET /api/manufacturers/:id": "conforming",
     "GET /api/orderables": "conforming",
@@ -31,6 +33,7 @@
     "GET /api/v2/stockCardSummaries": "conforming",
     "POST /api/facilities": "deviating",
     "POST /api/forecasts/prepare": "conforming",
+    "POST /api/lots": "conforming",
     "POST /api/manufacturers": "conforming",
     "POST /api/oauth/token": "conforming",
     "POST /api/public/stockEvents": "conforming",
@@ -41,6 +44,7 @@
     "POST /api/requisitions/initiate": "conforming",
     "PUT /api/commodityTypes": "conforming",
     "PUT /api/facilities/:id": "conforming",
+    "PUT /api/lots/:id": "conforming",
     "PUT /api/manufacturers/:id": "conforming",
     "PUT /api/orderables/:id": "conforming",
     "PUT /api/programs/:id": "conforming",
