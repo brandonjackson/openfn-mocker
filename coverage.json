@@ -3,7 +3,7 @@
   "totals": {
     "systems": 67,
     "specOperations": 21027,
-    "exercised": 729,
+    "exercised": 733,
     "percent": 3.5
   },
   "systems": [
@@ -763,12 +763,12 @@
       "system": "openlmis",
       "adaptor": "openlmis",
       "specOperations": 486,
-      "exercised": 36,
-      "percent": 7.4,
-      "routes": 38,
-      "verified": 36,
+      "exercised": 40,
+      "percent": 8.2,
+      "routes": 42,
+      "verified": 40,
       "counts": {
-        "conforming": 35,
+        "conforming": 39,
         "deviating": 1,
         "unchecked": 0,
         "failing": 0,

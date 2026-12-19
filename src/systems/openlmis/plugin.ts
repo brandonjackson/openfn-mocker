@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { FastifyInstance, FastifyRequest } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { MockSystemPlugin, SystemConfig } from '../types.js';
 import type { DataStore } from '../../store.js';
 import { paginate } from '../../engine/response-generator.js';
@@ -69,6 +69,36 @@ function many(value: unknown): string[] {
 }
 
 /**
+ * GET /api/orderables filters (referencedata OrderableRepositoryImpl): id,
+ * exactCode (exact, any of), code and name (case-insensitive substring),
+ * program (program code, case-insensitive, any of), and tradeItemId /
+ * commodityTypeId (any of), matched against the orderable's `identifiers`
+ * map under the `tradeItem` and `commodityType` keys. All given filters AND.
+ */
+function searchOrderables(store: DataStore, req: FastifyRequest): any[] {
+  const q = (req.query ?? {}) as Record<string, any>;
+  const ids = many(q.id);
+  const exactCodes = many(q.exactCode);
+  const code = last(q.code)?.toLowerCase();
+  const name = last(q.name)?.toLowerCase();
+  const programs = many(q.program).map((p) => p.toLowerCase());
+  const tradeItemIds = many(q.tradeItemId);
+  const commodityTypeIds = many(q.commodityTypeId);
+  const programCode = (programId: string): string =>
+    String((store.get('programs', programId) as Record<string, any> | undefined)?.code ?? '').toLowerCase();
+  return (store.list('orderables') as Record<string, any>[]).filter(
+    (o) =>
+      (ids.length === 0 || ids.includes(o.id)) &&
+      (exactCodes.length === 0 || exactCodes.includes(o.productCode)) &&
+      (code === undefined || String(o.productCode ?? '').toLowerCase().includes(code)) &&
+      (name === undefined || String(o.fullProductName ?? '').toLowerCase().includes(name)) &&
+      (programs.length === 0 || (o.programs ?? []).some((p: any) => programs.includes(programCode(p.programId)))) &&
+      (tradeItemIds.length === 0 || tradeItemIds.includes(o.identifiers?.tradeItem)) &&
+      (commodityTypeIds.length === 0 || commodityTypeIds.includes(o.identifiers?.commodityType))
+  );
+}
+
+/**
  * A GTIN-8/12/13/14 with a valid check digit, zero-padded to the 14-digit form
  * OpenLMIS stores; null when it is not one.
  */
@@ -133,7 +163,9 @@ const plugin: MockSystemPlugin = {
 
     // --- Paginated reference-data + requisitions (Spring page envelope). ---
     for (const collection of ['facilities', 'orderables', 'requisitions', 'programs', 'manufacturers'] as const) {
-      app.get(`/api/${collection}`, async (req) => springPage(store.list(collection), req));
+      app.get(`/api/${collection}`, async (req) =>
+        springPage(collection === 'orderables' ? searchOrderables(store, req) : store.list(collection), req)
+      );
 
       app.get(`/api/${collection}/:id`, async (req, reply) => {
         const id = String((req.params as Record<string, any>).id);
@@ -205,6 +237,99 @@ const plugin: MockSystemPlugin = {
         ),
         req
       );
+    });
+
+    // --- Lots (referencedata LotController / LotService). GET /api/lots filters
+    // by tradeItemId (ignored when tradeItemIdIgnored=true) or orderableId (its
+    // trade item identifier) but not both (400), exactCode (else lotCode,
+    // case-insensitive substring), id, expirationDate and an inclusive
+    // expirationDateFrom/To range. POST creates (201), PUT /:id replaces. ---
+    app.get('/api/lots', async (req, reply) => {
+      const q = (req.query ?? {}) as Record<string, any>;
+      const tradeItemIds = many(q.tradeItemId);
+      const orderableIds = many(q.orderableId);
+      if (tradeItemIds.length && orderableIds.length) {
+        reply.code(400);
+        return { message: 'orderableId and tradeItemId cannot be used together', messageKey: 'referenceData.error.lot.orderableIdAndTradeItemId.usedTogether' };
+      }
+      let byTradeItem: string[] | null = null;
+      if (orderableIds.length) {
+        byTradeItem = orderableIds
+          .map((id) => (store.get('orderables', id) as Record<string, any> | undefined)?.identifiers?.tradeItem)
+          .filter((t): t is string => typeof t === 'string' && store.get('tradeItems', t) !== undefined);
+        if (!byTradeItem.length) return springPage([], req);
+      } else if (tradeItemIds.length && !boolParam(q.tradeItemIdIgnored)) {
+        byTradeItem = tradeItemIds.filter((t) => store.get('tradeItems', t) !== undefined);
+        if (!byTradeItem.length) return springPage([], req);
+      }
+      const exactCodes = many(q.exactCode);
+      const lotCode = last(q.lotCode)?.toUpperCase();
+      const ids = many(q.id);
+      const expirationDate = last(q.expirationDate);
+      const from = last(q.expirationDateFrom);
+      const to = last(q.expirationDateTo);
+      return springPage(
+        (store.list('lots') as Record<string, any>[]).filter(
+          (l) =>
+            (byTradeItem === null || byTradeItem.includes(l.tradeItemId)) &&
+            (exactCodes.length ? exactCodes.includes(l.lotCode) : lotCode === undefined || String(l.lotCode).toUpperCase().includes(lotCode)) &&
+            (ids.length === 0 || ids.includes(l.id)) &&
+            (expirationDate === undefined || l.expirationDate === expirationDate) &&
+            (from === undefined || (l.expirationDate ?? '') >= from) &&
+            (to === undefined || (l.expirationDate != null && l.expirationDate <= to))
+        ),
+        req
+      );
+    });
+
+    app.get('/api/lots/:id', async (req, reply) => {
+      const id = String((req.params as Record<string, any>).id);
+      const found = store.get('lots', id);
+      if (found === undefined) {
+        reply.code(404);
+        return { message: 'Lot not found', messageKey: 'referenceData.error.lot.notFound' };
+      }
+      return found;
+    });
+
+    const saveLot = (id: string, body: Record<string, any>, reply: FastifyReply) => {
+      const bad = (message: string, messageKey: string) => {
+        reply.code(400);
+        return { message, messageKey };
+      };
+      if (typeof body.lotCode !== 'string' || !body.lotCode.trim()) return bad('Lot code is required', 'referenceData.error.lot.lotCode.required');
+      if (typeof body.tradeItemId !== 'string' || store.get('tradeItems', body.tradeItemId) === undefined) {
+        return bad('Trade item is required', 'referenceData.error.lot.tradeItem.required');
+      }
+      const clash = (store.list('lots') as Record<string, any>[]).some(
+        (l) => l.id !== id && l.tradeItemId === body.tradeItemId && String(l.lotCode).toLowerCase() === body.lotCode.toLowerCase()
+      );
+      if (clash) return bad('Lot code must be unique.', 'referenceData.error.lot.lotCode.mustBeUnique');
+      const record = {
+        id,
+        lotCode: body.lotCode,
+        expirationDate: body.expirationDate ?? null,
+        manufactureDate: body.manufactureDate ?? null,
+        tradeItemId: body.tradeItemId,
+        active: body.active ?? true,
+      };
+      store.create('lots', id, record);
+      return record;
+    };
+
+    app.post('/api/lots', async (req, reply) => {
+      const result = saveLot(randomUUID(), (req.body ?? {}) as Record<string, any>, reply);
+      if (reply.statusCode !== 400) reply.code(201);
+      return result;
+    });
+
+    app.put('/api/lots/:id', async (req, reply) => {
+      const id = String((req.params as Record<string, any>).id);
+      if (store.get('lots', id) === undefined) {
+        reply.code(404);
+        return { message: `Could not find lot with ID: ${id}`, messageKey: 'referenceData.error.lot.notFound.with.id' };
+      }
+      return saveLot(id, (req.body ?? {}) as Record<string, any>, reply);
     });
 
     app.put('/api/tradeItems', async (req, reply) => {

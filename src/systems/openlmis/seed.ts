@@ -36,6 +36,9 @@ export const IDS = {
   commodityTypeAntiInfectives: '9b2c3d4e-5f60-4b7c-8f6a-0e4d4a3f0e00',
   commodityTypeAntimalarials: '9b2c3d4e-5f60-4b7c-8f6a-0e4d4a3f0e01',
   commodityTypeRdtKits: '9b2c3d4e-5f60-4b7c-8f6a-0e4d4a3f0e02',
+  lotCiplaAct2601: 'ac3d4e5f-6071-4c8d-8f6a-0e4d4a3f0f00',
+  lotCiplaAct2607: 'ac3d4e5f-6071-4c8d-8f6a-0e4d4a3f0f01',
+  lotSdbRdt2603: 'ac3d4e5f-6071-4c8d-8f6a-0e4d4a3f0f02',
   orderableBcg: 'cd9e1412-8703-40e1-8b3c-0e4d4a3f0102',
   orderableBcgSyringe: 'cd9e1412-8703-40e1-8b3c-0e4d4a3f0103',
   segmentSurvivingInfants: '2a6d1f0e-9c3b-4e7a-8f6a-0e4d4a3f0500',
@@ -186,7 +189,7 @@ export function seed(store: DataStore, _config: SystemConfig): void {
           pricePerPack: 5.2,
         },
       ],
-      identifiers: {},
+      identifiers: { tradeItem: IDS.tradeItemCiplaAct, commodityType: IDS.commodityTypeAntimalarials },
       extraData: {},
       meta: { versionNumber: 1, lastUpdated: '2024-01-15T09:00:00Z' },
     },
@@ -211,7 +214,7 @@ export function seed(store: DataStore, _config: SystemConfig): void {
           pricePerPack: 12.5,
         },
       ],
-      identifiers: {},
+      identifiers: { tradeItem: IDS.tradeItemSdbRdt, commodityType: IDS.commodityTypeRdtKits },
       extraData: {},
       meta: { versionNumber: 1, lastUpdated: '2024-01-15T09:00:00Z' },
     },
@@ -385,6 +388,15 @@ export function seed(store: DataStore, _config: SystemConfig): void {
     },
   ];
   for (const c of commodityTypes) store.create('commodityTypes', c.id, c);
+
+  // Lots (referencedata `lotDto.json`): batches of a trade item, each with its
+  // own expiry. Lot codes are unique per trade item, ignoring case.
+  const lots = [
+    { id: IDS.lotCiplaAct2601, lotCode: 'AL2601A', expirationDate: '2027-01-31', manufactureDate: '2025-02-01', tradeItemId: IDS.tradeItemCiplaAct, active: true },
+    { id: IDS.lotCiplaAct2607, lotCode: 'AL2607B', expirationDate: '2027-07-31', manufactureDate: '2025-08-01', tradeItemId: IDS.tradeItemCiplaAct, active: true },
+    { id: IDS.lotSdbRdt2603, lotCode: 'RDT2603', expirationDate: '2027-03-31', manufactureDate: '2025-09-15', tradeItemId: IDS.tradeItemSdbRdt, active: true },
+  ];
+  for (const l of lots) store.create('lots', l.id, l);
 
   // A second requisition further along the workflow, so search-by-status and
   // approve have something to act on (INITIATED -> SUBMITTED -> AUTHORIZED -> APPROVED).
