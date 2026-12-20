@@ -96,4 +96,53 @@ describe('ocl (OpenConceptLab REST)', () => {
     expect(repos.json().map((r: any) => r.type)).toEqual(['Source', 'Collection']);
     await app.close();
   });
+
+  describe('FHIR R4 terminology service', () => {
+    const SYSTEM = '/orgs/DemoOrg/sources/DemoSource/';
+    const get = async (url: string) => {
+      const { app } = await createSystemServer(ocl, config, { logLevel: 'silent' });
+      const res = await app.inject({ method: 'GET', url });
+      await app.close();
+      return res;
+    };
+
+    it('$lookup returns the display of a code as Parameters (fhir+json)', async () => {
+      const res = await get(`/orgs/DemoOrg/CodeSystem/$lookup?system=${SYSTEM}&code=116128`);
+      expect(res.statusCode).toBe(200);
+      expect(res.headers['content-type']).toMatch(/^application\/fhir\+json/);
+      const body = res.json();
+      expect(body.resourceType).toBe('Parameters');
+      expect(body.parameter.find((p: any) => p.name === 'display').valueString).toBe('Malaria');
+    });
+
+    it('$lookup of an unknown code is a 404 OperationOutcome', async () => {
+      const res = await get(`/orgs/DemoOrg/CodeSystem/$lookup?system=${SYSTEM}&code=nope`);
+      expect(res.statusCode).toBe(404);
+      expect(res.json().resourceType).toBe('OperationOutcome');
+    });
+
+    it('$validate-code says whether a code is in the code system', async () => {
+      const yes = (await get(`/orgs/DemoOrg/CodeSystem/$validate-code?url=${SYSTEM}&code=5089`)).json();
+      const no = (await get(`/orgs/DemoOrg/CodeSystem/$validate-code?url=${SYSTEM}&code=999`)).json();
+      expect(yes.parameter[0]).toEqual({ name: 'result', valueBoolean: true });
+      expect(no.parameter[0]).toEqual({ name: 'result', valueBoolean: false });
+    });
+
+    it('reads a source as a CodeSystem and lists sources as a Bundle', async () => {
+      const cs = (await get('/orgs/DemoOrg/CodeSystem/DemoSource')).json();
+      expect(cs.resourceType).toBe('CodeSystem');
+      expect(cs.concept.map((c: any) => c.code)).toEqual(['116128', '5089']);
+      const list = (await get('/orgs/DemoOrg/CodeSystem')).json();
+      expect(list.resourceType).toBe('Bundle');
+      expect(list.entry[0].resource.id).toBe('DemoSource');
+    });
+
+    it('$expand filters a ValueSet and $translate maps a code to ICD-10', async () => {
+      const vs = (await get('/orgs/DemoOrg/ValueSet/DemoCollection/$expand?filter=mal')).json();
+      expect(vs.expansion.contains.map((c: any) => c.code)).toEqual(['116128']);
+      const tr = (await get(`/orgs/DemoOrg/ConceptMap/$translate?system=${SYSTEM}&code=116128`)).json();
+      expect(tr.parameter[0]).toEqual({ name: 'result', valueBoolean: true });
+      expect(tr.parameter[1].part[1].valueCoding.code).toBe('B54');
+    });
+  });
 });

@@ -36,4 +36,12 @@ export const usage: UsageExample[] = [
     code: "get('orgs/DemoOrg/sources/DemoSource/versions');",
     apiRef: 'versions',
   },
+  {
+    fn: 'get',
+    signature: 'get(path, query, callback = false)',
+    description:
+      "Look up a code through OCL's FHIR terminology service ($lookup). In production that is a separate host: use a credential whose baseUrl is https://fhir.openconceptlab.org.",
+    code: "get('orgs/DemoOrg/CodeSystem/$lookup', {\n  system: '/orgs/DemoOrg/sources/DemoSource/',\n  code: '116128',\n});",
+    apiRef: 'fhir-lookup',
+  },
 ];

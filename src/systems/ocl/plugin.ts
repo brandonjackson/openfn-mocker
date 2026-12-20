@@ -4,6 +4,7 @@ import type { DataStore } from '../../store.js';
 import { seed } from './seed.js';
 import { usage } from './usage.js';
 import { guide } from './guide.js';
+import { registerFhir } from './fhir.js';
 
 /**
  * OpenConceptLab (OCL) — open terminology management. The ocl adaptor reads the
@@ -48,7 +49,10 @@ const plugin: MockSystemPlugin = {
   usage,
   guide,
 
-  async overrides(app: FastifyInstance, store: DataStore, _config: SystemConfig) {
+  async overrides(app: FastifyInstance, store: DataStore, config: SystemConfig) {
+    // --- FHIR R4 terminology service (fhir.openconceptlab.org in production). ---
+    registerFhir(app, store, `http://localhost:${config.port}`);
+
     // --- Mappings (getMappings): both collections and sources repositories. ---
     const mappings = async (_req: unknown, reply: FastifyReply) => listPage(reply, store.list('mappings'));
     app.get('/orgs/:ownerId/collections/:repo/:version/mappings', mappings);

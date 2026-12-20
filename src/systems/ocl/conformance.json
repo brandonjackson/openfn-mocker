@@ -4,14 +4,22 @@
     "origin": "converted"
   },
   "coverage": {
-    "operations": 1524,
-    "exercised": 19
+    "operations": 1602,
+    "exercised": 27
   },
   "routes": {
     "GET /collections": "conforming",
     "GET /concepts": "conforming",
+    "GET /fhir/metadata": "conforming",
     "GET /mappings": "conforming",
     "GET /orgs": "conforming",
+    "GET /orgs/:org/CodeSystem": "conforming",
+    "GET /orgs/:org/CodeSystem/:id": "conforming",
+    "GET /orgs/:org/CodeSystem/$lookup": "conforming",
+    "GET /orgs/:org/CodeSystem/$validate-code": "conforming",
+    "GET /orgs/:org/ConceptMap/$translate": "conforming",
+    "GET /orgs/:org/ValueSet": "conforming",
+    "GET /orgs/:org/ValueSet/:id/$expand": "conforming",
     "GET /orgs/:ownerId": "conforming",
     "GET /orgs/:ownerId/banner": "conforming",
     "GET /orgs/:ownerId/collections": "conforming",
