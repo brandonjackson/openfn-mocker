@@ -10,7 +10,7 @@ export const guide: SystemGuide = {
   title: 'OpenConceptLab (OCL)',
   docs: 'https://docs.openfn.org/adaptors/packages/ocl-docs',
   blurb:
-    'Open terminology management. The ocl adaptor reads the OCL REST API where concepts and mappings nest under an owner (org/user) and a repository (source/collection): get() fetches any path (e.g. orgs/<org>/sources/<src>/concepts) and getMappings() resolves orgs/<org>/collections/<coll>/HEAD/mappings. List endpoints return bare JSON arrays.',
+    'Open terminology management. The ocl adaptor reads the OCL REST API where concepts and mappings nest under an owner (org/user) and a repository (source/collection): get() fetches any path (e.g. orgs/<org>/sources/<src>/concepts) and getMappings() resolves orgs/<org>/collections/<coll>/HEAD/mappings. List endpoints return bare JSON arrays. OCL’s FHIR R4 terminology service (fhir.openconceptlab.org in production) is mocked here too: sources as CodeSystems, collections as ValueSets, with $lookup, $validate-code, $expand and $translate.',
   auth: 'Token',
   examples: [
     {
@@ -74,5 +74,37 @@ export const guide: SystemGuide = {
     { method: 'GET', path: '/collections', label: 'List public collections' },
     { method: 'GET', path: '/repos?q=demo', label: 'Search repositories (sources and collections)' },
     { method: 'GET', path: '/users/demo-user', label: 'A user’s profile', id: 'user' },
+    // FHIR R4 terminology service: fhir.openconceptlab.org in production.
+    { method: 'GET', path: '/fhir/metadata', label: 'FHIR: server capabilities (CapabilityStatement)' },
+    { method: 'GET', path: '/orgs/DemoOrg/CodeSystem', label: 'FHIR: an org’s sources as CodeSystems' },
+    {
+      method: 'GET',
+      path: '/orgs/DemoOrg/CodeSystem/DemoSource',
+      label: 'FHIR: one source as a CodeSystem, with its concepts',
+      id: 'fhir-codesystem',
+    },
+    {
+      method: 'GET',
+      path: '/orgs/DemoOrg/CodeSystem/$lookup?system=/orgs/DemoOrg/sources/DemoSource/&code=116128',
+      label: 'FHIR: look up a code ($lookup)',
+      id: 'fhir-lookup',
+    },
+    {
+      method: 'GET',
+      path: '/orgs/DemoOrg/CodeSystem/$validate-code?url=/orgs/DemoOrg/sources/DemoSource/&code=5089',
+      label: 'FHIR: is this code in the code system? ($validate-code)',
+    },
+    { method: 'GET', path: '/orgs/DemoOrg/ValueSet', label: 'FHIR: an org’s collections as ValueSets' },
+    {
+      method: 'GET',
+      path: '/orgs/DemoOrg/ValueSet/DemoCollection/$expand?filter=mal',
+      label: 'FHIR: expand a ValueSet, filtered ($expand)',
+    },
+    {
+      method: 'GET',
+      path: '/orgs/DemoOrg/ConceptMap/$translate?system=/orgs/DemoOrg/sources/DemoSource/&code=116128',
+      label: 'FHIR: translate a code to ICD-10 ($translate)',
+      id: 'fhir-translate',
+    },
   ],
 };
