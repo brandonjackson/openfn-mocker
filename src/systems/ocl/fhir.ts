@@ -10,6 +10,11 @@ import type { DataStore } from '../../store.js';
  * (/orgs/{org}/...) a resource id is the repository mnemonic, and a code
  * system is named by its canonical URL or its OCL path.
  *
+ * Like the REST routes beside it, the mock does not pin requests to the seeded
+ * owner or repository: any org, and any `system` / `url`, reads the seeded
+ * terminology (so a job written against CIEL runs here). Unknown codes and
+ * unknown resource ids are still 404s.
+ *
  * Every response is `application/fhir+json`; errors are OperationOutcome.
  */
 
@@ -75,11 +80,18 @@ export function registerFhir(app: FastifyInstance, store: DataStore, origin: str
     publisher: org,
   });
 
-  /** The source a `system` / `url` parameter names, or undefined. */
-  const findSource = (org: string, system: unknown) =>
-    typeof system === 'string'
-      ? store.list('sources').find((s: any) => samePath(system, s.canonical_url ?? '') || samePath(system, sourcePath(org, s)))
-      : undefined;
+  /** The source a `system` / `url` parameter names: the seeded one, whatever the mock is asked for. */
+  const findSource = (_org: string, system: unknown) => (typeof system === 'string' && system ? store.list('sources')[0] : undefined);
+
+  /** FHIR string search: `name` / `title` match a prefix, `:contains` anywhere, `:exact` exactly (case-insensitive but exact). */
+  const textMatch = (q: Record<string, unknown>, field: 'name' | 'title', value: string) => {
+    const v = value.toLowerCase();
+    const has = (k: string) => typeof q[k] === 'string';
+    if (has(field) && !v.startsWith(String(q[field]).toLowerCase())) return false;
+    if (has(`${field}:contains`) && !v.includes(String(q[`${field}:contains`]).toLowerCase())) return false;
+    if (has(`${field}:exact`) && value !== q[`${field}:exact`]) return false;
+    return true;
+  };
 
   // --- Capabilities ---
   app.get('/fhir/metadata', async (req, reply) => {
@@ -117,8 +129,14 @@ export function registerFhir(app: FastifyInstance, store: DataStore, origin: str
   app.get('/orgs/:org/CodeSystem', async (req: FastifyRequest, reply) => {
     const { org } = req.params as Record<string, string>;
     const q = req.query as Record<string, unknown>;
-    const all = store.list('sources').filter((s: any) => s.owner === org).map((s: any) => codeSystem(org, s, false));
-    const hits = all.filter((cs) => (q.url === undefined || samePath(String(q.url), cs.url)) && (q._id === undefined || q._id === cs.id));
+    const all = store.list('sources').map((s: any) => codeSystem(org, s, false));
+    const hits = all.filter(
+      (cs) =>
+        (q.url === undefined || samePath(String(q.url), cs.url)) &&
+        (q._id === undefined || q._id === cs.id) &&
+        textMatch(q, 'name', cs.name) &&
+        textMatch(q, 'title', cs.title),
+    );
     return fhir(reply, bundle(origin, `/orgs/${org}/CodeSystem`, hits));
   });
 
@@ -162,21 +180,29 @@ export function registerFhir(app: FastifyInstance, store: DataStore, origin: str
   app.get('/orgs/:org/CodeSystem/:id', async (req, reply) => {
     const { org, id } = req.params as Record<string, string>;
     const source = store.get('sources', id);
-    if (!source || source.owner !== org) return outcome(reply, 404, 'not-found', `CodeSystem ${id} not found`);
+    if (!source) return outcome(reply, 404, 'not-found', `CodeSystem ${id} not found`);
     return fhir(reply, codeSystem(org, source, true));
   });
 
   // --- ValueSet: an owner's collections ---
   app.get('/orgs/:org/ValueSet', async (req, reply) => {
     const { org } = req.params as Record<string, string>;
-    const all = store.list('collections').filter((c: any) => c.owner === org).map((c: any) => valueSet(org, c));
-    return fhir(reply, bundle(origin, `/orgs/${org}/ValueSet`, all));
+    const q = req.query as Record<string, unknown>;
+    const all = store.list('collections').map((c: any) => valueSet(org, c));
+    const hits = all.filter(
+      (vs) =>
+        (q.url === undefined || samePath(String(q.url), vs.url)) &&
+        (q._id === undefined || q._id === vs.id) &&
+        textMatch(q, 'name', vs.name) &&
+        textMatch(q, 'title', vs.title),
+    );
+    return fhir(reply, bundle(origin, `/orgs/${org}/ValueSet`, hits));
   });
 
   app.get('/orgs/:org/ValueSet/:id/$expand', async (req, reply) => {
     const { org, id } = req.params as Record<string, string>;
     const collection = store.get('collections', id);
-    if (!collection || collection.owner !== org) return outcome(reply, 404, 'not-found', `ValueSet ${id} not found`);
+    if (!collection) return outcome(reply, 404, 'not-found', `ValueSet ${id} not found`);
     const filter = (req.query as Record<string, unknown>)?.filter;
     // The demo collection holds the source's concepts (its mapping starts from them).
     const source = store.list('sources')[0];
@@ -193,10 +219,15 @@ export function registerFhir(app: FastifyInstance, store: DataStore, origin: str
   // --- ConceptMap: translate a code through a source's mappings ---
   app.get('/orgs/:org/ConceptMap/$translate', async (req, reply) => {
     const { org } = req.params as Record<string, string>;
-    const { system, code } = req.query as Record<string, unknown>;
+    const { system, code, targetsystem } = req.query as Record<string, unknown>;
     if (typeof code !== 'string' || typeof system !== 'string') return outcome(reply, 400, 'required', 'system and code are required');
     if (!findSource(org, system)) return outcome(reply, 404, 'not-found', `CodeSystem ${system} not found`);
-    const matches = store.list('mappings', (m: any) => m.from_concept_code === code);
+    const matches = store.list(
+      'mappings',
+      (m: any) =>
+        m.from_concept_code === code &&
+        (typeof targetsystem !== 'string' || samePath(targetsystem, m.to_source_url.replace(origin, ''))),
+    );
     return fhir(reply, {
       resourceType: 'Parameters',
       parameter: [

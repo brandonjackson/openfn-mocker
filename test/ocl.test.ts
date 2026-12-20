@@ -143,6 +143,8 @@ describe('ocl (OpenConceptLab REST)', () => {
       const tr = (await get(`/orgs/DemoOrg/ConceptMap/$translate?system=${SYSTEM}&code=116128`)).json();
       expect(tr.parameter[0]).toEqual({ name: 'result', valueBoolean: true });
       expect(tr.parameter[1].part[1].valueCoding.code).toBe('B54');
+      const other = (await get(`/orgs/DemoOrg/ConceptMap/$translate?system=${SYSTEM}&code=116128&targetsystem=/orgs/IHTSDO/sources/SNOMED-CT/`)).json();
+      expect(other.parameter).toEqual([{ name: 'result', valueBoolean: false }]);
     });
   });
 });
