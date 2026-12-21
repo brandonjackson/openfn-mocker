@@ -1,9 +1,9 @@
 {
   "$comment": "Generated from src/systems/*/conformance.json by `pnpm test:conformance -- --update-baseline`; do not edit by hand. Mock coverage = spec operations the guide examples exercised / every operation in the adaptor's openapi.json.",
   "totals": {
-    "systems": 67,
-    "specOperations": 21105,
-    "exercised": 741,
+    "systems": 68,
+    "specOperations": 21106,
+    "exercised": 742,
     "percent": 3.5
   },
   "systems": [
@@ -613,6 +613,22 @@
         "unchecked": 0,
         "failing": 0,
         "unexercised": 1
+      }
+    },
+    {
+      "system": "nexmo",
+      "adaptor": "nexmo",
+      "specOperations": 1,
+      "exercised": 1,
+      "percent": 100,
+      "routes": 1,
+      "verified": 1,
+      "counts": {
+        "conforming": 0,
+        "deviating": 1,
+        "unchecked": 0,
+        "failing": 0,
+        "unexercised": 0
       }
     },
     {

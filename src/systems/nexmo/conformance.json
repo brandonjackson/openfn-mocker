@@ -1,0 +1,25 @@
+{
+  "spec": {
+    "adaptor": "nexmo",
+    "origin": "found-openapi"
+  },
+  "coverage": {
+    "operations": 1,
+    "exercised": 1
+  },
+  "routes": {
+    "POST /sms/:format": "deviating"
+  },
+  "failures": {},
+  "unrouted": [],
+  "deviations": [
+    {
+      "route": "POST /sms/:format",
+      "kind": "response-schema",
+      "message": "must match exactly one schema in oneOf",
+      "category": "vendor-spec-wrong",
+      "reason": "The 200 response is oneOf [SMS, Error] (JSON) and [SMSXml, ErrorXml]. SMS, Error, Message and ErrorMessage declare no required properties and leave additionalProperties open, so every object matches both branches and the oneOf can never pass. Vonage answers 200 for both outcomes and tells them apart by messages[].status (\"0\" success, non-zero with error-text an error), which is exactly how the nexmo SDK the adaptor uses reads it. The response is still checked against both branches' properties.",
+      "evidence": "https://github.com/brandonjackson/openfn-api-specs/blob/41c7842523a4d951e980492ed9177fe5024c7b29/specs/adaptors/nexmo/upstream.json (paths./sms/{format}.post.responses.200; components.schemas SMS, Error, Message, ErrorMessage) ; nexmo@2.9.1 lib/Message.js _sendMessage: apiResponse.messages[0].status > 0 is the error test"
+    }
+  ]
+}
