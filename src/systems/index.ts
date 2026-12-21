@@ -71,6 +71,7 @@ import googlesheets from './googlesheets/plugin.js';
 import gmail from './gmail/plugin.js';
 import pesapal from './pesapal/plugin.js';
 import openfn from './openfn/plugin.js';
+import nexmo from './nexmo/plugin.js';
 
 /** Registry of all mock system plugins, keyed by system name (== config key). */
 export const plugins: Record<string, MockSystemPlugin> = {
@@ -145,4 +146,5 @@ export const plugins: Record<string, MockSystemPlugin> = {
   gmail,
   pesapal,
   openfn,
+  nexmo,
 };

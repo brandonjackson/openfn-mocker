@@ -538,6 +538,7 @@ Every system is mounted at `/<name>` on the shared port. The credential URL fiel
 | gmail | `/gmail` | `baseUrl` | API key | stable |
 | pesapal | `/pesapal` | `baseUrl` | OAuth client credentials | stable |
 | openfn | `/openfn` | `baseUrl` | API key | stable |
+| nexmo | `/nexmo` | `baseUrl` | API key | stable |
 <!-- END GENERATED: supported-systems -->
 
 Root admin routes (`/_admin/systems`, `/_admin/reset-all`) and a `GET /` index live on the shared port. Hitting `GET /` from a browser serves an interactive [API sandbox](#browser-sandbox); API clients get JSON.
@@ -769,6 +770,9 @@ Create (or edit) the credential for each adaptor and point its URL field at the 
 
 // OpenFn (Lightning)  (API key)
 { "baseUrl": "http://localhost:4000/openfn", "access_token": "<generated>" }
+
+// Vonage (Nexmo) SMS  (API key)
+{ "baseUrl": "http://localhost:4000/nexmo", "apiKey": "<generated>", "apiSecret": "<generated>" }
 ```
 <!-- END GENERATED: credentials -->
 
