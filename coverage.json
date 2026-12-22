@@ -2,9 +2,9 @@
   "$comment": "Generated from src/systems/*/conformance.json by `pnpm test:conformance -- --update-baseline`; do not edit by hand. Mock coverage = spec operations the guide examples exercised / every operation in the adaptor's openapi.json.",
   "totals": {
     "systems": 68,
-    "specOperations": 21106,
-    "exercised": 742,
-    "percent": 3.5
+    "specOperations": 21213,
+    "exercised": 787,
+    "percent": 3.7
   },
   "systems": [
     {
@@ -778,14 +778,14 @@
     {
       "system": "openlmis",
       "adaptor": "openlmis",
-      "specOperations": 486,
-      "exercised": 40,
-      "percent": 8.2,
-      "routes": 42,
-      "verified": 40,
+      "specOperations": 491,
+      "exercised": 46,
+      "percent": 9.4,
+      "routes": 48,
+      "verified": 46,
       "counts": {
-        "conforming": 39,
-        "deviating": 1,
+        "conforming": 42,
+        "deviating": 4,
         "unchecked": 0,
         "failing": 0,
         "unexercised": 2
@@ -1082,14 +1082,14 @@
     {
       "system": "zata",
       "adaptor": "zata",
-      "specOperations": 109,
-      "exercised": 4,
-      "percent": 3.7,
-      "routes": 4,
-      "verified": 4,
+      "specOperations": 211,
+      "exercised": 43,
+      "percent": 20.4,
+      "routes": 43,
+      "verified": 43,
       "counts": {
-        "conforming": 4,
-        "deviating": 0,
+        "conforming": 42,
+        "deviating": 1,
         "unchecked": 0,
         "failing": 0,
         "unexercised": 0

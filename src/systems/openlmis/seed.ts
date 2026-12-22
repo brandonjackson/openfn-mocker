@@ -49,6 +49,7 @@ export const IDS = {
   requisitionEssMedsSubmitted: 'b1f3a7c2-5d4e-4f6a-9b58-0e4d4a3f0302',
   orderEssMeds: '5d9a4c31-2f6e-4bad-8f6a-0e4d4a3f0800',
   shipmentEssMeds: '6eab5d42-3a7f-4cbe-8f6a-0e4d4a3f0900',
+  transferRequestAct: '5d9a4c31-2f6e-4bad-8f6a-0e4d4a3f0801',
   podEssMeds: '7fbc6e53-4b80-4dcf-8f6a-0e4d4a3f0a00',
   stockCardAct: '80cd7f64-5c91-4ed0-8f6a-0e4d4a3f0b00',
   stockCardRdt: '80cd7f64-5c91-4ed0-8f6a-0e4d4a3f0b01',
@@ -435,7 +436,7 @@ export function seed(store: DataStore, _config: SystemConfig): void {
   const basicFacility = (f: { id: string; code: string; name: string }) => ({ id: f.id, code: f.code, name: f.name, active: true, enabled: true });
   const ngelehun = basicFacility(facilities[1]);
   const bo = basicFacility(facilities[0]);
-  store.create('orders', IDS.orderEssMeds, {
+  const orderEssMeds = {
     id: IDS.orderEssMeds,
     externalId: IDS.requisitionEssMedsAuthorized,
     emergency: false,
@@ -472,9 +473,31 @@ export function seed(store: DataStore, _config: SystemConfig): void {
     supplyingFacility: bo,
     orderCode: 'ORDER-00000000-0000-0000-0000-000000000007R',
     status: 'SHIPPED',
+    type: 'REQUISITION',
     quotedCost: 2498.0,
     lastUpdater: { id: IDS.userStoreManager, href: null },
     lastUpdatedDate: '2024-03-07T11:30:00Z',
+  };
+  store.create('orders', orderEssMeds.id, orderEssMeds);
+
+  // A transfer request still being drafted: Bo asks Ngelehun for antimalarials.
+  // Transfers come from no requisition, so externalId and processingPeriod are null.
+  store.create('orders', IDS.transferRequestAct, {
+    ...orderEssMeds,
+    id: IDS.transferRequestAct,
+    externalId: null,
+    processingPeriod: null,
+    facility: bo,
+    requestingFacility: bo,
+    receivingFacility: bo,
+    supplyingFacility: ngelehun,
+    createdDate: '2024-03-11T09:00:00Z',
+    orderCode: 'ORDER-00000000-0000-0000-0000-000000000008',
+    status: 'CREATING',
+    type: 'TRANSFER_REQUEST',
+    quotedCost: 0,
+    lastUpdatedDate: '2024-03-11T09:00:00Z',
+    orderLineItems: [],
   });
 
   store.create('proofsOfDelivery', IDS.podEssMeds, {

@@ -4,8 +4,8 @@
     "origin": "converted"
   },
   "coverage": {
-    "operations": 486,
-    "exercised": 40
+    "operations": 491,
+    "exercised": 46
   },
   "routes": {
     "GET /api/commodityTypes": "conforming",
@@ -21,6 +21,7 @@
     "GET /api/orderables": "conforming",
     "GET /api/orderables/:id": "conforming",
     "GET /api/orders": "conforming",
+    "GET /api/orders/:id": "conforming",
     "GET /api/populationSegments": "conforming",
     "GET /api/programs": "conforming",
     "GET /api/programs/:id": "conforming",
@@ -30,6 +31,7 @@
     "GET /api/requisitions/search": "conforming",
     "GET /api/supplyRatios": "conforming",
     "GET /api/tradeItems": "conforming",
+    "GET /api/transfers/partners": "conforming",
     "GET /api/v2/stockCardSummaries": "conforming",
     "POST /api/facilities": "deviating",
     "POST /api/forecasts/prepare": "conforming",
@@ -42,6 +44,8 @@
     "POST /api/requisitions/:id/authorize": "conforming",
     "POST /api/requisitions/:id/submit": "conforming",
     "POST /api/requisitions/initiate": "conforming",
+    "POST /api/transfers/requests": "deviating",
+    "POST /api/transfers/send": "conforming",
     "PUT /api/commodityTypes": "conforming",
     "PUT /api/facilities/:id": "conforming",
     "PUT /api/lots/:id": "conforming",
@@ -49,7 +53,9 @@
     "PUT /api/orderables/:id": "conforming",
     "PUT /api/programs/:id": "conforming",
     "PUT /api/requisitions/:id": "unexercised",
-    "PUT /api/tradeItems": "conforming"
+    "PUT /api/tradeItems": "conforming",
+    "PUT /api/transfers/requests/:id": "deviating",
+    "PUT /api/transfers/requests/:id/send": "deviating"
   },
   "failures": {},
   "unrouted": [],
@@ -69,6 +75,30 @@
       "category": "vendor-spec-wrong",
       "reason": "Same reuse of facility.json for the request: it asks for the facility type's code, but FacilityBuilder.build resolves the type by id alone (facilityTypeRepository::findById), so { id } is accepted.",
       "evidence": "https://github.com/OpenLMIS/openlmis-referencedata/blob/2ae63add4b4e4feb12ef71a3599227269bd7a516/src/main/java/org/openlmis/referencedata/service/FacilityBuilder.java#L64-L70"
+    },
+    {
+      "route": "POST /api/transfers/requests",
+      "kind": "request-schema",
+      "message": "missing required property",
+      "category": "vendor-spec-wrong",
+      "reason": "The RAML reuses the response schema (orderDto.json) for the request body. TransferController.createTransferRequest needs only requestingFacility, supplyingFacility and program, and overwrites or clears id, externalId, emergency, createdBy, receivingFacility and quotedCost itself. It reads only the id of each of those three references.",
+      "evidence": "https://github.com/OpenLMIS/openlmis-fulfillment/blob/master/src/main/java/org/openlmis/fulfillment/web/transfer/TransferController.java"
+    },
+    {
+      "route": "PUT /api/transfers/requests/:id",
+      "kind": "request-schema",
+      "message": "missing required property",
+      "category": "vendor-spec-wrong",
+      "reason": "The RAML reuses the response schema (orderDto.json) for the request body, but the update copies only the line items: Order.updateFrom calls updateLines and nothing else. A line without an id is a new line, and OrderLineItem.newInstance reads only the orderable's id and versionNumber.",
+      "evidence": "https://github.com/OpenLMIS/openlmis-fulfillment/blob/master/src/main/java/org/openlmis/fulfillment/domain/Order.java#L278-L280"
+    },
+    {
+      "route": "PUT /api/transfers/requests/:id/send",
+      "kind": "request-schema",
+      "message": "missing required property",
+      "category": "vendor-spec-wrong",
+      "reason": "The RAML reuses the response schema (orderDto.json) for the request body, but the update copies only the line items: Order.updateFrom calls updateLines and nothing else. A line without an id is a new line, and OrderLineItem.newInstance reads only the orderable's id and versionNumber.",
+      "evidence": "https://github.com/OpenLMIS/openlmis-fulfillment/blob/master/src/main/java/org/openlmis/fulfillment/domain/Order.java#L278-L280"
     }
   ]
 }

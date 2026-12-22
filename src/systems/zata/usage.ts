@@ -2,11 +2,13 @@ import type { UsageExample } from '../types.js';
 
 /**
  * Usage examples for the zata sandbox "Usage" tab, written against
- * @openfn/language-zata 1.1.3. get/post take a path relative to
- * `<baseUrl>/<apiVersion>/`. Note that 1.1.3's `post(path, data)` sends its
+ * @openfn/language-zata 1.1.4. get/post take a path relative to
+ * `<baseUrl>/<apiVersion>/`. Note that its `post(path, data)` sends its
  * second argument as the request body verbatim (its docs' `{ body, header }`
  * wrapper would be sent as-is), so headers such as `companyId` / `branchId`
- * can only be set through `request(method, path, { body, headers })`.
+ * can only be set through `request(method, path, { body, headers })`. Paths are
+ * joined onto the apiVersion, so `../v3/...` reaches the v3 APIs from a v1
+ * credential.
  */
 const saleBody = `{
   purchaseCode: '430341',
@@ -59,5 +61,26 @@ export const usage: UsageExample[] = [
   headers: { companyId: 1, branchId: 1 },
 });`,
     apiRef: 'sale',
+  },
+  {
+    fn: 'get',
+    signature: 'get(path, options?)',
+    description: 'Get the VAT report for a month.',
+    code: "get('company/tax-report', {\n  query: { startDate: '2024-01-01', endDate: '2024-01-31', groupBy: 'day' },\n});",
+    apiRef: 'taxReport',
+  },
+  {
+    fn: 'put',
+    signature: 'put(path, data)',
+    description: 'Receive stock into a batch.',
+    code: "put('product/increase-quantity/1', {\n  quantity: 50,\n  description: 'Delivery from supplier',\n  batchNumber: 'MF-2402',\n  salePrice: 6000,\n});",
+    apiRef: 'increaseStock',
+  },
+  {
+    fn: 'get',
+    signature: 'get(path, options?)',
+    description: 'List rental properties from the v3 API.',
+    code: "get('../v3/estate/properties', {\n  query: { perPage: 10 },\n  headers: { 'X-Company-Id': '1', 'X-Branch-Id': '1' },\n});",
+    apiRef: 'properties',
   },
 ];

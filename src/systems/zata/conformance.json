@@ -4,17 +4,65 @@
     "origin": "found-openapi"
   },
   "coverage": {
-    "operations": 109,
-    "exercised": 4
+    "operations": 211,
+    "exercised": 43
   },
   "pathPrefix": "/api",
   "routes": {
+    "GET /v1/company": "conforming",
+    "GET /v1/company/branch": "conforming",
+    "GET /v1/company/tax-report": "conforming",
+    "GET /v1/data/branch-product-category": "conforming",
+    "GET /v1/data/payment-mode": "conforming",
+    "GET /v1/data/product-category": "conforming",
+    "GET /v1/data/product-country-origin": "conforming",
+    "GET /v1/data/product-packaging-unit": "conforming",
+    "GET /v1/data/product-quantity-unit": "conforming",
+    "GET /v1/data/product-tax": "conforming",
     "GET /v1/data/product-type": "conforming",
+    "GET /v1/expense": "conforming",
+    "GET /v1/expense/:expenseId": "deviating",
+    "GET /v1/expense/categories": "conforming",
+    "GET /v1/insurance": "conforming",
+    "GET /v1/party": "conforming",
+    "GET /v1/patient": "conforming",
+    "GET /v1/product/:productId": "conforming",
+    "GET /v1/product/branch": "conforming",
+    "GET /v1/product/pos": "conforming",
     "GET /v1/transaction": "conforming",
     "GET /v1/transaction/:transactionId": "conforming",
-    "POST /v1/transaction/sale": "conforming"
+    "GET /v1/zatapay/payment-status": "conforming",
+    "GET /v3/dine/orders/:dineProfileId": "conforming",
+    "GET /v3/dine/profile": "conforming",
+    "GET /v3/estate/properties": "conforming",
+    "GET /v3/estate/properties/:propertyId": "conforming",
+    "GET /v3/estate/properties/:propertyId/units": "conforming",
+    "POST /v1/expense": "conforming",
+    "POST /v1/party/new-customer": "conforming",
+    "POST /v1/party/new-supplier": "conforming",
+    "POST /v1/patient": "conforming",
+    "POST /v1/product": "conforming",
+    "POST /v1/transaction/calculate": "conforming",
+    "POST /v1/transaction/proforma": "conforming",
+    "POST /v1/transaction/refund/:transactionId": "conforming",
+    "POST /v1/transaction/sale": "conforming",
+    "POST /v1/zatapay/debit-initiate": "conforming",
+    "POST /v3/dine/orders/:dineProfileId": "conforming",
+    "POST /v3/estate/properties": "conforming",
+    "POST /v3/estate/properties/:propertyId/units": "conforming",
+    "PUT /v1/product/increase-quantity/:productId": "conforming",
+    "PUT /v1/product/reduce-quantity/:productId": "conforming"
   },
   "failures": {},
   "unrouted": [],
-  "deviations": []
+  "deviations": [
+    {
+      "route": "GET /v1/expense/:expenseId",
+      "kind": "response-schema",
+      "pointer": "/refund_of_id",
+      "category": "vendor-spec-wrong",
+      "reason": "refund_of_id is oneOf [any type, null], which null can never satisfy because it matches both branches. An expense that is not a refund has no other value to give.",
+      "evidence": "https://docs.zata.rw/openapi.json (GET /api/v1/expense/{expenseId}, 200 response, refund_of_id)"
+    }
+  ]
 }
