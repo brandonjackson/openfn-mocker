@@ -21,6 +21,8 @@ export const usage: UsageExample[] = [
     code: "post(`/requisitions/initiate?program=${$.programId}&facility=${$.facilityId}&emergency=false`, {});", apiRef: "ex4" },
   { fn: "post", signature: "post(path, body, callback?)", description: "Prepare a draft vaccine forecast for a facility from its catchment population.",
     code: "post('/forecasts/prepare', {\n  facilityId: 'a6799d64-d10d-4011-b8c2-0e4d4a3f0001',\n  programId: '10845cb9-d365-4aaa-badd-b4fa39c6a26a',\n  targetYear: 2027,\n  catchmentPopulation: 12500,\n});", apiRef: "prepare-forecast" },
+  { fn: "post", signature: "post(path, body, callback?)", description: "Send surplus stock from one facility to another; quantities are in packs.",
+    code: "post('/transfers/send', {\n  programId: '418bdc1d-c303-4bd0-b2d3-d8901150a983',\n  supplyingFacilityId: 'a6799d64-d10d-4011-b8c2-0e4d4a3f0001',\n  receivingFacilityId: 'e6799d64-d10d-4011-b8c2-0e4d4a3f0000',\n  lineItems: [\n    { orderable: { id: 'cd9e1412-8703-40e1-8b3c-0e4d4a3f0100', versionNumber: 1 }, quantity: 40 },\n  ],\n});", apiRef: "transfer-send" },
   { fn: "put", signature: "put(path, body, callback?)", description: "Send a PUT request to update an existing OpenLMIS resource.",
     code: "put('/programs/418bdc1d-c303-4bd0-b2d3-d8901150a983', { name: 'Essential Meds', code: 'PRG001' });", apiRef: "put-program" },
   { fn: "put", signature: "put(path, body, callback?)", description: "Register a trade item and link it to a registered manufacturer by code.",

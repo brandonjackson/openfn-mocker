@@ -336,4 +336,83 @@ describe('openlmis', () => {
     expect((await app.inject({ method: 'PUT', url: '/api/lots/00000000-0000-0000-0000-000000000000', payload: lot })).statusCode).toBe(404);
     await app.close();
   });
+
+  it('drafts, edits and sends a transfer request', async () => {
+    const { app } = await createSystemServer(openlmis, config, { logLevel: 'silent' });
+    const partners = await app.inject({
+      method: 'GET',
+      url: `/api/transfers/partners?facilityId=${IDS.facilityNgelehun}&programId=${IDS.programEssMeds}&direction=SEND`,
+    });
+    expect(partners.json().map((f: any) => f.code)).toEqual(['FAC001']);
+    expect((await app.inject({ method: 'GET', url: '/api/transfers/partners' })).json().messageKey).toBe('fulfillment.error.transfer.required');
+
+    const pair = { requestingFacility: { id: IDS.facilityBo }, supplyingFacility: { id: IDS.facilityNgelehun }, program: { id: IDS.programEssMeds } };
+    const created = await app.inject({ method: 'POST', url: '/api/transfers/requests', payload: pair });
+    expect(created.statusCode).toBe(201);
+    const order = created.json();
+    expect(order).toMatchObject({ type: 'TRANSFER_REQUEST', status: 'CREATING', externalId: null, processingPeriod: null, receivingFacility: { code: 'FAC001' } });
+    const self = await app.inject({ method: 'POST', url: '/api/transfers/requests', payload: { ...pair, supplyingFacility: pair.requestingFacility } });
+    expect(self.json().messageKey).toBe('fulfillment.error.transfer.invalidPair');
+
+    const url = `/api/transfers/requests/${order.id}`;
+    const line = (orderedQuantity: number) => ({ orderable: { id: IDS.orderableAct, versionNumber: 1 }, orderedQuantity });
+    const edited = await app.inject({ method: 'PUT', url, payload: { orderLineItems: [line(60)] } });
+    expect(edited.json().orderLineItems[0]).toMatchObject({ orderedQuantity: 60, orderable: { productCode: 'C100' } });
+    expect((await app.inject({ method: 'PUT', url, payload: { orderLineItems: [line(1), line(2)] } })).statusCode).toBe(400);
+    const nothing = await app.inject({ method: 'PUT', url: `${url}/send`, payload: { orderLineItems: [line(0)] } });
+    expect(nothing.json().messageKey).toBe('fulfillment.error.transfer.nothingToSend');
+    const sent = await app.inject({ method: 'PUT', url: `${url}/send`, payload: { orderLineItems: [line(60)] } });
+    expect([sent.statusCode, sent.body]).toEqual([200, '']);
+    expect((await app.inject({ method: 'GET', url: `/api/orders/${order.id}` })).json().status).toBe('ORDERED');
+    const again = await app.inject({ method: 'PUT', url, payload: { orderLineItems: [line(1)] } });
+    expect(again.json().messageKey).toBe('fulfillment.error.orderUpdate.invalidStatus');
+
+    const notTransfer = await app.inject({ method: 'PUT', url: `/api/transfers/requests/${IDS.orderEssMeds}`, payload: {} });
+    expect(notTransfer.json().messageKey).toBe('fulfillment.error.transfer.notTransferRequest');
+    expect((await app.inject({ method: 'PUT', url: '/api/transfers/requests/nope', payload: {} })).statusCode).toBe(404);
+    await app.close();
+  });
+
+  it('pushes stock to a partner: order, stock issue and proof of delivery', async () => {
+    const { app } = await createSystemServer(openlmis, config, { logLevel: 'silent' });
+    const onHand = async () =>
+      (await app.inject({ method: 'GET', url: `/api/v2/stockCardSummaries?facilityId=${IDS.facilityNgelehun}&programId=${IDS.programEssMeds}` }))
+        .json().content[0].stockOnHand;
+    const send = (lineItems: unknown[]) =>
+      app.inject({
+        method: 'POST',
+        url: '/api/transfers/send',
+        payload: { programId: IDS.programEssMeds, supplyingFacilityId: IDS.facilityNgelehun, receivingFacilityId: IDS.facilityBo, lineItems },
+      });
+    const act = { id: IDS.orderableAct, versionNumber: 1 };
+    const res = await send([{ orderable: act, lotId: IDS.lotCiplaAct2601, quantity: 30 }, { orderable: act, quantity: 10 }]);
+    expect(res.statusCode).toBe(201);
+    // One order line per product; the proof of delivery keeps the lots apart.
+    expect(res.json()).toMatchObject({ type: 'TRANSFER_PUSH', status: 'SHIPPED', orderLineItems: [{ orderedQuantity: 40 }] });
+    expect(await onHand()).toBe(1200);
+    const pods = await app.inject({ method: 'GET', url: '/api/proofsOfDelivery?type=TRANSFER_PUSH' });
+    expect(pods.json().content[0].lineItems).toHaveLength(2);
+
+    // Rejected as a whole: the first line alone would have been possible.
+    const short = await send([{ orderable: act, quantity: 5 }, { orderable: { id: IDS.orderableRdt, versionNumber: 1 }, quantity: 1 }]);
+    expect(short.statusCode).toBe(400);
+    expect(await onHand()).toBe(1200);
+    const key = async (lines: unknown[]) => (await send(lines)).json().messageKey.split('.').pop();
+    expect(await key([])).toBe('nothingToSend');
+    expect(await key([{ orderable: act, quantity: 0 }])).toBe('invalidQuantity');
+    expect(await key([{ orderable: act, quantity: 1 }, { orderable: act, quantity: 1 }])).toBe('duplicateLineItem');
+    expect(await key([{ orderable: { ...act, versionNumber: 9 }, quantity: 1 }])).toBe('orderableNotFound');
+    await app.close();
+  });
+
+  it('filters orders by type, and requisitionless leaves transfers out', async () => {
+    const { app } = await createSystemServer(openlmis, config, { logLevel: 'silent' });
+    const ids = async (qs: string) => (await app.inject({ method: 'GET', url: `/api/orders?${qs}` })).json().content.map((o: any) => o.id);
+    expect(await ids('type=TRANSFER_REQUEST&type=TRANSFER_PUSH')).toEqual([IDS.transferRequestAct]);
+    expect(await ids('requisitionless=false')).toEqual([IDS.orderEssMeds]);
+    expect(await ids('requisitionless=true')).toEqual([]);
+    expect((await app.inject({ method: 'GET', url: '/api/orders?type=GIFT' })).statusCode).toBe(400);
+    expect((await app.inject({ method: 'GET', url: '/api/orders/nope' })).statusCode).toBe(404);
+    await app.close();
+  });
 });

@@ -3,7 +3,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { MockSystemPlugin, SystemConfig } from '../types.js';
 import type { DataStore } from '../../store.js';
 import { paginate } from '../../engine/response-generator.js';
-import { seed } from './seed.js';
+import { IDS, seed } from './seed.js';
 import { usage } from './usage.js';
 import { guide } from './guide.js';
 
@@ -706,25 +706,288 @@ const plugin: MockSystemPlugin = {
     }
 
     // --- Orders and proofs of delivery (fulfillment service). ---
-    app.get('/api/orders', async (req) => {
+    const ORDER_TYPES = ['REQUISITION', 'REQUISITION_LESS', 'TRANSFER_REQUEST', 'TRANSFER_PUSH'];
+    const invalidType = (value: unknown, reply: FastifyReply) => {
+      const bad = many(value).find((t) => !ORDER_TYPES.includes(t));
+      if (bad === undefined) return null;
+      reply.code(400);
+      return {
+        message: `The provided order type is not valid: ${bad}. Valid types: ${ORDER_TYPES.join(', ')}`,
+        messageKey: 'fulfillment.error.order.invalidType',
+      };
+    };
+    /** The list row (BasicOrderDto): an order without its line items. */
+    const basicOrder = ({ orderLineItems: _l, statusMessages: _m, lastUpdaterId: _u, ...order }: Record<string, any>) => order;
+
+    app.get('/api/orders', async (req, reply) => {
       const q = (req.query ?? {}) as Record<string, any>;
+      const invalid = invalidType(q.type, reply);
+      if (invalid) return invalid;
+      const types = many(q.type);
+      // requisitionless=true is REQUISITION_LESS and false is REQUISITION; transfers match neither.
+      const byRequisition = q.requisitionless === undefined ? null : boolParam(q.requisitionless) ? 'REQUISITION_LESS' : 'REQUISITION';
       const statuses = q.status === undefined ? null : ([] as string[]).concat(q.status);
       const rows = (store.list('orders') as Record<string, any>[]).filter(
         (o) =>
           (q.supplyingFacilityId === undefined || o.supplyingFacility?.id === q.supplyingFacilityId) &&
           (q.requestingFacilityId === undefined || o.requestingFacility?.id === q.requestingFacilityId) &&
           (q.programId === undefined || o.program?.id === q.programId) &&
+          (!types.length || types.includes(o.type)) &&
+          (byRequisition === null || o.type === byRequisition) &&
           (statuses === null || statuses.includes(o.status))
       );
-      return { ...springPage(rows, req), sort: [] };
+      return { ...springPage(rows.map(basicOrder), req), sort: [] };
     });
 
-    app.get('/api/proofsOfDelivery', async (req) => {
+    app.get('/api/orders/:id', async (req, reply) => {
+      const id = String((req.params as Record<string, any>).id);
+      const order = store.get('orders', id);
+      if (order) return order;
+      reply.code(404);
+      return { message: `Unable to find an order with ID: ${id}`, messageKey: 'fulfillment.error.order.notFound' };
+    });
+
+    // --- Stock transfers between facilities (fulfillment TransferController).
+    // A partner request drafts an order (CREATING, quantities in dispensing
+    // units) that sending turns into packs and ORDERED; a push ships stock at
+    // once (SHIPPED) and opens its proof of delivery. Checks run in the
+    // service's order, with its message keys. ---
+    const transferError = (reply: FastifyReply, key: string, message: string) => {
+      reply.code(400);
+      return { message, messageKey: `fulfillment.error.${key}` };
+    };
+    // Valid sources and destinations are configured in stock management; here
+    // every two seeded facilities that support the program are partners.
+    const supports = (facility: any, programId: string): boolean =>
+      (facility?.supportedPrograms ?? []).some((p: any) => p.id === programId);
+    const partnersOf = (facilityId: string, programId: string): any[] =>
+      supports(store.get('facilities', facilityId), programId)
+        ? store.list('facilities', (f) => f.id !== facilityId && supports(f, programId))
+        : [];
+    const basicFacility = (id: string) => {
+      const { code, name, active, enabled } = store.get('facilities', id) as Record<string, any>;
+      return { id, code, name, active, enabled };
+    };
+    const checkPair = (from: string, to: string, programId: string, reply: FastifyReply) => {
+      if (partnersOf(from, programId).some((f) => f.id === to)) return null;
+      const name = (collection: string, id: string): string => store.get(collection, id)?.name ?? id;
+      return transferError(
+        reply,
+        'transfer.invalidPair',
+        `Facility ${name('facilities', from)} cannot transfer stock to facility ${name('facilities', to)} for program ${name('programs', programId)}. Check configuration of valid sources and destinations.`
+      );
+    };
+    const required = (fields: Record<string, unknown>, reply: FastifyReply) => {
+      const field = Object.keys(fields).find((k) => !fields[k]);
+      return field ? transferError(reply, 'transfer.required', `The field ${field} is required for a transfer`) : null;
+    };
+    const lineItem = (orderableId: string, quantity: number) => {
+      const orderable = store.get('orderables', orderableId) as Record<string, any>;
+      return { id: randomUUID(), orderable, orderedQuantity: quantity, totalDispensingUnits: quantity * orderable.netContent };
+    };
+    const newTransfer = (type: string, status: string, supplying: string, receiving: string, programId: string, items: any[]) => {
+      const id = randomUUID();
+      const now = nowIso();
+      const template = store.get('orders', IDS.transferRequestAct) as Record<string, any>;
+      const { id: _id, code, name, active, periodsSkippable, showNonFullSupplyTab } = store.get('programs', programId) as Record<string, any>;
+      const facility = basicFacility(receiving);
+      return {
+        id,
+        externalId: null,
+        emergency: false,
+        facility,
+        processingPeriod: null,
+        createdDate: now,
+        createdBy: template.createdBy,
+        program: { id: programId, code, name, active, periodsSkippable, showNonFullSupplyTab },
+        requestingFacility: facility,
+        receivingFacility: facility,
+        supplyingFacility: basicFacility(supplying),
+        orderCode: `ORDER-${id}`,
+        status,
+        type,
+        quotedCost: 0,
+        orderLineItems: items,
+        statusMessages: [],
+        lastUpdaterId: IDS.userStoreManager,
+        lastUpdater: { id: IDS.userStoreManager, href: null },
+        lastUpdatedDate: now,
+      };
+    };
+
+    app.get('/api/transfers/partners', async (req, reply) => {
       const q = (req.query ?? {}) as Record<string, any>;
+      const invalid = required({ facilityId: q.facilityId, programId: q.programId, direction: q.direction }, reply);
+      if (invalid) return invalid;
+      return partnersOf(String(q.facilityId), String(q.programId)).map((f) => basicFacility(f.id));
+    });
+
+    // Line items of a request, or the validation error OrderValidator gives.
+    const requestLines = (body: Record<string, any>, reply: FastifyReply): { items: any[] } | { error: any } => {
+      const lines: any[] = body.orderLineItems ?? [];
+      const ids = lines.map((l) => l.orderable?.id);
+      if (new Set(ids).size !== ids.length) {
+        reply.code(400);
+        return { error: { message: 'Order contains duplicated products', messageKey: 'fulfillment.validationError.orderables.mustBeUnique' } };
+      }
+      const unknown = ids.find((id) => !store.get('orderables', String(id)));
+      if (ids.length && unknown !== undefined) {
+        return {
+          error: transferError(reply, 'orderRequisitionLess.orderables.notFound', `Orderable ${unknown} not found for a requisition-less order line item during send`),
+        };
+      }
+      if (lines.some((l) => !Number.isInteger(l.orderedQuantity))) {
+        reply.code(400);
+        return { error: { message: 'Order item quantity is required', messageKey: 'fulfillment.validationError.order.lineItems.quantity.required' } };
+      }
+      return { items: lines.map((l) => lineItem(l.orderable.id, l.orderedQuantity)) };
+    };
+
+    app.post('/api/transfers/requests', async (req, reply) => {
+      const body = (req.body ?? {}) as Record<string, any>;
+      const requesting = body.requestingFacility?.id;
+      const supplying = body.supplyingFacility?.id;
+      const programId = body.program?.id;
+      const invalid =
+        required({ requestingFacility: requesting, supplyingFacility: supplying, program: programId }, reply) ??
+        checkPair(supplying, requesting, programId, reply);
+      if (invalid) return invalid;
+      const lines = requestLines(body, reply);
+      if ('error' in lines) return lines.error;
+      const order = newTransfer('TRANSFER_REQUEST', 'CREATING', supplying, requesting, programId, lines.items);
+      store.create('orders', order.id, order);
+      reply.code(201);
+      return order;
+    });
+
+    /** Shared by update and send: save the body's line items on a drafted request. */
+    const saveRequest = (req: FastifyRequest, reply: FastifyReply): { order: Record<string, any> } | { error: any } => {
+      const id = String((req.params as Record<string, any>).id);
+      const found = store.get('orders', id) as Record<string, any> | undefined;
+      if (!found) {
+        reply.code(404);
+        return { error: { message: `Unable to find an order with ID: ${id}`, messageKey: 'fulfillment.error.order.notFound' } };
+      }
+      if (found.type !== 'TRANSFER_REQUEST') {
+        return { error: transferError(reply, 'transfer.notTransferRequest', `Order ${id} is not a transfer request`) };
+      }
+      const lines = requestLines((req.body ?? {}) as Record<string, any>, reply);
+      if ('error' in lines) return lines;
+      if (found.status !== 'CREATING') {
+        return {
+          error: transferError(reply, 'orderUpdate.invalidStatus', 'Incorrect order status. You can manually update only orders with CREATING status'),
+        };
+      }
+      return { order: { ...found, orderLineItems: lines.items, lastUpdatedDate: nowIso() } };
+    };
+
+    app.put('/api/transfers/requests/:id', async (req, reply) => {
+      const saved = saveRequest(req, reply);
+      if ('error' in saved) return saved.error;
+      store.create('orders', saved.order.id, saved.order);
+      return saved.order;
+    });
+
+    app.put('/api/transfers/requests/:id/send', async (req, reply) => {
+      const saved = saveRequest(req, reply);
+      if ('error' in saved) return saved.error;
+      const { order } = saved;
+      if (!order.orderLineItems.some((l: any) => l.orderedQuantity > 0)) {
+        return transferError(reply, 'transfer.nothingToSend', 'Nothing to send: add at least one product with a quantity greater than zero');
+      }
+      // Every seeded orderable rounds a part pack up.
+      const orderLineItems = order.orderLineItems.map((l: any) =>
+        lineItem(l.orderable.id, Math.ceil(l.orderedQuantity / l.orderable.netContent))
+      );
+      store.create('orders', order.id, { ...order, orderLineItems, status: 'ORDERED' });
+      return reply.code(200).send();
+    });
+
+    app.post('/api/transfers/send', async (req, reply) => {
+      const body = (req.body ?? {}) as Record<string, any>;
+      const { supplyingFacilityId, receivingFacilityId, programId } = body;
+      const invalid =
+        required({ supplyingFacilityId, receivingFacilityId, programId }, reply) ??
+        checkPair(supplyingFacilityId, receivingFacilityId, programId, reply);
+      if (invalid) return invalid;
+      const lines: any[] = body.lineItems ?? [];
+      if (!lines.length) {
+        return transferError(reply, 'transfer.nothingToSend', 'Nothing to send: add at least one product with a quantity greater than zero');
+      }
+      const seen = new Set<string>();
+      const packs = new Map<string, number>();
+      for (const { orderable, lotId = null, quantity } of lines) {
+        const missingField = required({ 'lineItems.orderable': orderable?.id, 'lineItems.orderable.versionNumber': orderable?.versionNumber }, reply);
+        if (missingField) return missingField;
+        if (!(quantity > 0)) {
+          return transferError(reply, 'transfer.invalidQuantity', `Quantity of orderable ${orderable.id} must be greater than zero, but was ${quantity ?? null}`);
+        }
+        const key = `${orderable.id}/${lotId}`;
+        if (seen.has(key)) {
+          return transferError(reply, 'transfer.duplicateLineItem', `Orderable ${orderable.id} with lot ${lotId} is listed more than once`);
+        }
+        seen.add(key);
+        packs.set(orderable.id, (packs.get(orderable.id) ?? 0) + quantity);
+      }
+      const unknown = lines.find((l) => store.get('orderables', l.orderable.id)?.meta?.versionNumber !== l.orderable.versionNumber);
+      if (unknown) {
+        const { id, versionNumber } = unknown.orderable;
+        return transferError(reply, 'transfer.orderableNotFound', `Orderable ${id} in version ${versionNumber} was not found`);
+      }
+      // Stock management rejects an issue larger than the stock on hand, and then nothing is saved.
+      const items = [...packs].map(([id, quantity]) => lineItem(id, quantity));
+      const issues = items.map((item) => ({
+        units: item.totalDispensingUnits,
+        code: item.orderable.productCode as string,
+        card: store.list(
+          'stockCards',
+          (c) => c.facilityId === supplyingFacilityId && c.programId === programId && c.orderableId === item.orderable.id
+        )[0],
+      }));
+      const short = issues.find(({ card, units }) => (card?.stockOnHand ?? 0) < units);
+      if (short) {
+        reply.code(400);
+        return {
+          message: `Not enough stock of ${short.code}: ${short.card?.stockOnHand ?? 0} on hand, ${short.units} to issue`,
+          messageKey: 'stockmanagement.error.event.debit.quantity.exceed.stockOnHand',
+        };
+      }
+      for (const { card, units } of issues) {
+        store.create('stockCards', card.id, { ...card, stockOnHand: card.stockOnHand - units, processedDate: nowIso().slice(0, 10) });
+      }
+      const order = newTransfer('TRANSFER_PUSH', 'SHIPPED', supplyingFacilityId, receivingFacilityId, programId, items);
+      store.create('orders', order.id, order);
+      const podId = randomUUID();
+      store.create('proofsOfDelivery', podId, {
+        id: podId,
+        status: 'INITIATED',
+        shipment: { id: randomUUID(), href: null },
+        orderId: order.id,
+        lineItems: lines.map((l) => ({
+          id: randomUUID(),
+          orderable: { id: l.orderable.id, href: null, versionNumber: l.orderable.versionNumber },
+          ...(l.lotId ? { lot: { id: l.lotId, href: null } } : {}),
+          quantityAccepted: null,
+          quantityRejected: null,
+          useVvm: false,
+        })),
+        deliveredBy: null,
+        receivedDate: null,
+      });
+      reply.code(201);
+      return order;
+    });
+
+    app.get('/api/proofsOfDelivery', async (req, reply) => {
+      const q = (req.query ?? {}) as Record<string, any>;
+      const invalid = invalidType(q.type, reply);
+      if (invalid) return invalid;
+      const types = many(q.type);
       const rows = (store.list('proofsOfDelivery') as Record<string, any>[])
         .filter(
           (pod) =>
             (q.orderId === undefined || pod.orderId === q.orderId) &&
+            (!types.length || types.includes(store.get('orders', pod.orderId)?.type)) &&
             (q.shipmentId === undefined || pod.shipment?.id === q.shipmentId)
         )
         .map(({ orderId: _orderId, ...pod }) => pod);
