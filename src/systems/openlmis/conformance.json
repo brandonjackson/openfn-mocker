@@ -4,16 +4,20 @@
     "origin": "converted"
   },
   "coverage": {
-    "operations": 491,
-    "exercised": 46
+    "operations": 500,
+    "exercised": 54
   },
   "routes": {
+    "DELETE /api/forecasts/:id": "conforming",
     "GET /api/commodityTypes": "conforming",
     "GET /api/commodityTypes/:id": "conforming",
     "GET /api/commodityTypes/:id/tradeItems": "conforming",
     "GET /api/facilities": "conforming",
     "GET /api/facilities/:id": "conforming",
     "GET /api/forecastingSettings": "conforming",
+    "GET /api/forecasts": "conforming",
+    "GET /api/forecasts/:id": "conforming",
+    "GET /api/forecasts/forApproval": "conforming",
     "GET /api/lots": "conforming",
     "GET /api/lots/:id": "conforming",
     "GET /api/manufacturers": "conforming",
@@ -34,6 +38,10 @@
     "GET /api/transfers/partners": "conforming",
     "GET /api/v2/stockCardSummaries": "conforming",
     "POST /api/facilities": "deviating",
+    "POST /api/forecasts/:id/approve": "conforming",
+    "POST /api/forecasts/:id/authorize": "conforming",
+    "POST /api/forecasts/:id/reject": "conforming",
+    "POST /api/forecasts/:id/submit": "conforming",
     "POST /api/forecasts/prepare": "conforming",
     "POST /api/lots": "conforming",
     "POST /api/manufacturers": "conforming",

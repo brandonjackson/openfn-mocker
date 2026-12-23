@@ -9,6 +9,14 @@ import { guide } from './guide.js';
 
 const nowIso = (): string => new Date().toISOString();
 
+/** One entry of a forecast's status history, made by the seeded user. */
+const statusChange = (status: string, occurredDate: string): Record<string, any> => ({
+  id: randomUUID(),
+  status,
+  authorId: IDS.userStoreManager,
+  occurredDate,
+});
+
 /**
  * OpenLMIS v3 (logistics-management Digital Public Good). The openlmis adaptor
  * is a generic client (get/post/put/request) hitting relative paths under /api.
@@ -597,18 +605,178 @@ const plugin: MockSystemPlugin = {
           });
         }
       }
+      // An existing DRAFT is recalculated in place and a REJECTED one goes back to
+      // DRAFT; a forecast in any other status is refused.
+      const existing = (store.list('forecasts') as Record<string, any>[]).find(
+        (f) => f.facilityId === facility.id && f.programId === program.id && f.targetYear === targetYear
+      );
+      if (existing && existing.status !== 'DRAFT' && existing.status !== 'REJECTED') {
+        return bad(
+          `A forecast for this facility, program and year already exists with status ${existing.status}. Only a forecast in DRAFT or REJECTED can be prepared again.`,
+          'buq.error.forecast.notDraft'
+        );
+      }
+      const now = nowIso();
       const forecast = {
-        id: randomUUID(),
+        id: existing?.id ?? randomUUID(),
         facilityId: facility.id,
         programId: program.id,
         targetYear,
         status: 'DRAFT',
         catchmentPopulation,
+        supervisoryNodeId: null,
+        createdDate: existing?.createdDate ?? now,
+        modifiedDate: now,
         lineItems,
+        statusChanges:
+          existing?.status === 'DRAFT' ? existing.statusChanges : [...(existing?.statusChanges ?? []), statusChange('DRAFT', now)],
       };
       store.create('forecasts', forecast.id, forecast);
       reply.code(201);
-      return forecast;
+      // Products of the program that neither have a setting nor come along with one.
+      const covered = new Set(lineItems.map((l) => l.orderableId));
+      const productsWithoutSetting = (store.list('orderables') as Record<string, any>[])
+        .filter((o) => (o.programs ?? []).some((x: any) => x.programId === program.id) && !covered.has(o.id))
+        .map(({ id, productCode, fullProductName }) => ({ id, productCode, fullProductName }));
+      return { ...forecast, productsWithoutSetting };
+    });
+
+    // The forecast workflow and search (OLMIS-8470; ForecastController,
+    // ForecastService and Forecast in openlmis-buq). Checks and message keys are
+    // the service's own. Rights are not modelled: the caller holds them all.
+    const FORECAST_STATUSES = ['DRAFT', 'REJECTED', 'SUBMITTED', 'AUTHORIZED', 'IN_APPROVAL', 'APPROVED'];
+    const FORECAST_ACTIONS: Record<string, string[]> = {
+      submit: ['DRAFT', 'REJECTED'],
+      authorize: ['SUBMITTED'],
+      approve: ['AUTHORIZED', 'IN_APPROVAL'],
+      reject: ['AUTHORIZED', 'IN_APPROVAL'],
+      delete: ['DRAFT'],
+    };
+    const forecastError = (reply: FastifyReply, code: number, key: string, message: string) => {
+      reply.code(code);
+      return { message, messageKey: `buq.error.forecast.${key}` };
+    };
+    /** Search results carry no line items or status history. */
+    const forecastSummary = ({ lineItems: _l, statusChanges: _s, ...forecast }: Record<string, any>) => forecast;
+    const forecastPage = (rows: Record<string, any>[], req: FastifyRequest) => ({
+      ...springPage(
+        rows.sort((a, b) => a.createdDate.localeCompare(b.createdDate) || a.id.localeCompare(b.id)).map(forecastSummary),
+        req
+      ),
+      sort: [],
+    });
+
+    app.get('/api/forecasts', async (req, reply) => {
+      const q = (req.query ?? {}) as Record<string, any>;
+      const invalid = (name: string, value: unknown) =>
+        forecastError(
+          reply,
+          400,
+          'search.parameter.invalid',
+          `Invalid forecast search parameter ${name}: ${value}. The parameters are facilityId, programId, targetYear (a year) and status (DRAFT, REJECTED, SUBMITTED, AUTHORIZED, IN_APPROVAL or APPROVED).`
+        );
+      const known = ['facilityId', 'programId', 'targetYear', 'status', 'page', 'size', 'sort', 'access_token'];
+      const unknown = Object.keys(q).find((k) => !known.includes(k));
+      if (unknown) return invalid(unknown, q[unknown]);
+      const targetYear = last(q.targetYear);
+      if (targetYear !== undefined && !/^\s*\d+\s*$/.test(targetYear)) return invalid('targetYear', targetYear);
+      const statuses = many(q.status).map((s) => s.trim());
+      const badStatus = statuses.find((s) => !FORECAST_STATUSES.includes(s));
+      if (badStatus !== undefined) return invalid('status', badStatus);
+      const rows = (store.list('forecasts') as Record<string, any>[]).filter(
+        (f) =>
+          (q.facilityId === undefined || f.facilityId === last(q.facilityId)) &&
+          (q.programId === undefined || f.programId === last(q.programId)) &&
+          (targetYear === undefined || f.targetYear === Number(targetYear)) &&
+          (!statuses.length || statuses.includes(f.status))
+      );
+      return forecastPage(rows, req);
+    });
+
+    app.get('/api/forecasts/forApproval', async (req, reply) => {
+      const programId = last((req.query as Record<string, any>).programId);
+      if (!programId) {
+        reply.code(400);
+        return { message: "Required request parameter 'programId' is not present", messageKey: 'buq.error.missingParameter' };
+      }
+      const waiting = (store.list('forecasts') as Record<string, any>[]).filter(
+        (f) => f.programId === programId && FORECAST_ACTIONS.approve.includes(f.status)
+      );
+      return forecastPage(waiting, req);
+    });
+
+    /** The forecast in the path, or null after answering 404 (unknown) or 400 (wrong status for the action). */
+    const findForecast = (req: FastifyRequest, reply: FastifyReply, action?: string) => {
+      const id = String((req.params as Record<string, any>).id);
+      const forecast = store.get('forecasts', id) as Record<string, any> | undefined;
+      if (!forecast) return { error: forecastError(reply, 404, 'notFound', `Forecast not found for ID: ${id}.`) };
+      if (action && !FORECAST_ACTIONS[action].includes(forecast.status)) {
+        return { error: forecastError(reply, 400, 'status.invalid', `Cannot ${action} a forecast in status ${forecast.status}.`) };
+      }
+      return { forecast };
+    };
+
+    app.get('/api/forecasts/:id', async (req, reply) => {
+      const { forecast, error } = findForecast(req, reply);
+      return forecast ?? error;
+    });
+
+    app.delete('/api/forecasts/:id', async (req, reply) => {
+      const { forecast, error } = findForecast(req, reply, 'delete');
+      if (!forecast) return error;
+      store.destroy('forecasts', forecast.id);
+      return reply.code(204).send();
+    });
+
+    const moveForecast = (forecast: Record<string, any>, status: string, patch: Record<string, any> = {}, change = {}) => {
+      const now = nowIso();
+      const moved = {
+        ...forecast,
+        ...patch,
+        status,
+        modifiedDate: now,
+        statusChanges: [...forecast.statusChanges, { ...statusChange(status, now), ...change }],
+      };
+      store.create('forecasts', forecast.id, moved);
+      return moved;
+    };
+
+    app.post('/api/forecasts/:id/submit', async (req, reply) => {
+      const { forecast, error } = findForecast(req, reply, 'submit');
+      return forecast ? moveForecast(forecast, 'SUBMITTED') : error;
+    });
+
+    app.post('/api/forecasts/:id/authorize', async (req, reply) => {
+      const { forecast, error } = findForecast(req, reply, 'authorize');
+      return forecast ? moveForecast(forecast, 'AUTHORIZED', { supervisoryNodeId: IDS.supervisoryNodeBo }) : error;
+    });
+
+    // Approval ends at a node with a supply line or without a parent. The one
+    // seeded node, Bo district, has no parent, so one approval is final.
+    app.post('/api/forecasts/:id/approve', async (req, reply) => {
+      const { forecast, error } = findForecast(req, reply, 'approve');
+      return forecast ? moveForecast(forecast, 'APPROVED') : error;
+    });
+
+    app.post('/api/forecasts/:id/reject', async (req, reply) => {
+      const { forecast, error } = findForecast(req, reply, 'reject');
+      if (!forecast) return error;
+      const body = (req.body ?? {}) as Record<string, any>;
+      const reasons = body.rejectionReasonIds;
+      if (!Array.isArray(reasons) || !reasons.length || reasons.some((r) => r === null)) {
+        return forecastError(
+          reply,
+          400,
+          'rejection.reasonRequired',
+          'A rejection needs at least one rejection reason, and every reason needs an id.'
+        );
+      }
+      return moveForecast(
+        forecast,
+        'REJECTED',
+        { supervisoryNodeId: null },
+        { rejection: { rejectionReasonIds: [...new Set(reasons.map(String))], generalComments: body.generalComments ?? null } }
+      );
     });
 
     // --- Create a facility (referencedata). `code`, `geographicZone`, `type`,
