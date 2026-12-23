@@ -368,5 +368,35 @@ export const guide: SystemGuide = {
       ),
       id: 'prepare-forecast',
     },
+    {
+      method: 'GET',
+      path: '/api/forecasts?programId=10845cb9-d365-4aaa-badd-b4fa39c6a26a&targetYear=2026&status=DRAFT&status=SUBMITTED',
+      label: 'Vaccine forecasts for 2026 that are not authorized yet',
+      id: 'forecast-search',
+    },
+    {
+      method: 'GET',
+      path: '/api/forecasts/forApproval?programId=10845cb9-d365-4aaa-badd-b4fa39c6a26a',
+      label: 'Vaccine forecasts waiting for approval',
+      id: 'forecast-for-approval',
+    },
+    { method: 'GET', path: '/api/forecasts/5e1a4c31-2f6e-4bad-8f6a-0e4d4a3f1002', label: 'Read a vaccine forecast with its status history' },
+    { method: 'POST', path: '/api/forecasts/5e1a4c31-2f6e-4bad-8f6a-0e4d4a3f1000/submit', label: 'Submit a draft vaccine forecast', id: 'forecast-submit' },
+    { method: 'POST', path: '/api/forecasts/5e1a4c31-2f6e-4bad-8f6a-0e4d4a3f1001/authorize', label: 'Authorize a submitted vaccine forecast' },
+    { method: 'POST', path: '/api/forecasts/5e1a4c31-2f6e-4bad-8f6a-0e4d4a3f1002/approve', label: 'Approve an authorized vaccine forecast' },
+    {
+      method: 'POST',
+      path: '/api/forecasts/5e1a4c31-2f6e-4bad-8f6a-0e4d4a3f1003/reject',
+      label: 'Reject a vaccine forecast with a reason',
+      body: JSON.stringify(
+        {
+          rejectionReasonIds: ['7a3c6e53-4b80-4dcf-8f6a-0e4d4a3f1200'],
+          generalComments: 'Catchment population is from the 2015 census; use the 2021 figures.',
+        },
+        null,
+        2
+      ),
+    },
+    { method: 'DELETE', path: '/api/forecasts/5e1a4c31-2f6e-4bad-8f6a-0e4d4a3f1004', label: 'Delete an abandoned draft forecast' },
   ],
 };

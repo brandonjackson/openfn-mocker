@@ -154,6 +154,53 @@ describe('openlmis', () => {
     await app.close();
   });
 
+  it('takes a vaccine forecast through the workflow, a rejection and a new draft', async () => {
+    const { app } = await createSystemServer(openlmis, config, { logLevel: 'silent' });
+    const act = (id: string, action: string, payload?: any) => app.inject({ method: 'POST', url: `/api/forecasts/${id}/${action}`, payload });
+    const prepare = (targetYear = 2027) =>
+      app.inject({ method: 'POST', url: '/api/forecasts/prepare', payload: { facilityId: IDS.facilityNgelehun, programId: IDS.programEpi, targetYear, catchmentPopulation: 12500 } });
+    const { id } = (await prepare()).json();
+    expect((await act(id, 'approve')).json()).toEqual({ message: 'Cannot approve a forecast in status DRAFT.', messageKey: 'buq.error.forecast.status.invalid' });
+    expect((await act(id, 'submit')).json().status).toBe('SUBMITTED');
+    // Only a DRAFT or REJECTED forecast can be prepared again.
+    expect((await prepare()).json().messageKey).toBe('buq.error.forecast.notDraft');
+    expect((await act(id, 'authorize')).json()).toMatchObject({ status: 'AUTHORIZED', supervisoryNodeId: IDS.supervisoryNodeBo });
+    expect((await act(id, 'reject', { rejectionReasonIds: [] })).statusCode).toBe(400);
+    const rejected = (await act(id, 'reject', { rejectionReasonIds: ['r1', 'r1'] })).json();
+    expect(rejected).toMatchObject({ status: 'REJECTED', supervisoryNodeId: null });
+    expect(rejected.statusChanges.at(-1).rejection).toEqual({ rejectionReasonIds: ['r1'], generalComments: null });
+
+    const again = (await prepare()).json();
+    expect(again).toMatchObject({ id, status: 'DRAFT' });
+    expect(again.statusChanges.map((s: any) => s.status)).toEqual(['DRAFT', 'SUBMITTED', 'AUTHORIZED', 'REJECTED', 'DRAFT']);
+    for (const action of ['submit', 'authorize', 'approve']) expect((await act(id, action)).statusCode).toBe(200);
+    const read = await app.inject({ method: 'GET', url: `/api/forecasts/${id}` });
+    expect(read.json()).toMatchObject({ status: 'APPROVED', supervisoryNodeId: IDS.supervisoryNodeBo });
+    expect(read.json().productsWithoutSetting).toBeUndefined();
+    expect((await app.inject({ method: 'DELETE', url: `/api/forecasts/${id}` })).statusCode).toBe(400);
+    expect((await act('nope', 'submit')).statusCode).toBe(404);
+    await app.close();
+  });
+
+  it('searches vaccine forecasts and lists those waiting for approval', async () => {
+    const { app } = await createSystemServer(openlmis, config, { logLevel: 'silent' });
+    const get = (url: string) => app.inject({ method: 'GET', url: `/api/forecasts${url}` });
+    const open = (await get('?targetYear=2026&status=DRAFT&status=SUBMITTED&size=10&page=0')).json();
+    expect(open.content.map((f: any) => f.id)).toEqual([IDS.forecastDraft, IDS.forecastSubmitted]);
+    expect(open.content[0].lineItems).toBeUndefined();
+    expect(open.content[0].statusChanges).toBeUndefined();
+    expect((await get(`?facilityId=${IDS.facilityBo}`)).json().totalElements).toBe(3);
+    for (const bad of ['?status=NOPE', '?targetYear=soon', '?year=2026']) {
+      expect((await get(bad)).json().messageKey).toBe('buq.error.forecast.search.parameter.invalid');
+    }
+    const waiting = (await get(`/forApproval?programId=${IDS.programEpi}`)).json();
+    expect(waiting.content.map((f: any) => f.id).sort()).toEqual([IDS.forecastAuthorized, IDS.forecastRejectable]);
+    expect((await get('/forApproval')).statusCode).toBe(400);
+    expect((await app.inject({ method: 'DELETE', url: `/api/forecasts/${IDS.forecastDisposable}` })).statusCode).toBe(204);
+    expect((await get(`/${IDS.forecastDisposable}`)).statusCode).toBe(404);
+    await app.close();
+  });
+
   it('walks a requisition through submit, authorize and approve', async () => {
     const { app } = await createSystemServer(openlmis, config, { logLevel: 'silent' });
     const early = await app.inject({ method: 'POST', url: `/api/requisitions/${IDS.requisitionEpi}/approve` });

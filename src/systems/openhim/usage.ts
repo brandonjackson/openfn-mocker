@@ -36,4 +36,12 @@ export const usage: UsageExample[] = [
     code: "http.put('/channels/6368616e2d63687700000000', { name: 'Updated Channel', urlPattern: '^/updated$', methods: ['GET', 'POST'] }, { parseAs: 'text' });", apiRef: "channels-update" },
   { fn: "http._delete", signature: "http._delete(path, options = {})", description: "Make a DELETE request to remove an OpenHIM record (core replies with plain text).",
     code: "http._delete('/tasks/7461736b2d31000000000000', { parseAs: 'text' });", apiRef: "tasks-delete" },
+  { fn: "getTransactions", signature: "getTransactions(options = {})", description: "Fetch the transactions that failed with a server error, with their bodies.",
+    code: "getTransactions({\n  filterLimit: 50,\n  filterPage: 0,\n  filterRepresentation: 'full',\n  filters: JSON.stringify({ status: 'Failed', 'response.status': '5xx' }),\n});", apiRef: "transactions-failed" },
+  { fn: "http.post", signature: "http.post(path, body, options = {})", description: "Queue a rerun of every failed transaction, e.g. after an outage.",
+    code: "http.post('/bulkrerun', { filters: { status: 'Failed' }, batchSize: 5, pauseQueue: false });", apiRef: "bulkrerun" },
+  { fn: "http.get", signature: "http.get(path, options = {})", description: "Count a month's transactions per day.",
+    code: "http.get('/metrics/timeseries/day', {\n  query: { startDate: '2024-03-01T00:00:00Z', endDate: '2024-03-31T23:59:59Z' },\n});", apiRef: "metrics-daily" },
+  { fn: "http.post", signature: "http.post(path, body, options = {})", description: "Register a mediator. Core answers with plain text.",
+    code: "http.post('/mediators', {\n  urn: 'urn:mediator:openfn-facility-sync',\n  version: '1.0.0',\n  name: 'OpenFn Facility Sync',\n  endpoints: [{ name: 'OpenFn webhook', host: 'app.openfn.org', port: 443, path: '/i/facility-sync', type: 'http', secured: true, primary: true }],\n}, { parseAs: 'text' });", apiRef: "mediators-register" },
 ];

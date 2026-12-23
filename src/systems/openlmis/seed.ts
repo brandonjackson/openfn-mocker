@@ -44,6 +44,13 @@ export const IDS = {
   segmentSurvivingInfants: '2a6d1f0e-9c3b-4e7a-8f6a-0e4d4a3f0500',
   segmentPregnantWomen: '2a6d1f0e-9c3b-4e7a-8f6a-0e4d4a3f0501',
   forecastingSettingBcg: '3b7e2a1f-0d4c-4f8b-8f6a-0e4d4a3f0600',
+  forecastDraft: '5e1a4c31-2f6e-4bad-8f6a-0e4d4a3f1000',
+  forecastSubmitted: '5e1a4c31-2f6e-4bad-8f6a-0e4d4a3f1001',
+  forecastAuthorized: '5e1a4c31-2f6e-4bad-8f6a-0e4d4a3f1002',
+  forecastRejectable: '5e1a4c31-2f6e-4bad-8f6a-0e4d4a3f1003',
+  forecastDisposable: '5e1a4c31-2f6e-4bad-8f6a-0e4d4a3f1004',
+  supervisoryNodeBo: '6f2b5d42-3a7f-4cbe-8f6a-0e4d4a3f1100',
+  rejectionReasonPopulation: '7a3c6e53-4b80-4dcf-8f6a-0e4d4a3f1200',
   supplyRatioBcgSyringe: '4c8f3b20-1e5d-4a9c-8f6a-0e4d4a3f0700',
   requisitionEssMedsAuthorized: 'b1f3a7c2-5d4e-4f6a-9b58-0e4d4a3f0301',
   requisitionEssMedsSubmitted: 'b1f3a7c2-5d4e-4f6a-9b58-0e4d4a3f0302',
@@ -312,6 +319,60 @@ export function seed(store: DataStore, _config: SystemConfig): void {
     type: 'DOSE',
     ratio: 1.1,
   });
+
+  // Vaccine forecasts (BUQ `forecast.json`), one per facility, program and
+  // year, each waiting at a different step of the workflow.
+  const forecastRow = (
+    id: string,
+    facilityId: string,
+    targetYear: number,
+    catchmentPopulation: number,
+    amounts: { targetPopulation: number; annualDemand: number; bufferStock: number; syringes: number },
+    steps: string[]
+  ) => {
+    const { syringes, ...vaccine } = amounts;
+    const status = steps[steps.length - 1];
+    const day = (i: number) => `${targetYear - 1}-09-0${i + 1}T08:00:00.000Z`;
+    store.create('forecasts', id, {
+      id,
+      facilityId,
+      programId: IDS.programEpi,
+      targetYear,
+      status,
+      catchmentPopulation,
+      supervisoryNodeId: status === 'AUTHORIZED' ? IDS.supervisoryNodeBo : null,
+      createdDate: day(0),
+      modifiedDate: day(steps.length - 1),
+      lineItems: [
+        {
+          id: id.replace(/^.{8}/, 'aaaaaaa1'),
+          orderableId: IDS.orderableBcg,
+          type: 'VACCINE',
+          populationSegmentId: IDS.segmentSurvivingInfants,
+          dosesPerTarget: 1,
+          coveragePercentage: 90,
+          wastagePercentage: 50,
+          bufferMonths: 3,
+          ...vaccine,
+          forecastedAmount: vaccine.annualDemand + vaccine.bufferStock,
+        },
+        { id: id.replace(/^.{8}/, 'aaaaaaa2'), orderableId: IDS.orderableBcgSyringe, type: 'SUPPLY', forecastedAmount: syringes },
+      ],
+      statusChanges: steps.map((s, i) => ({
+        id: id.replace(/^.{8}/, `bbbbbbb${i}`),
+        status: s,
+        authorId: IDS.userStoreManager,
+        occurredDate: day(i),
+      })),
+    });
+  };
+  const small = { targetPopulation: 420, annualDemand: 756, bufferStock: 189, syringes: 1040 };
+  const large = { targetPopulation: 20097, annualDemand: 36175, bufferStock: 9044, syringes: 49741 };
+  forecastRow(IDS.forecastDraft, IDS.facilityNgelehun, 2026, 12000, small, ['DRAFT']);
+  forecastRow(IDS.forecastSubmitted, IDS.facilityBo, 2026, 574201, large, ['DRAFT', 'SUBMITTED']);
+  forecastRow(IDS.forecastAuthorized, IDS.facilityNgelehun, 2025, 12000, small, ['DRAFT', 'SUBMITTED', 'AUTHORIZED']);
+  forecastRow(IDS.forecastRejectable, IDS.facilityBo, 2025, 574201, large, ['DRAFT', 'SUBMITTED', 'AUTHORIZED']);
+  forecastRow(IDS.forecastDisposable, IDS.facilityBo, 2024, 574201, large, ['DRAFT']);
 
   // Manufacturers (referencedata `manufacturer.json`: code, name and
   // countryCode are required; the rest are nullable).
