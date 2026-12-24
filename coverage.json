@@ -3,8 +3,8 @@
   "totals": {
     "systems": 68,
     "specOperations": 21233,
-    "exercised": 834,
-    "percent": 3.9
+    "exercised": 951,
+    "percent": 4.5
   },
   "systems": [
     {
@@ -475,16 +475,16 @@
       "system": "mailchimp",
       "adaptor": "mailchimp",
       "specOperations": 309,
-      "exercised": 10,
-      "percent": 3.2,
-      "routes": 14,
-      "verified": 10,
+      "exercised": 127,
+      "percent": 41.1,
+      "routes": 127,
+      "verified": 127,
       "counts": {
-        "conforming": 10,
+        "conforming": 127,
         "deviating": 0,
         "unchecked": 0,
         "failing": 0,
-        "unexercised": 4
+        "unexercised": 0
       }
     },
     {
