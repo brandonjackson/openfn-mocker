@@ -3,8 +3,8 @@
   "totals": {
     "systems": 68,
     "specOperations": 21233,
-    "exercised": 951,
-    "percent": 4.5
+    "exercised": 1080,
+    "percent": 5.1
   },
   "systems": [
     {
@@ -251,12 +251,12 @@
       "system": "flutterwave",
       "adaptor": "flutterwave",
       "specOperations": 57,
-      "exercised": 17,
-      "percent": 29.8,
-      "routes": 17,
-      "verified": 17,
+      "exercised": 57,
+      "percent": 100,
+      "routes": 57,
+      "verified": 57,
       "counts": {
-        "conforming": 17,
+        "conforming": 57,
         "deviating": 0,
         "unchecked": 0,
         "failing": 0,
@@ -955,12 +955,12 @@
       "system": "stripe",
       "adaptor": "stripe",
       "specOperations": 612,
-      "exercised": 6,
-      "percent": 1,
-      "routes": 6,
-      "verified": 6,
+      "exercised": 95,
+      "percent": 15.5,
+      "routes": 95,
+      "verified": 95,
       "counts": {
-        "conforming": 6,
+        "conforming": 95,
         "deviating": 0,
         "unchecked": 0,
         "failing": 0,

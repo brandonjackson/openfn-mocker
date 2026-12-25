@@ -4,6 +4,9 @@ import type { DataStore } from '../../store.js';
 import { seed, nowIso, makeId } from './seed.js';
 import { usage } from './usage.js';
 import { guide } from './guide.js';
+import { registerCollections } from './collections.js';
+import { registerPayouts } from './payouts.js';
+import { FlutterwaveError, fail, ok, paged, select } from './shared.js';
 
 /**
  * Flutterwave payments. Unlike the other fintech systems here, the flutterwave
@@ -13,21 +16,13 @@ import { guide } from './guide.js';
  *  - createCustomer      → POST /customers
  *  - initiatePayment     → POST /charges
  *  - createPaymentMethod → POST /payment-methods
- * Its generic request() reaches the rest of v4, so the mock also serves the
+ * It has no generic request function, but a workflow can reach the rest of v4 with
+ * the http adaptor and the same key, so the mock serves the whole API. Here: the
  * lookups a workflow commonly makes: customers / charges / payment methods /
  * refunds by id, banks and mobile networks, bank account resolution, wallet
- * balances and fee quotes.
+ * balances and fee quotes. Orders, virtual accounts, chargebacks and settlements
+ * are in collections.ts; transfers, recipients, senders and rates in payouts.ts.
  */
-
-/** Flutterwave success envelope; the adaptor unwraps `.data`. */
-function ok(data: any, message: string): Record<string, any> {
-  return { status: 'success', message, data };
-}
-
-/** Flutterwave's v4 error envelope (`{ status: 'failed', error: { type, code, message } }`). */
-function fail(type: string, code: string, message: string): Record<string, any> {
-  return { status: 'failed', error: { type, code, message, validation_errors: [] } };
-}
 
 /** Drop the mock's internal `country` index from a reference-data record. */
 function withoutCountry<T extends Record<string, any>>(r: T): Omit<T, 'country'> {
@@ -49,9 +44,17 @@ const plugin: MockSystemPlugin = {
   guide,
 
   async overrides(app: FastifyInstance, store: DataStore, _config: SystemConfig) {
+    app.setErrorHandler((err, _req, reply) => {
+      if (err instanceof FlutterwaveError) return reply.code(err.status).send(err.body);
+      return reply.send(err);
+    });
+
+    registerCollections(app, store);
+    registerPayouts(app, store);
+
     // --- Customers ---
-    app.get('/customers', async () =>
-      ok(store.list('customers'), 'Customers retrieved')
+    app.get('/customers', async (req) =>
+      paged(select(store.list('customers'), {}, []), (req.query ?? {}) as Record<string, any>, 'Customers retrieved')
     );
 
     app.get('/customers/:id', async (req, reply) => {
@@ -106,9 +109,7 @@ const plugin: MockSystemPlugin = {
 
     app.get('/charges', async (req) => {
       const q = (req.query ?? {}) as Record<string, any>;
-      const filters = ['status', 'reference', 'customer_id', 'payment_method_id', 'order_id'] as const;
-      const rows = store.list('charges', (c) => filters.every((f) => q[f] === undefined || String(c[f]) === String(q[f])));
-      return ok(rows, 'Charges fetched');
+      return paged(select(store.list('charges'), q, ['status', 'reference', 'customer_id', 'payment_method_id', 'order_id']), q, 'Charges fetched');
     });
 
     app.get('/charges/:id', async (req, reply) => {
@@ -153,6 +154,11 @@ const plugin: MockSystemPlugin = {
       return ok(refund, 'Refund created');
     });
 
+    app.get('/refunds', async (req) => {
+      const q = (req.query ?? {}) as Record<string, any>;
+      return paged(select(store.list('refunds'), q, []), q, 'Refunds fetched');
+    });
+
     app.get('/refunds/:id', async (req, reply) => {
       const id = String((req.params as Record<string, any>).id);
       const found = store.get('refunds', id);
@@ -167,6 +173,15 @@ const plugin: MockSystemPlugin = {
     app.get('/banks', async (req) => {
       const country = String(((req.query ?? {}) as Record<string, any>).country ?? '').toUpperCase();
       return ok(store.list('banks', (b) => b.country === country).map(withoutCountry), 'Banks fetched');
+    });
+
+    app.get('/banks/:id/branches', async (req, reply) => {
+      const id = String((req.params as Record<string, any>).id);
+      if (!store.get('banks', id)) {
+        reply.code(404);
+        return fail('RESOURCE_NOT_FOUND', '10404', 'Bank not found');
+      }
+      return ok(store.list('bank_branches', (b) => b.bank_id === id).map(({ bank_id: _bank, ...b }) => b), 'Bank branches fetched');
     });
 
     app.get('/mobile-networks', async (req) => {
@@ -217,8 +232,8 @@ const plugin: MockSystemPlugin = {
     });
 
     // --- Payment methods ---
-    app.get('/payment-methods', async () =>
-      ok(store.list('payment_methods'), 'Payment methods retrieved')
+    app.get('/payment-methods', async (req) =>
+      paged(select(store.list('payment_methods'), {}, []), (req.query ?? {}) as Record<string, any>, 'Payment methods retrieved')
     );
 
     app.get('/payment-methods/:id', async (req, reply) => {
