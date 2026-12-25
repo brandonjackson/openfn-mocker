@@ -1,150 +1,86 @@
-import { randomUUID } from 'node:crypto';
 import type { DataStore } from '../../store.js';
 import type { SystemConfig } from '../types.js';
+import { StripeEngine } from './engine.js';
+import { SEED_CREATED, unixNow } from './records.js';
 
 /**
- * Stripe seed. Seeds a couple of customers and a charge so the list endpoints
- * return data on first boot; create routes add to the same collections. Ids use
- * Stripe's `cus_` / `ch_` prefix style.
- *
- * Record shapes follow Stripe's own OpenAPI (openfn-api-specs `stripe`,
- * `found-openapi`): every field the spec marks `required` on `customer` and
- * `charge` is present, and the optional fields Stripe always returns are set to
- * the values a fresh test-mode account produces (`livemode: false`, empty
- * `metadata`, nulls for unset relations). `pnpm test:conformance -- --system
- * stripe` checks this against the spec; keep it green when changing shapes.
+ * Stripe seed: a small foundation's test-mode account. Two customers (one with a
+ * saved card), a sponsorship product with a monthly and a one-off price, a paid
+ * clinic fee with a partial refund, an open invoice, a subscription, a payment
+ * link, a checkout session, a coupon and a payout. Everything goes through the
+ * engine, so balances, events and cross-references agree.
  */
-
-/** Short id with a Stripe-style prefix (prefix already includes the underscore). */
-export function makeId(prefix: string): string {
-  return `${prefix}${randomUUID().replace(/-/g, '').slice(0, 14)}`;
-}
-
-/** Fixed creation timestamp (seconds since the epoch) so seed data is deterministic. */
-const SEED_CREATED = 1_700_000_000;
-
-/** Current time in Stripe's `created` unit (seconds since the Unix epoch). */
-export function unixNow(): number {
-  return Math.floor(Date.now() / 1000);
-}
-
-/**
- * A spec-complete Stripe `customer`. `fields` overrides any default (the
- * caller supplies at least `id`; `created` defaults to the seed epoch).
- */
-export function customerRecord(fields: Record<string, any>): Record<string, any> {
-  const defaults: Record<string, any> = {
-    id: fields.id,
-    address: null,
-    balance: 0,
-    created: SEED_CREATED,
-    currency: 'usd',
-    default_source: null,
-    delinquent: false,
-    description: null,
-    discount: null,
-    email: null,
-    invoice_prefix: String(fields.id ?? '').replace(/^cus_/, '').slice(0, 8).toUpperCase() || 'MOCK',
-    invoice_settings: {
-      custom_fields: null,
-      default_payment_method: null,
-      footer: null,
-      rendering_options: null,
-    },
-    livemode: false,
-    metadata: {},
-    name: null,
-    next_invoice_sequence: 1,
-    phone: null,
-    preferred_locales: [],
-    shipping: null,
-    tax_exempt: 'none',
-    test_clock: null,
-  };
-  return { ...defaults, ...fields, object: 'customer' };
-}
-
-/**
- * A spec-complete Stripe `charge`. `amount` is coerced to an integer (Stripe
- * requests are form-encoded, so it may arrive as a string); a succeeded charge
- * is fully captured and not refunded.
- */
-export function chargeRecord(fields: Record<string, any>): Record<string, any> {
-  const amount = Number.isFinite(Number(fields.amount)) ? Math.trunc(Number(fields.amount)) : 0;
-  const status = fields.status ?? 'succeeded';
-  const captured = fields.captured ?? status === 'succeeded';
-  const defaults: Record<string, any> = {
-    id: fields.id,
-    amount_captured: captured ? amount : 0,
-    amount_refunded: 0,
-    application: null,
-    application_fee: null,
-    application_fee_amount: null,
-    balance_transaction: null,
-    billing_details: {
-      address: { city: null, country: null, line1: null, line2: null, postal_code: null, state: null },
-      email: null,
-      name: null,
-      phone: null,
-      tax_id: null,
-    },
-    calculated_statement_descriptor: null,
-    captured,
-    created: SEED_CREATED,
-    currency: 'usd',
-    customer: null,
-    description: null,
-    disputed: false,
-    failure_code: null,
-    failure_message: null,
-    fraud_details: {},
-    livemode: false,
-    metadata: {},
-    on_behalf_of: null,
-    outcome: null,
-    paid: status === 'succeeded',
-    payment_intent: null,
-    payment_method: null,
-    payment_method_details: null,
-    receipt_email: null,
-    receipt_number: null,
-    receipt_url: null,
-    refunded: false,
-    refunds: null,
-    review: null,
-    shipping: null,
-    source_transfer: null,
-    statement_descriptor: null,
-    statement_descriptor_suffix: null,
-    status,
-    transfer_data: null,
-    transfer_group: null,
-  };
-  return { ...defaults, ...fields, amount, object: 'charge' };
-}
-
 export function seed(store: DataStore, _config: SystemConfig): void {
-  const customers = [
-    customerRecord({ id: 'cus_seed01', name: 'Jane Doe', email: 'jane@example.com' }),
-    customerRecord({ id: 'cus_seed02', name: 'John Smith', email: 'john@example.com', created: SEED_CREATED + 86_400 }),
-  ];
-  for (const c of customers) store.create('customers', c.id, c);
+  const stripe = new StripeEngine(store);
+  const day = 86_400;
+  const t = SEED_CREATED;
 
-  const charge = chargeRecord({
-    id: 'ch_seed01',
-    amount: 2000,
-    currency: 'usd',
-    customer: 'cus_seed01',
-    description: 'Clinic consultation fee',
-    billing_details: {
-      address: { city: null, country: null, line1: null, line2: null, postal_code: null, state: null },
-      email: 'jane@example.com',
-      name: 'Jane Doe',
-      phone: null,
-      tax_id: null,
-    },
-    receipt_email: 'jane@example.com',
-    created: SEED_CREATED + 3_600,
+  store.create('accounts', 'acct_seed01', {
+    id: 'acct_seed01',
+    object: 'account',
+    business_type: 'non_profit',
+    charges_enabled: true,
+    country: 'US',
+    created: t - 30 * day,
+    default_currency: 'usd',
+    details_submitted: true,
+    email: 'finance@example.org',
+    metadata: {},
+    payouts_enabled: true,
+    type: 'standard',
   });
-  store.create('charges', charge.id, charge);
+
+  stripe.createCustomer({ name: 'Jane Doe', email: 'jane@example.com', metadata: { beneficiary_id: 'BEN-001' } }, 'cus_seed01', t);
+  stripe.createCustomer({ name: 'John Smith', email: 'john@example.com' }, 'cus_seed02', t + day);
+  stripe.createPaymentMethod({ type: 'card', card: { number: '4242424242424242', exp_month: 8, exp_year: 2034 }, billing_details: { name: 'Jane Doe', email: 'jane@example.com' } }, 'pm_seed01', t);
+  stripe.attach('pm_seed01', 'cus_seed01');
+  stripe.updateCustomer('cus_seed01', { invoice_settings: { default_payment_method: 'pm_seed01' } });
+
+  stripe.createProduct({ name: 'Child sponsorship', description: 'Monthly support for school fees and meals.', metadata: { programme: 'EDU' } }, 'prod_seed01', t);
+  stripe.createProduct({ name: 'Clinic consultation', description: 'One outpatient visit.', metadata: { programme: 'HEALTH' } }, 'prod_seed02', t);
+  stripe.createPrice({ product: 'prod_seed01', currency: 'usd', unit_amount: 2500, recurring: { interval: 'month' }, nickname: 'Monthly sponsorship' }, 'price_seed01', t);
+  stripe.createPrice({ product: 'prod_seed02', currency: 'usd', unit_amount: 2000, nickname: 'Consultation fee' }, 'price_seed02', t);
+  stripe.updateProduct('prod_seed01', { default_price: 'price_seed01' });
+
+  // A direct charge, partly refunded.
+  stripe.createCharge({ amount: 2000, currency: 'usd', customer: 'cus_seed01', payment_method: 'pm_seed01', description: 'Clinic consultation fee', receipt_email: 'jane@example.com' }, 'ch_seed01', t + 3_600);
+  stripe.createRefund({ charge: 'ch_seed01', amount: 500, reason: 'requested_by_customer' }, 're_seed01', t + day);
+
+  // A succeeded payment, one still waiting for confirmation and one holding an authorization.
+  stripe.createPaymentIntent({ amount: 50_000, currency: 'usd', customer: 'cus_seed01', payment_method: 'pm_seed01', description: 'Community health programme fee', confirm: true, metadata: { programme: 'HEALTH' } }, 'pi_seed01', t + 2 * day);
+  stripe.createPaymentIntent({ amount: 1500, currency: 'usd', customer: 'cus_seed01', payment_method: 'pm_seed01', description: 'Lab test' }, 'pi_seed02', t + 3 * day);
+  stripe.createPaymentIntent({ amount: 8000, currency: 'usd', customer: 'cus_seed01', payment_method: 'pm_seed01', capture_method: 'manual', confirm: true, description: 'Equipment deposit' }, 'pi_seed03', t + 3 * day);
+
+  // Billing: an open invoice sent for manual payment, a draft, and an item waiting for the next one.
+  stripe.createInvoice({ customer: 'cus_seed02', collection_method: 'send_invoice', days_until_due: 30, description: 'Quarterly clinic supplies' }, 'in_seed01', t + 4 * day);
+  stripe.createInvoiceItem({ customer: 'cus_seed02', invoice: 'in_seed01', amount: 12_500, currency: 'usd', description: 'Gloves and masks' }, 'ii_seed01', t + 4 * day);
+  stripe.finalize('in_seed01', t + 4 * day);
+  stripe.createInvoice({ customer: 'cus_seed01', description: 'Follow-up visit' }, 'in_seed02', t + 5 * day);
+  stripe.createInvoiceItem({ customer: 'cus_seed01', invoice: 'in_seed02', pricing: { price: 'price_seed02' } }, 'ii_seed02', t + 5 * day);
+  stripe.createInvoiceItem({ customer: 'cus_seed01', amount: 750, currency: 'usd', description: 'Transport refund adjustment' }, 'ii_seed03', t + 6 * day);
+
+  stripe.createSubscription({ customer: 'cus_seed01', items: [{ price: 'price_seed01' }], metadata: { child_id: 'CH-104' } }, 'sub_seed01', unixNow() - 5 * day);
+
+  stripe.createPaymentLink({ line_items: [{ price: 'price_seed02', quantity: 1 }], metadata: { campaign: 'school-meals-2026' } }, 'plink_seed01');
+  stripe.createSession({ mode: 'payment', line_items: [{ price: 'price_seed02', quantity: 1 }], success_url: 'https://example.org/donate/thank-you', client_reference_id: 'donor-17' }, 'cs_test_seed01');
+  stripe.createCoupon({ percent_off: 25, duration: 'repeating', duration_in_months: 3, name: 'Community partner' }, 'PARTNER25', t);
+  stripe.createPayout({ amount: 10_000, currency: 'usd', description: 'Weekly payout' }, 'po_seed01', t + 7 * day);
+  stripe.createPayout({ amount: 2500, currency: 'usd', description: 'Petty cash' }, 'po_seed02');
+
+  // Records with nothing depending on them, and an authorized charge to capture.
+  stripe.createCustomer({ name: 'Duplicate Record', email: 'duplicate@example.com' }, 'cus_seed03', t + 8 * day);
+  stripe.createPaymentMethod({ type: 'card', card: { number: '5555555555554444' } }, 'pm_seed02', t + 8 * day);
+  stripe.attach('pm_seed02', 'cus_seed03');
+  stripe.createProduct({ name: 'Discontinued kit' }, 'prod_seed03', t + 8 * day);
+  stripe.createInvoice({ customer: 'cus_seed03', description: 'Raised in error' }, 'in_seed03', t + 8 * day);
+  stripe.createPaymentIntent({ amount: 900, currency: 'usd', description: 'Abandoned donation' }, 'pi_seed04', t + 8 * day);
+  stripe.createCharge({ amount: 3000, currency: 'usd', customer: 'cus_seed01', capture: false, description: 'Room deposit' }, 'ch_seed02', t + 8 * day);
+
+  // Seeding just emitted every event at once: date each by its record, and give the first a known id.
+  const events = store.list('events');
+  store.collection('events').clear();
+  events.forEach((e, i) => {
+    const id = i === 0 ? 'evt_seed01' : e.id;
+    store.create('events', id, { ...e, id, created: e.data.object.created ?? e.data.object.date ?? e.created });
+  });
 }
