@@ -1,5 +1,6 @@
 import type { DataStore } from '../../store.js';
 import type { SystemConfig } from '../types.js';
+import { seedMetadata } from './metadata.js';
 
 /**
  * Generate a DHIS2 uid: 11 characters, the first a letter, the remaining ten
@@ -15,9 +16,10 @@ export function genUid(): string {
 }
 
 /**
- * Seed realistic DHIS2 metadata: a 3-level org unit hierarchy
- * (national -> regional -> facility), one program with two stages, five data
- * elements (each with a valueType), and two tracked entity types.
+ * Seed realistic DHIS2 metadata: a 4-level org unit hierarchy (national ->
+ * district -> chiefdom -> facility), one program with two stages, data elements
+ * (each with a valueType), two tracked entity types, some reported data, and
+ * the surrounding metadata in metadata.ts.
  */
 export function seed(store: DataStore, _config: SystemConfig): void {
   const now = new Date().toISOString();
@@ -25,9 +27,10 @@ export function seed(store: DataStore, _config: SystemConfig): void {
   // other, not a bare calendar date.
   const epoch = '1970-01-01T00:00:00.000Z';
 
-  // --- Organisation units: national -> regional -> facility ---
+  // --- Organisation units: national -> district -> chiefdom -> facility ---
   const nationalId = 'ImspTQPwCqd';
-  const regionalId = 'O6uvpzGd5pu';
+  const districtId = 'O6uvpzGd5pu';
+  const chiefdomId = 'YuQRtpLP10I';
   const facilityId = 'DiszpKrYNg8';
 
   store.create('organisationUnits', nationalId, {
@@ -42,12 +45,13 @@ export function seed(store: DataStore, _config: SystemConfig): void {
     created: now,
     lastUpdated: now,
   });
-  store.create('organisationUnits', regionalId, {
-    id: regionalId,
+  store.create('organisationUnits', districtId, {
+    id: districtId,
+    code: 'OU_264',
     name: 'Bo',
     shortName: 'Bo',
     level: 2,
-    path: `/${nationalId}/${regionalId}`,
+    path: `/${nationalId}/${districtId}`,
     parent: { id: nationalId },
     openingDate: epoch,
     // Org units are not aggregated data items; a metadata export carries NONE.
@@ -55,16 +59,30 @@ export function seed(store: DataStore, _config: SystemConfig): void {
     created: now,
     lastUpdated: now,
   });
+  store.create('organisationUnits', chiefdomId, {
+    id: chiefdomId,
+    code: 'OU_539',
+    name: 'Badjia',
+    shortName: 'Badjia',
+    level: 3,
+    path: `/${nationalId}/${districtId}/${chiefdomId}`,
+    parent: { id: districtId },
+    openingDate: epoch,
+    aggregationType: 'NONE',
+    created: now,
+    lastUpdated: now,
+  });
   store.create('organisationUnits', facilityId, {
     id: facilityId,
+    code: 'OU_559',
     name: 'Ngelehun CHC',
-    shortName: 'Ngelehun',
-    level: 3,
-    path: `/${nationalId}/${regionalId}/${facilityId}`,
-    parent: { id: regionalId },
+    shortName: 'Ngelehun CHC',
+    level: 4,
+    path: `/${nationalId}/${districtId}/${chiefdomId}/${facilityId}`,
+    parent: { id: chiefdomId },
     openingDate: epoch,
-    // Org units are not aggregated data items; a metadata export carries NONE.
     aggregationType: 'NONE',
+    geometry: { type: 'Point', coordinates: [-11.4197, 8.1039] },
     created: now,
     lastUpdated: now,
   });
@@ -72,15 +90,72 @@ export function seed(store: DataStore, _config: SystemConfig): void {
   // --- Data elements (each with a valueType, domainType and aggregationType,
   // the three properties DHIS2 requires on every data element) ---
   const dataElements = [
-    { id: 'fbfJHSPpUQD', name: 'ANC 1st visit', shortName: 'ANC 1st visit', valueType: 'NUMBER', domainType: 'AGGREGATE', aggregationType: 'SUM' },
-    { id: 'cYeuwXTCPkU', name: 'ANC 2nd visit', shortName: 'ANC 2nd visit', valueType: 'NUMBER', domainType: 'AGGREGATE', aggregationType: 'SUM' },
+    { id: 'fbfJHSPpUQD', code: 'DE_359596', name: 'ANC 1st visit', shortName: 'ANC 1st visit', valueType: 'NUMBER', domainType: 'AGGREGATE', aggregationType: 'SUM' },
+    { id: 'cYeuwXTCPkU', code: 'DE_359597', name: 'ANC 2nd visit', shortName: 'ANC 2nd visit', valueType: 'NUMBER', domainType: 'AGGREGATE', aggregationType: 'SUM' },
     { id: 'qrur9Dvnyt5', name: 'Age in years', shortName: 'Age', valueType: 'INTEGER', domainType: 'TRACKER', aggregationType: 'AVERAGE' },
     { id: 'a3kGcGDCuk6', name: 'MCH Apgar Score', shortName: 'Apgar', valueType: 'INTEGER', domainType: 'TRACKER', aggregationType: 'AVERAGE' },
+    { id: 'UXz7xuGCEhU', code: 'DE_2005736', name: 'MCH Weight (g)', shortName: 'Weight (g)', valueType: 'NUMBER', domainType: 'TRACKER', aggregationType: 'AVERAGE' },
+    { id: 's46m5MS0hxu', code: 'DE_359706', name: 'BCG doses given', shortName: 'BCG doses given', valueType: 'INTEGER', domainType: 'AGGREGATE', aggregationType: 'SUM' },
+    { id: 'pikOziyCXbM', code: 'DE_19', name: 'OPV1 doses given', shortName: 'OPV1 doses given', valueType: 'NUMBER', domainType: 'AGGREGATE', aggregationType: 'SUM' },
+    { id: 'FTRrcoaog83', code: 'DE_1148614', name: 'Accute Flaccid Paralysis (Deaths < 5 yrs)', shortName: 'Accute Flaccid Paral (Deaths < 5 yrs)', valueType: 'NUMBER', domainType: 'AGGREGATE', aggregationType: 'SUM' },
+    { id: 'eY5ehpbEsB7', code: 'DE_1148616', name: 'Cholera (Deaths < 5 yrs)', shortName: 'Cholera (Deaths < 5 yrs)', valueType: 'NUMBER', domainType: 'AGGREGATE', aggregationType: 'SUM' },
+    { id: 'Ix2HsbDMLea', code: 'DE_1148617', name: 'Dysentery (Deaths < 5 yrs)', shortName: 'Dysentery (Deaths < 5 yrs)', valueType: 'NUMBER', domainType: 'AGGREGATE', aggregationType: 'SUM' },
     { id: 'X8zyunlgUfM', name: 'Infant Feeding', shortName: 'Feeding', valueType: 'TEXT', domainType: 'TRACKER', aggregationType: 'NONE' },
   ];
   for (const de of dataElements) {
     store.create('dataElements', de.id, { ...de, created: now, lastUpdated: now });
   }
+
+  // --- One monthly report, and the registration that says it is complete ---
+  store.create('dataValueSets', 'pBOMPrpg1QX-202501', {
+    dataSet: 'pBOMPrpg1QX',
+    period: '202501',
+    orgUnit: facilityId,
+    dataValues: [
+      { dataElement: 'Ix2HsbDMLea', categoryOptionCombo: 'HllvX50cXC0', value: '14', storedBy: 'system', followup: false },
+      { dataElement: 'FTRrcoaog83', categoryOptionCombo: 'HllvX50cXC0', value: '12', storedBy: 'system', followup: false },
+      { dataElement: 'eY5ehpbEsB7', categoryOptionCombo: 'HllvX50cXC0', value: '16', storedBy: 'system', followup: false },
+    ],
+  });
+  store.create('completeDataSetRegistrations', `pBOMPrpg1QX/202501/${facilityId}`, {
+    period: '202501',
+    dataSet: 'pBOMPrpg1QX',
+    organisationUnit: facilityId,
+    attributeOptionCombo: 'HllvX50cXC0',
+    date: '2025-02-03',
+    storedBy: 'admin',
+    completed: true,
+  });
+  store.create('dataStore', 'facility-sync/last-run', {
+    namespace: 'facility-sync',
+    key: 'last-run',
+    value: { finishedAt: '2026-01-31T02:00:00Z', facilitiesSynced: 1 },
+  });
+
+  // A finished asynchronous tracker import, for /api/tracker/jobs/{id}[/report].
+  const stats = { created: 1, updated: 0, deleted: 0, ignored: 0, total: 1 };
+  store.create('trackerJobs', 'PQK63sMwjQp', {
+    id: 'PQK63sMwjQp',
+    time: now,
+    report: {
+      status: 'OK',
+      validationReport: { errorReports: [], warningReports: [] },
+      stats,
+      bundleReport: {
+        status: 'OK',
+        stats,
+        typeReportMap: {
+          TRACKED_ENTITY: {
+            trackerType: 'TRACKED_ENTITY',
+            stats,
+            objectReports: [{ trackerType: 'TRACKED_ENTITY', uid: 'PQfMcpmXeFE', index: 0, errorReports: [] }],
+          },
+        },
+      },
+    },
+  });
+
+  seedMetadata(store, now);
 
   // --- Program with two stages ---
   const programId = 'IpHINAT79UW';

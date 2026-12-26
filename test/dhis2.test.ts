@@ -65,12 +65,12 @@ describe('dhis2', () => {
     const res = await app.inject({ method: 'GET', url: '/api/organisationUnits?fields=id,name,level,parent' });
     expect(res.statusCode).toBe(200);
     const body = res.json();
-    expect(body.pager).toMatchObject({ page: 1, pageSize: 50, pageCount: 1, total: 3 });
+    expect(body.pager).toMatchObject({ page: 1, pageSize: 50, pageCount: 1, total: 4 });
     expect(Array.isArray(body.organisationUnits)).toBe(true);
-    expect(body.organisationUnits).toHaveLength(3);
+    expect(body.organisationUnits).toHaveLength(4);
     const facility = body.organisationUnits.find((o: any) => o.name === 'Ngelehun CHC');
-    expect(facility.parent.id).toBe('O6uvpzGd5pu');
-    expect(facility.level).toBe(3);
+    expect(facility.parent.id).toBe('YuQRtpLP10I');
+    expect(facility.level).toBe(4);
   });
 
   it('supports ?filter=field:eq:value', async () => {
@@ -90,7 +90,7 @@ describe('dhis2', () => {
     const res = await app.inject({ method: 'GET', url: '/api/dataElements?paging=false&fields=id,name,valueType' });
     const body = res.json();
     expect(body.pager).toBeUndefined();
-    expect(body.dataElements).toHaveLength(5);
+    expect(body.dataElements).toHaveLength(11);
     expect(body.dataElements[0].valueType).toBeTruthy();
   });
 
@@ -226,7 +226,7 @@ describe('dhis2', () => {
     const res = await app.inject({ method: 'GET', url: '/api/42/organisationUnits' });
     expect(res.statusCode).toBe(200);
     // Same seeded org units as the versionless path, via the generic layer.
-    expect(res.json().organisationUnits).toHaveLength(3);
+    expect(res.json().organisationUnits).toHaveLength(4);
 
     const info = await app.inject({ method: 'GET', url: '/api/40/system/info' });
     expect(info.statusCode).toBe(200);
@@ -355,5 +355,160 @@ describe('dhis2', () => {
     expect(del.statusCode).toBe(200);
     const gone = await app.inject({ method: 'GET', url: `/api/dataSets/${uid}` });
     expect(gone.statusCode).toBe(404);
+  });
+
+  /** GET a path and return the parsed body. */
+  const read = async (app: FastifyInstance, url: string) => (await app.inject({ method: 'GET', url })).json();
+
+  it('filters metadata by nested property, list and rootJunction, and orders it', async () => {
+    const { app } = await boot();
+    const ids = async (qs: string, type = 'dataElements') =>
+      (await read(app, `/api/${type}?fields=id&paging=false&${qs}`))[type].map((d: any) => d.id);
+    expect(await ids('filter=id:in:[fbfJHSPpUQD,cYeuwXTCPkU]&order=name:desc')).toEqual(['cYeuwXTCPkU', 'fbfJHSPpUQD']);
+    expect(await ids('filter=code:null')).toEqual(['qrur9Dvnyt5', 'a3kGcGDCuk6', 'X8zyunlgUfM']);
+    expect(await ids('filter=name:eq:Age in years&filter=code:eq:DE_19')).toEqual([]);
+    expect(await ids('filter=name:eq:Age in years&filter=code:eq:DE_19&rootJunction=OR')).toEqual(['qrur9Dvnyt5', 'pikOziyCXbM']);
+    expect(await ids('filter=optionSet.id:eq:pC3N9N77UmT&order=sortOrder:desc', 'options')).toEqual(['Mnp3oXrpAbK', 'rBvjJYbMCVx']);
+    expect(await ids('filter=level:ge:3', 'organisationUnits')).toEqual(['YuQRtpLP10I', 'DiszpKrYNg8']);
+    expect(await ids('level=4', 'organisationUnits')).toEqual(['DiszpKrYNg8']);
+    // `like` is case-sensitive, `ilike` is not.
+    expect(await ids('filter=name:like:anc')).toEqual([]);
+    expect(await ids('filter=name:ilike:anc')).toHaveLength(2);
+  });
+
+  it('applies field transformers and exclusions', async () => {
+    const { app } = await boot();
+    const group = await read(app, '/api/organisationUnitGroups/CXw2yu5fodb?fields=id,organisationUnits::size');
+    expect(group).toEqual({ id: 'CXw2yu5fodb', organisationUnits: 1 });
+    const renamed = await read(app, '/api/organisationUnitGroups/CXw2yu5fodb?fields=organisationUnits~rename(facilities)[name]');
+    expect(renamed).toEqual({ facilities: [{ name: 'Ngelehun CHC' }] });
+    const without = await read(app, '/api/organisationUnitGroups/CXw2yu5fodb?fields=:all,!organisationUnits');
+    expect(without.name).toBe('CHC');
+    expect(without.organisationUnits).toBeUndefined();
+  });
+
+  it('pages with links to the next and previous page', async () => {
+    const { app } = await boot();
+    const { pager, dataElements } = await read(app, '/api/dataElements?pageSize=4&page=2&fields=id&filter=id:!null');
+    expect(dataElements).toHaveLength(4);
+    expect(pager).toMatchObject({ page: 2, pageCount: 3, total: 11 });
+    const next = new URL(pager.nextPage);
+    expect(next.searchParams.get('page')).toBe('3');
+    expect(next.searchParams.get('filter')).toBe('id:!null');
+    expect(new URL(pager.prevPage).searchParams.get('page')).toBe('1');
+    const last = await read(app, next.pathname + next.search);
+    expect(last.dataElements).toHaveLength(3);
+    expect(last.pager.nextPage).toBeUndefined();
+  });
+
+  it('serves a collection property on its own with whole objects', async () => {
+    const { app } = await boot();
+    const { options, pager } = await read(app, '/api/optionSets/pC3N9N77UmT/options');
+    expect(pager).toBeUndefined();
+    expect(options[0]).toMatchObject({ code: 'Male', sortOrder: 1, optionSet: { id: 'pC3N9N77UmT' } });
+  });
+
+  it('answers an unknown uid the way DHIS2 does', async () => {
+    const { app } = await boot();
+    const res = await app.inject({ method: 'GET', url: '/api/dataElements/abcdefghijk' });
+    expect(res.statusCode).toBe(404);
+    expect(res.json()).toEqual({
+      httpStatus: 'Not Found',
+      httpStatusCode: 404,
+      status: 'ERROR',
+      message: 'DataElement with id abcdefghijk could not be found.',
+      errorCode: 'E1005',
+    });
+  });
+
+  it('serves the same services behind an API version', async () => {
+    const { app } = await boot();
+    expect((await read(app, '/api/43/me?fields=username')).username).toBe('admin');
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/43/dataValueSets',
+      payload: { dataSet: 'BfMAe6Itzgt', period: '202501', orgUnit: 'DiszpKrYNg8', dataValues: [{ dataElement: 's46m5MS0hxu', value: '7' }] },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().response).toMatchObject({ responseType: 'ImportSummary', importCount: { imported: 1 } });
+    expect(await read(app, '/api/dataValues?de=s46m5MS0hxu&pe=202501&ou=DiszpKrYNg8')).toEqual(['7']);
+  });
+
+  it('honours the tracker import strategy', async () => {
+    const { app } = await boot();
+    const send = (importStrategy: string, payload: any) =>
+      app.inject({ method: 'POST', url: '/api/tracker', query: { importStrategy, async: 'false' }, payload }).then((r) => r.json().stats);
+    const event = { event: 'ZwwuwNp6gVd', program: 'IpHINAT79UW', orgUnit: 'DiszpKrYNg8', status: 'ACTIVE' };
+    expect(await send('CREATE', { events: [event] })).toMatchObject({ created: 1, updated: 0, total: 1 });
+    expect(await send('CREATE_AND_UPDATE', { events: [{ ...event, status: 'COMPLETED' }] })).toMatchObject({ created: 0, updated: 1 });
+    expect((await read(app, '/api/tracker/events/ZwwuwNp6gVd')).status).toBe('COMPLETED');
+    expect(await send('DELETE', { events: [{ event: 'ZwwuwNp6gVd' }] })).toMatchObject({ deleted: 1, created: 0 });
+    expect((await app.inject({ method: 'GET', url: '/api/tracker/events/ZwwuwNp6gVd' })).statusCode).toBe(404);
+  });
+
+  it('queues an async tracker import and serves its report', async () => {
+    const { app } = await boot();
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/tracker?async=true',
+      payload: { events: [{ program: 'IpHINAT79UW', orgUnit: 'DiszpKrYNg8' }] },
+    });
+    const { response } = res.json();
+    expect(response.responseType).toBe('TrackerJob');
+    expect((await read(app, `/api/tracker/jobs/${response.id}`))[0].completed).toBe(true);
+    expect((await read(app, `/api/tracker/jobs/${response.id}/report`)).stats.created).toBe(1);
+  });
+
+  it('filters tracker exports by org unit mode and attribute', async () => {
+    const { app } = await boot();
+    const find = async (qs: string) => (await read(app, `/api/tracker/trackedEntities?program=IpHINAT79UW&${qs}`)).instances.length;
+    expect(await find('orgUnits=DiszpKrYNg8')).toBe(1);
+    expect(await find('orgUnits=O6uvpzGd5pu')).toBe(0);
+    expect(await find('orgUnits=O6uvpzGd5pu&orgUnitMode=DESCENDANTS')).toBe(1);
+    expect(await find('filter=w75KJ2mc4zz:eq:Fatmata')).toBe(1);
+    expect(await find('filter=w75KJ2mc4zz:eq:Nobody')).toBe(0);
+  });
+
+  it('exports tracker data in the shape of the configured version (2.41 dropped `instances`)', async () => {
+    const { app } = await createSystemServer(dhis2, { port: 0, version: '2.43.3' }, { logLevel: 'silent' });
+    openServers.push(app);
+    const body = await read(app, '/api/tracker/trackedEntities?totalPages=true&fields=trackedEntity');
+    expect(body).toEqual({
+      pager: { page: 1, pageSize: 50, total: 1, pageCount: 1 },
+      trackedEntities: [{ trackedEntity: 'PQfMcpmXeFE' }],
+    });
+    expect((await read(app, '/api/tracker/events')).pager).toEqual({ page: 1, pageSize: 50 });
+  });
+
+  it('sums reported values up the hierarchy in analytics', async () => {
+    const { app } = await boot();
+    const body = await read(app, '/api/analytics?dimension=dx:Ix2HsbDMLea&dimension=pe:202501&dimension=ou:LEVEL-2');
+    expect(body.rows).toEqual([['Ix2HsbDMLea', '202501', 'O6uvpzGd5pu', '14.0']]);
+    expect(body.metaData.items['202501'].name).toBe('January 2025');
+  });
+
+  it('stores values in the data store by namespace and key', async () => {
+    const { app } = await boot();
+    const url = '/api/dataStore/my-app/settings';
+    const post = () => app.inject({ method: 'POST', url, payload: { a: 1 } });
+    expect((await post()).statusCode).toBe(201);
+    expect((await post()).statusCode).toBe(409);
+    expect(await read(app, url)).toEqual({ a: 1 });
+    expect((await app.inject({ method: 'PUT', url, payload: { a: 2 } })).statusCode).toBe(200);
+    expect((await read(app, '/api/dataStore/my-app?fields=.')).entries).toEqual([{ key: 'settings', value: { a: 2 } }]);
+    expect((await read(app, '/api/dataStore/my-app?fields=a')).entries).toEqual([{ key: 'settings', a: 2 }]);
+    expect((await app.inject({ method: 'DELETE', url })).statusCode).toBe(200);
+    expect((await app.inject({ method: 'GET', url: '/api/dataStore/my-app' })).statusCode).toBe(404);
+  });
+
+  it('records data set completeness', async () => {
+    const { app } = await boot();
+    const reg = { dataSet: 'pBOMPrpg1QX', period: '202503', organisationUnit: 'DiszpKrYNg8' };
+    const send = () => app.inject({ method: 'POST', url: '/api/completeDataSetRegistrations', payload: { completeDataSetRegistrations: [reg] } });
+    expect((await send()).json().response.importCount).toMatchObject({ imported: 1, updated: 0 });
+    expect((await send()).json().response.importCount).toMatchObject({ imported: 0, updated: 1 });
+    const { completeDataSetRegistrations } = await read(app, '/api/completeDataSetRegistrations?orgUnit=ImspTQPwCqd&children=true&period=202503');
+    expect(completeDataSetRegistrations).toHaveLength(1);
+    expect(await read(app, '/api/completeDataSetRegistrations?period=199001')).toEqual({});
   });
 });

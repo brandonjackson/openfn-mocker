@@ -5,34 +5,76 @@
   },
   "coverage": {
     "operations": 2609,
-    "exercised": 30
+    "exercised": 97
   },
   "routes": {
     "DELETE /api/*": "deviating",
+    "DELETE /api/dataStore/:namespace/:key": "deviating",
+    "GET /api/:collection(^[A-Za-z]+$)": "conforming",
+    "GET /api/:collection(^[A-Za-z]+$)/:id": "conforming",
+    "GET /api/:collection(^[A-Za-z]+$)/:id/:property": "conforming",
     "GET /api/*": "unchecked",
+    "GET /api/analytics": "conforming",
+    "GET /api/analytics/events/query/:program": "conforming",
+    "GET /api/completeDataSetRegistrations": "conforming",
     "GET /api/dataElements": "conforming",
     "GET /api/dataElements/:id": "conforming",
+    "GET /api/dataItems": "conforming",
+    "GET /api/dataStore": "conforming",
+    "GET /api/dataStore/:namespace": "conforming",
+    "GET /api/dataStore/:namespace/:key": "conforming",
+    "GET /api/dataValues": "conforming",
     "GET /api/dataValueSets": "conforming",
     "GET /api/enrollments": "conforming",
     "GET /api/events": "conforming",
+    "GET /api/geoFeatures": "conforming",
+    "GET /api/me": "conforming",
+    "GET /api/me/authorities": "conforming",
+    "GET /api/metadata": "deviating",
     "GET /api/organisationUnits": "deviating",
     "GET /api/organisationUnits/:id": "conforming",
+    "GET /api/organisationUnits/:id/children": "conforming",
+    "GET /api/periodTypes": "conforming",
     "GET /api/programs": "deviating",
     "GET /api/programs/:id": "deviating",
+    "GET /api/resources": "conforming",
+    "GET /api/schemas": "conforming",
+    "GET /api/schemas/:type": "conforming",
+    "GET /api/sharing": "conforming",
+    "GET /api/sqlViews/:id/data": "deviating",
+    "GET /api/system/id": "conforming",
     "GET /api/system/info": "conforming",
+    "GET /api/system/ping": "conforming",
+    "GET /api/systemSettings": "deviating",
     "GET /api/trackedEntityInstances": "conforming",
     "GET /api/trackedEntityTypes": "deviating",
     "GET /api/trackedEntityTypes/:id": "conforming",
+    "GET /api/tracker/enrollments": "conforming",
+    "GET /api/tracker/enrollments/:id": "conforming",
+    "GET /api/tracker/events": "conforming",
+    "GET /api/tracker/events/:id": "conforming",
+    "GET /api/tracker/jobs/:id": "deviating",
+    "GET /api/tracker/jobs/:id/report": "conforming",
+    "GET /api/tracker/relationships": "conforming",
+    "GET /api/tracker/relationships/:id": "conforming",
+    "GET /api/tracker/trackedEntities": "conforming",
+    "GET /api/tracker/trackedEntities/:id": "conforming",
+    "GET /api/userLookup": "conforming",
     "PATCH /api/*": "deviating",
-    "POST /api/*": "conforming",
-    "POST /api/dataElements": "unchecked",
+    "POST /api/:collection(^[A-Za-z]+$)": "unchecked",
+    "POST /api/*": "unchecked",
+    "POST /api/completeDataSetRegistrations": "deviating",
+    "POST /api/dataStore/:namespace/:key": "deviating",
+    "POST /api/dataValues": "conforming",
     "POST /api/dataValueSets": "deviating",
     "POST /api/enrollments": "conforming",
     "POST /api/events": "conforming",
     "POST /api/metadata": "deviating",
-    "POST /api/organisationUnits": "unchecked",
+    "POST /api/resourceTables/analytics": "deviating",
     "POST /api/trackedEntityInstances": "conforming",
-    "PUT /api/*": "deviating"
+    "POST /api/tracker": "conforming",
+    "PUT /api/*": "deviating",
+    "PUT /api/dataStore/:namespace/:key": "deviating"
   },
   "failures": {},
   "unrouted": [],
@@ -77,21 +119,14 @@
       "evidence": "https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/AbstractFullReadOnlyController.java#L224 + https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/query/GetObjectParams.java#L104-L112 + https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-api/src/main/java/org/hisp/dhis/fieldfiltering/FieldPreset.java#L68-L70"
     },
     {
-      "route": "POST /api/dataElements",
+      "route": "POST /api/:collection(^[A-Za-z]+$)",
       "kind": "unknown-status",
       "category": "vendor-spec-wrong",
       "reason": "A metadata create answers 201 Created: AbstractCrudController.postObject sets HttpStatus.CREATED (and a Location) on the ObjectReport WebMessage, and WebMessageControllerAdvice copies that status onto the response. The spec documents only 200.",
       "evidence": "https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/AbstractCrudController.java#L319-L324 + https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/WebMessageControllerAdvice.java#L82-L84"
     },
     {
-      "route": "POST /api/organisationUnits",
-      "kind": "unknown-status",
-      "category": "vendor-spec-wrong",
-      "reason": "A metadata create answers 201 Created: AbstractCrudController.postObject sets HttpStatus.CREATED (and a Location) on the ObjectReport WebMessage, and WebMessageControllerAdvice copies that status onto the response. The spec documents only 200.",
-      "evidence": "https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/AbstractCrudController.java#L319-L324 + https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/WebMessageControllerAdvice.java#L82-L84"
-    },
-    {
-      "route": "POST /api/organisationUnits",
+      "route": "POST /api/:collection(^[A-Za-z]+$)",
       "kind": "request-schema",
       "pointer": "/",
       "message": "missing required property 'aggregationType'",
@@ -100,7 +135,7 @@
       "evidence": "https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/openapi/Property.java#L287-L297"
     },
     {
-      "route": "POST /api/organisationUnits",
+      "route": "POST /api/:collection(^[A-Za-z]+$)",
       "kind": "request-schema",
       "pointer": "/parent",
       "category": "vendor-spec-wrong",
@@ -200,6 +235,110 @@
       "category": "vendor-spec-wrong",
       "reason": "WebMessage.response is a polymorphic WebMessageResponse the generator renders as a oneOf over 16 subtypes with no discriminator. Eight of them (ObjectReportWebMessageResponse, ApiTokenCreationResponse, ErrorReportsWebMessageResponse, FileResourceWebMessageResponse, MergeWebResponse, MetadataSyncSummary, SoftwareUpdateResponse, TrackerJobWebMessageResponse) have no required properties, so every object matches several and no response body can satisfy the oneOf. It should be an anyOf (or carry a responseType discriminator).",
       "evidence": "https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-services/dhis-service-dxf2/src/main/java/org/hisp/dhis/dxf2/webmessage/WebMessage.java#L91-L110"
+    },
+    {
+      "route": "POST /api/*",
+      "kind": "unknown-operation",
+      "category": "spec-gap",
+      "reason": "As for GET /api/*: a versioned path (/api/43/tracker) matches no operation, because the spec writes every path without DHIS2's optional /api/{version}/ segment.",
+      "evidence": "https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/filter/ApiVersionFilter.java#L78-L101"
+    },
+    {
+      "route": "POST /api/dataStore/:namespace/:key",
+      "kind": "response-schema",
+      "pointer": "/",
+      "message": "missing required property 'errorCode'",
+      "category": "vendor-spec-wrong",
+      "reason": "The spec marks WebMessage.errorCode required only because DHIS2's OpenAPI generator marks every enum-typed property required. errorCode is documented as relevant only for Status ERROR, is null on success, and DHIS2 serialises with NON_NULL, so a successful write never carries it.",
+      "evidence": "https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-api/src/main/java/org/hisp/dhis/webmessage/WebResponse.java#L69-L75 + https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-support/dhis-support-commons/src/main/java/org/hisp/dhis/commons/jackson/config/JacksonObjectMapperConfig.java#L173-L174 + https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/openapi/Property.java#L287-L297"
+    },
+    {
+      "route": "PUT /api/dataStore/:namespace/:key",
+      "kind": "response-schema",
+      "pointer": "/",
+      "message": "missing required property 'errorCode'",
+      "category": "vendor-spec-wrong",
+      "reason": "The spec marks WebMessage.errorCode required only because DHIS2's OpenAPI generator marks every enum-typed property required. errorCode is documented as relevant only for Status ERROR, is null on success, and DHIS2 serialises with NON_NULL, so a successful write never carries it.",
+      "evidence": "https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-api/src/main/java/org/hisp/dhis/webmessage/WebResponse.java#L69-L75 + https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-support/dhis-support-commons/src/main/java/org/hisp/dhis/commons/jackson/config/JacksonObjectMapperConfig.java#L173-L174 + https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/openapi/Property.java#L287-L297"
+    },
+    {
+      "route": "DELETE /api/dataStore/:namespace/:key",
+      "kind": "response-schema",
+      "pointer": "/",
+      "message": "missing required property 'errorCode'",
+      "category": "vendor-spec-wrong",
+      "reason": "The spec marks WebMessage.errorCode required only because DHIS2's OpenAPI generator marks every enum-typed property required. errorCode is documented as relevant only for Status ERROR, is null on success, and DHIS2 serialises with NON_NULL, so a successful write never carries it.",
+      "evidence": "https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-api/src/main/java/org/hisp/dhis/webmessage/WebResponse.java#L69-L75 + https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-support/dhis-support-commons/src/main/java/org/hisp/dhis/commons/jackson/config/JacksonObjectMapperConfig.java#L173-L174 + https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/openapi/Property.java#L287-L297"
+    },
+    {
+      "route": "POST /api/completeDataSetRegistrations",
+      "kind": "response-schema",
+      "pointer": "/",
+      "message": "missing required property 'errorCode'",
+      "category": "vendor-spec-wrong",
+      "reason": "The spec marks WebMessage.errorCode required only because DHIS2's OpenAPI generator marks every enum-typed property required. errorCode is documented as relevant only for Status ERROR, is null on success, and DHIS2 serialises with NON_NULL, so a successful write never carries it.",
+      "evidence": "https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-api/src/main/java/org/hisp/dhis/webmessage/WebResponse.java#L69-L75 + https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-support/dhis-support-commons/src/main/java/org/hisp/dhis/commons/jackson/config/JacksonObjectMapperConfig.java#L173-L174 + https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/openapi/Property.java#L287-L297"
+    },
+    {
+      "route": "POST /api/completeDataSetRegistrations",
+      "kind": "response-schema",
+      "pointer": "/response",
+      "category": "vendor-spec-wrong",
+      "reason": "WebMessage.response is a polymorphic WebMessageResponse the generator renders as a oneOf over 16 subtypes with no discriminator. Eight of them (ObjectReportWebMessageResponse, ApiTokenCreationResponse, ErrorReportsWebMessageResponse, FileResourceWebMessageResponse, MergeWebResponse, MetadataSyncSummary, SoftwareUpdateResponse, TrackerJobWebMessageResponse) have no required properties, so every object matches several and no response body can satisfy the oneOf. It should be an anyOf (or carry a responseType discriminator).",
+      "evidence": "https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-services/dhis-service-dxf2/src/main/java/org/hisp/dhis/dxf2/webmessage/WebMessage.java#L91-L110"
+    },
+    {
+      "route": "POST /api/resourceTables/analytics",
+      "kind": "response-schema",
+      "pointer": "/",
+      "message": "missing required property 'errorCode'",
+      "category": "vendor-spec-wrong",
+      "reason": "The spec marks WebMessage.errorCode required only because DHIS2's OpenAPI generator marks every enum-typed property required. errorCode is documented as relevant only for Status ERROR, is null on success, and DHIS2 serialises with NON_NULL, so a successful write never carries it.",
+      "evidence": "https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-api/src/main/java/org/hisp/dhis/webmessage/WebResponse.java#L69-L75 + https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-support/dhis-support-commons/src/main/java/org/hisp/dhis/commons/jackson/config/JacksonObjectMapperConfig.java#L173-L174 + https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/openapi/Property.java#L287-L297"
+    },
+    {
+      "route": "POST /api/resourceTables/analytics",
+      "kind": "response-schema",
+      "pointer": "/response",
+      "category": "vendor-spec-wrong",
+      "reason": "WebMessage.response is a polymorphic WebMessageResponse the generator renders as a oneOf over 16 subtypes with no discriminator. Eight of them (ObjectReportWebMessageResponse, ApiTokenCreationResponse, ErrorReportsWebMessageResponse, FileResourceWebMessageResponse, MergeWebResponse, MetadataSyncSummary, SoftwareUpdateResponse, TrackerJobWebMessageResponse) have no required properties, so every object matches several and no response body can satisfy the oneOf. It should be an anyOf (or carry a responseType discriminator).",
+      "evidence": "https://github.com/dhis2/dhis2-core/blob/7504d4374822ae097ed2caaba86af363cc5d1e2d/dhis-2/dhis-services/dhis-service-dxf2/src/main/java/org/hisp/dhis/dxf2/webmessage/WebMessage.java#L91-L110"
+    },
+    {
+      "route": "GET /api/systemSettings",
+      "kind": "response-schema",
+      "pointer": "/",
+      "message": "missing required property",
+      "category": "vendor-spec-wrong",
+      "reason": "`key` narrows the answer to the settings named, so every other property is absent; the spec requires all 43 number- and enum-typed settings on any read. The live server answers {\"applicationTitle\":\"…\",\"keyFlag\":\"sierra_leone\"} to ?key=applicationTitle&key=keyFlag.",
+      "evidence": "live exchange 2026-12-26, DHIS2 2.43.3 (revision 541f865): GET https://play.im.dhis2.org/stable-2-43-3/api/systemSettings?key=applicationTitle&key=keyFlag"
+    },
+    {
+      "route": "GET /api/metadata",
+      "kind": "response-schema",
+      "pointer": "/",
+      "message": "missing required property",
+      "category": "vendor-spec-wrong",
+      "reason": "The spec gives the export's parameter object (MetadataExportParams: defaults, download, inclusionStrategy) as its response. The live server answers {\"system\":{…},\"dataElements\":[…]}: a system block, then one array per exported type.",
+      "evidence": "live exchange 2026-12-26, DHIS2 2.43.3 (revision 541f865): GET https://play.im.dhis2.org/stable-2-43-3/api/metadata?dataElements=true&fields=id,name&filter=id:eq:fbfJHSPpUQD"
+    },
+    {
+      "route": "GET /api/sqlViews/:id/data",
+      "kind": "response-schema",
+      "pointer": "/listGrid/headers/*",
+      "message": "missing required property 'valueType'",
+      "category": "vendor-spec-wrong",
+      "reason": "A SQL view's columns have no DHIS2 value type: live headers are {name, column, type, hidden, meta}. The spec requires valueType only because it is an enum.",
+      "evidence": "live exchange 2026-12-26, DHIS2 2.43.3 (revision 541f865): GET https://play.im.dhis2.org/stable-2-43-3/api/sqlViews/qMYMT0iUGkG/data?var=valueType:BOOLEAN"
+    },
+    {
+      "route": "GET /api/tracker/jobs/:id",
+      "kind": "response-schema",
+      "pointer": "/*",
+      "message": "missing required property 'dataType'",
+      "category": "vendor-spec-wrong",
+      "reason": "Notification.dataType says what kind of `data` a message carries, so a message without data has none. The live server's notifications omit it (same Notification schema, seen on /api/system/tasks), as do the tracker guide's examples; the spec requires it only because it is an enum.",
+      "evidence": "live exchange 2026-12-26, DHIS2 2.43.3 (revision 541f865): GET https://play.im.dhis2.org/stable-2-43-3/api/system/tasks/ANALYTICS_TABLE"
     }
   ]
 }

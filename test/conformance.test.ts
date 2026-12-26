@@ -25,7 +25,10 @@ describe('conformance capture', () => {
       expect(typeof ex.status).toBe('number');
       expect(ex.status).toBeLessThan(500);
       if (ex.contentType?.includes('json') && ex.responseBody !== undefined) {
-        expect(typeof ex.responseBody).toBe('object');
+        // A scalar is a legitimate body (a data store value, ping's bare
+        // `pong`); JSON text left as a string means it was not parsed.
+        if (typeof ex.responseBody === 'string') expect(ex.responseBody).not.toMatch(/^\s*[[{"]/);
+        else expect(typeof ex.responseBody).toBe('object');
       }
     }
     const post = exchanges.find((e) => e.method === 'POST');

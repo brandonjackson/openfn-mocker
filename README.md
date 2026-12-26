@@ -228,7 +228,7 @@ config are:
 
 | System | Plugin keys | Meaning |
 |--------|-------------|---------|
-| `dhis2` | `version` | Value reported by `GET /api/system/info`. |
+| `dhis2` | `version` | Value reported by `GET /api/system/info`. Also picks the tracker export shape: `{ instances, ... }` up to 2.40, `{ pager, events }` from 2.41. |
 | `commcare` | `domain`, `app_id` | Project space and app id used in Tastypie paths / envelopes. |
 | `fhir` | `variant`, `apiPath` | FHIR release (`r4`) and the sub-path of the FHIR base (empty because `/fhir` is already the base). |
 | `mailgun` | `domain` | Sending domain in `POST /v3/{domain}/messages`. |
