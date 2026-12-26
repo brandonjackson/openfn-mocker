@@ -3,8 +3,8 @@
   "totals": {
     "systems": 68,
     "specOperations": 21233,
-    "exercised": 1080,
-    "percent": 5.1
+    "exercised": 1147,
+    "percent": 5.4
   },
   "systems": [
     {
@@ -171,13 +171,13 @@
       "system": "dhis2",
       "adaptor": "dhis2",
       "specOperations": 2609,
-      "exercised": 30,
-      "percent": 1.1,
-      "routes": 25,
-      "verified": 22,
+      "exercised": 97,
+      "percent": 3.7,
+      "routes": 67,
+      "verified": 64,
       "counts": {
-        "conforming": 13,
-        "deviating": 9,
+        "conforming": 46,
+        "deviating": 18,
         "unchecked": 3,
         "failing": 0,
         "unexercised": 0

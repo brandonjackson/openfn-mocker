@@ -4,9 +4,11 @@ import type { DataStore } from '../../store.js';
 import { seed, genUid } from './seed.js';
 import { usage } from './usage.js';
 import { guide } from './guide.js';
+import { listEnvelope, selectFields, type Query } from './query.js';
+import { matchService, notFound, services, type Service } from './services.js';
 
 /**
- * DHIS2 (port 4010, Basic auth, credential field hostUrl).
+ * DHIS2 (Basic auth, credential field hostUrl).
  *
  * DHIS2's Web API is not plain CRUD: list responses carry a `pager` plus a
  * resource-typed array, tracker POSTs return an ImportSummary envelope, and
@@ -27,156 +29,6 @@ const ID_FIELD: Record<string, string> = {
   dataValueSets: 'id',
 };
 
-interface FilterClause {
-  field: string;
-  op: string;
-  value: string;
-}
-
-/** Parse DHIS2 `?filter=field:op:value` params (repeatable). */
-function parseFilters(query: Record<string, any>): FilterClause[] {
-  const raw = query.filter;
-  if (raw === undefined || raw === null) return [];
-  const arr = Array.isArray(raw) ? raw : [raw];
-  const out: FilterClause[] = [];
-  for (const entry of arr) {
-    const parts = String(entry).split(':');
-    if (parts.length < 2) continue;
-    const [field, op, ...rest] = parts;
-    out.push({ field, op, value: rest.join(':') });
-  }
-  return out;
-}
-
-function applyFilters(items: any[], filters: FilterClause[]): any[] {
-  if (filters.length === 0) return items;
-  return items.filter((item) =>
-    filters.every((f) => {
-      const v = (item as Record<string, any>)[f.field];
-      const val = f.value ?? '';
-      switch (f.op) {
-        case 'eq':
-          return String(v) === val;
-        case 'ne':
-          return String(v) !== val;
-        case 'like':
-        case 'ilike':
-          return String(v ?? '').toLowerCase().includes(val.toLowerCase());
-        default:
-          return true;
-      }
-    })
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Field filtering (`?fields=`), as DHIS2's FieldFilterService applies it to
-// metadata reads: a list defaults to the ID_NAME preset (`id,displayName`), a
-// single object to `*`, and a nested reference that is not itself expanded
-// with `[...]` comes back id-only (FieldPathHelper.expandReference).
-// ---------------------------------------------------------------------------
-
-interface FieldNode {
-  name: string;
-  children?: FieldNode[];
-}
-
-const FIELD_PRESETS: Record<string, string[]> = {
-  all: ['*'],
-  owner: ['*'],
-  persisted: ['*'],
-  simple: ['*'],
-  id: ['id'],
-  code: ['code'],
-  idName: ['id', 'displayName'],
-  identifiable: ['id', 'name', 'code', 'created', 'lastUpdated', 'lastUpdatedBy'],
-  nameable: ['id', 'name', 'shortName', 'description', 'code', 'created', 'lastUpdated'],
-};
-
-/** Parse a DHIS2 field expression (`id,name,parent[id,name],:nameable`) into a tree. */
-function parseFields(spec: string): FieldNode[] {
-  const parts: string[] = [];
-  let depth = 0;
-  let cur = '';
-  for (const ch of spec) {
-    if (ch === '[' || ch === '(') depth++;
-    if (ch === ']' || ch === ')') depth--;
-    if (ch === ',' && depth === 0) {
-      parts.push(cur);
-      cur = '';
-    } else cur += ch;
-  }
-  parts.push(cur);
-  const out: FieldNode[] = [];
-  for (const raw of parts.map((p) => p.trim()).filter(Boolean)) {
-    if (raw.startsWith('!')) continue; // exclusions: not modelled, the field is simply not added
-    const open = raw.search(/[[(]/);
-    if (open > 0) {
-      out.push({ name: raw.slice(0, open), children: parseFields(raw.slice(open + 1, -1)) });
-    } else if (raw.startsWith(':')) {
-      for (const f of FIELD_PRESETS[raw.slice(1)] ?? ['*']) out.push({ name: f });
-    } else out.push({ name: raw });
-  }
-  return out;
-}
-
-const isPlainObject = (v: unknown): v is Record<string, any> =>
-  v !== null && typeof v === 'object' && !Array.isArray(v);
-
-/** A nested value with no sub-selection: references collapse to `{ id }`. */
-function defaultValue(v: any): any {
-  if (Array.isArray(v)) return v.map(defaultValue);
-  if (isPlainObject(v) && typeof v.id === 'string') return { id: v.id };
-  return v;
-}
-
-/** Project one object through a field tree. */
-function project(obj: any, fields: FieldNode[]): any {
-  if (Array.isArray(obj)) return obj.map((o) => project(o, fields));
-  if (!isPlainObject(obj)) return obj;
-  const src: Record<string, any> =
-    typeof obj.name === 'string' && obj.displayName === undefined ? { ...obj, displayName: obj.name } : obj;
-  const out: Record<string, any> = {};
-  if (fields.some((f) => f.name === '*')) {
-    for (const [k, v] of Object.entries(src)) out[k] = defaultValue(v);
-  }
-  for (const f of fields) {
-    if (f.name === '*' || !(f.name in src)) continue;
-    out[f.name] = f.children ? project(src[f.name], f.children) : defaultValue(src[f.name]);
-  }
-  return out;
-}
-
-/** Apply `?fields=` (or the default for a list / a single object) to a metadata read. */
-function selectFields(value: any, query: Record<string, any>, list: boolean): any {
-  const raw = query.fields;
-  const spec = Array.isArray(raw) ? raw.join(',') : typeof raw === 'string' && raw.trim() ? raw : undefined;
-  const fields = spec ? parseFields(spec) : list ? FIELD_PRESETS.idName.map((name) => ({ name })) : [{ name: '*' }];
-  return project(value, fields);
-}
-
-/** Build a DHIS2 list envelope `{ pager, "<resourceType>": [...] }`. */
-function listEnvelope(resourceType: string, all: any[], query: Record<string, any>): any {
-  // Legacy tracker lists render every field unless `fields` narrows them (2.40's
-  // controllers use getFieldsFromRequestOrAll); metadata lists default to id,displayName.
-  const filtered = applyFilters(all, parseFilters(query));
-  const items =
-    LEGACY_TRACKER.has(resourceType) && query.fields === undefined
-      ? filtered
-      : filtered.map((item) => selectFields(item, query, true));
-  const paging = query.paging;
-  if (paging === 'false' || paging === false) {
-    return { [resourceType]: items };
-  }
-  const page = Math.max(1, parseInt(String(query.page ?? '1'), 10) || 1);
-  const pageSize = Math.max(1, parseInt(String(query.pageSize ?? '50'), 10) || 50);
-  const total = items.length;
-  const pageCount = Math.max(1, Math.ceil(total / pageSize));
-  const start = (page - 1) * pageSize;
-  const paged = items.slice(start, start + pageSize);
-  return { pager: { page, pageSize, pageCount, total }, [resourceType]: paged };
-}
-
 /** Standard DHIS2 ImportSummary response for a single created object. */
 function importSummary(reference: string, counted: 'imported' | 'updated' = 'imported'): any {
   return {
@@ -191,13 +43,6 @@ function importSummary(reference: string, counted: 'imported' | 'updated' = 'imp
     },
   };
 }
-
-const NOT_FOUND = {
-  httpStatus: 'Not Found',
-  httpStatusCode: 404,
-  status: 'ERROR',
-  message: 'Object not found.',
-};
 
 /**
  * The deprecated (pre-2.41) tracker resources. DHIS2 2.40 and earlier serve
@@ -217,6 +62,23 @@ const KLASS: Record<string, string> = {
   dataSets: 'org.hisp.dhis.dataset.DataSet',
   optionSets: 'org.hisp.dhis.option.OptionSet',
   options: 'org.hisp.dhis.option.Option',
+  organisationUnitGroups: 'org.hisp.dhis.organisationunit.OrganisationUnitGroup',
+  organisationUnitGroupSets: 'org.hisp.dhis.organisationunit.OrganisationUnitGroupSet',
+  organisationUnitLevels: 'org.hisp.dhis.organisationunit.OrganisationUnitLevel',
+  dataElementGroups: 'org.hisp.dhis.dataelement.DataElementGroup',
+  indicatorGroups: 'org.hisp.dhis.indicator.IndicatorGroup',
+  indicatorTypes: 'org.hisp.dhis.indicator.IndicatorType',
+  categories: 'org.hisp.dhis.category.Category',
+  categoryCombos: 'org.hisp.dhis.category.CategoryCombo',
+  categoryOptions: 'org.hisp.dhis.category.CategoryOption',
+  categoryOptionCombos: 'org.hisp.dhis.category.CategoryOptionCombo',
+  programIndicators: 'org.hisp.dhis.program.ProgramIndicator',
+  programRules: 'org.hisp.dhis.programrule.ProgramRule',
+  relationshipTypes: 'org.hisp.dhis.relationship.RelationshipType',
+  userGroups: 'org.hisp.dhis.user.UserGroup',
+  userRoles: 'org.hisp.dhis.user.UserRole',
+  validationRules: 'org.hisp.dhis.validation.ValidationRule',
+  legendSets: 'org.hisp.dhis.legend.LegendSet',
 };
 
 const klassOf = (collection: string): string => {
@@ -280,6 +142,19 @@ function importSummaries(
   };
 }
 
+/** 'dataElements' -> 'DataElement', as DHIS2 names a type in its messages. */
+const typeName = (collection: string): string => klassOf(collection).split('.').pop() ?? collection;
+
+const notSupported = (reply: FastifyReply, method: string) => {
+  reply.code(405);
+  return {
+    httpStatus: 'Method Not Allowed',
+    httpStatusCode: 405,
+    status: 'ERROR',
+    message: `Request method '${method}' is not supported`,
+  };
+};
+
 /** Apply an RFC 6902 JSON Patch (the body DHIS2's PATCH /api/{type}/{uid} takes) to a record. */
 function applyJsonPatch(record: Record<string, any>, ops: any[]): Record<string, any> {
   const out = JSON.parse(JSON.stringify(record));
@@ -305,71 +180,38 @@ function applyJsonPatch(record: Record<string, any>, ops: any[]): Record<string,
 }
 
 /**
- * New Tracker API (/api/tracker) object types, mapped to their store collection,
- * the id field carried inside each object, and the bundleReport type key.
+ * POST /api/metadata: ingest a bundle of collections. DHIS2 wraps the
+ * ImportReport (stats + one typeReport per object type) in a WebMessage.
  */
-const TRACKER_TYPES: Record<string, { collection: string; idField: string; reportType: string }> = {
-  trackedEntities: { collection: 'trackedEntities', idField: 'trackedEntity', reportType: 'TRACKED_ENTITY' },
-  events: { collection: 'events', idField: 'event', reportType: 'EVENT' },
-  enrollments: { collection: 'enrollments', idField: 'enrollment', reportType: 'ENROLLMENT' },
-  relationships: { collection: 'relationships', idField: 'relationship', reportType: 'RELATIONSHIP' },
-};
-
-/** A representative DHIS2 /api/analytics response (aggregate grid). */
-function analyticsResponse(): Record<string, any> {
+function importMetadata(store: DataStore, body: unknown): Record<string, any> {
+  const stats = () => ({ created: 0, updated: 0, deleted: 0, ignored: 0, total: 0 });
+  const totals = stats();
+  const typeReports: any[] = [];
+  for (const [key, value] of Object.entries((body ?? {}) as Record<string, any>)) {
+    if (!Array.isArray(value)) continue;
+    const idField = ID_FIELD[key] ?? 'id';
+    const klass = klassOf(key);
+    const own = stats();
+    const objectReports = value.map((item, index) => {
+      const obj: Record<string, any> = item && typeof item === 'object' ? item : {};
+      const existing = obj[idField];
+      const uid = existing != null && String(existing).length > 0 ? String(existing) : genUid();
+      const outcome = store.get(key, uid) === undefined ? 'created' : 'updated';
+      for (const s of [own, totals]) {
+        s[outcome]++;
+        s.total++;
+      }
+      store.create(key, uid, { ...obj, [idField]: uid });
+      return { klass, index, uid, errorReports: [] };
+    });
+    typeReports.push({ klass, stats: own, objectReports });
+  }
   return {
-    headers: [
-      { name: 'dx', column: 'Data', valueType: 'TEXT', type: 'java.lang.String', hidden: false, meta: true },
-      { name: 'pe', column: 'Period', valueType: 'TEXT', type: 'java.lang.String', hidden: false, meta: true },
-      { name: 'ou', column: 'Organisation unit', valueType: 'TEXT', type: 'java.lang.String', hidden: false, meta: true },
-      { name: 'value', column: 'Value', valueType: 'NUMBER', type: 'java.lang.Double', hidden: false, meta: false },
-    ],
-    metaData: {
-      items: {
-        fbfJHSPpUQD: { name: 'ANC 1st visit' },
-        cYeuwXTCPkU: { name: 'ANC 2nd visit' },
-        ImspTQPwCqd: { name: 'Sierra Leone' },
-        '202401': { name: 'January 2024' },
-      },
-      dimensions: { dx: ['fbfJHSPpUQD', 'cYeuwXTCPkU'], pe: ['202401'], ou: ['ImspTQPwCqd'] },
-    },
-    rows: [
-      ['fbfJHSPpUQD', '202401', 'ImspTQPwCqd', '123.0'],
-      ['cYeuwXTCPkU', '202401', 'ImspTQPwCqd', '98.0'],
-    ],
-    // The grid reports its own dimensions: `width`/`headerWidth` count the
-    // columns, `visibleWidth` the non-hidden ones and `height` the rows.
-    // `lastDataRow` is a flag (is the cursor on the grid's last data row), not
-    // an index.
-    width: 4,
-    height: 2,
-    headerWidth: 4,
-    visibleWidth: 4,
-    lastDataRow: false,
+    httpStatus: 'OK',
+    httpStatusCode: 200,
+    status: 'OK',
+    response: { responseType: 'ImportReport', status: 'OK', stats: totals, typeReports },
   };
-}
-
-/** A small /api/schemas catalog (enough for get('schemas') / get('schemas/x')). */
-function schemaList(port: number): Array<Record<string, any>> {
-  // `order` is the schema's rank in DHIS2's metadata import order — required on
-  // every schema, and what an importer sorts a metadata payload by.
-  const mk = (name: string, plural: string, klass: string, order: number) => ({
-    name,
-    plural,
-    klass: `org.hisp.dhis.${klass}`,
-    metadata: true,
-    order,
-    href: `http://localhost:${port}/api/schemas/${name}`,
-  });
-  return [
-    mk('dataElement', 'dataElements', 'dataelement.DataElement', 1300),
-    mk('organisationUnit', 'organisationUnits', 'organisationunit.OrganisationUnit', 1310),
-    mk('program', 'programs', 'program.Program', 1320),
-    mk('trackedEntityType', 'trackedEntityTypes', 'trackedentity.TrackedEntityType', 1330),
-    mk('dataSet', 'dataSets', 'dataset.DataSet', 1340),
-    mk('optionSet', 'optionSets', 'option.OptionSet', 1350),
-    mk('option', 'options', 'option.Option', 1360),
-  ];
 }
 
 const plugin: MockSystemPlugin = {
@@ -394,20 +236,20 @@ const plugin: MockSystemPlugin = {
   async overrides(app: FastifyInstance, store: DataStore, config: SystemConfig) {
     const baseUrl = `http://localhost:${config.port}`;
 
-    // --- System info (also served behind /api/{version}/ by the wildcard) ---
-    const systemInfo = () => ({
-      version: (config.version as string) || '2.39',
-      revision: '9d9dcf1',
-      serverDate: new Date().toISOString(),
-      contextPath: baseUrl,
-      // The session lifetime in seconds — the one field DHIS2 marks required on
-      // this resource — plus the locale/calendar context a client reads with it.
-      sessionTimeout: 3600,
-      calendar: 'iso8601',
-      dateFormat: 'yyyy-mm-dd',
-      serverTimeZoneId: 'Etc/UTC',
-    });
-    app.get('/api/system/info', async () => systemInfo());
+    // Everything that is not plain metadata CRUD, each at its own /api route.
+    // The /api/* wildcard below serves the same table behind /api/{version}/.
+    const table: Service[] = [
+      ...services(store, config, baseUrl),
+      { method: 'POST', path: '/metadata', handler: ({ body }) => importMetadata(store, body) },
+    ];
+    for (const { method, path, handler } of table) {
+      app.route({
+        method,
+        url: `/api${path}`,
+        handler: async (req, reply) =>
+          handler({ params: req.params as Record<string, string>, query: (req.query ?? {}) as Query, body: req.body }, reply),
+      });
+    }
 
     /** Create one metadata object: store it and answer 201 + Location + ObjectReport. */
     const createMetadata = (collection: string, body: any, reply: FastifyReply) => {
@@ -441,19 +283,22 @@ const plugin: MockSystemPlugin = {
       return out;
     };
 
+    /** A collection's records; org units also take `level=` (OrganisationUnitController). */
+    const recordsOf = (collection: string, query: Query): any[] =>
+      collection === 'organisationUnits' && query.level !== undefined
+        ? store.list(collection, (o) => String(o.level) === String(query.level))
+        : store.list(collection);
+
     // Metadata resources: list + single-by-uid.
     const metaResources = ['organisationUnits', 'dataElements', 'programs', 'trackedEntityTypes'];
     for (const res of metaResources) {
       app.get(`/api/${res}`, async (req: FastifyRequest) => {
-        return listEnvelope(res, store.list(res), (req.query ?? {}) as Record<string, any>);
+        return listEnvelope(res, recordsOf(res, (req.query ?? {}) as Query), (req.query ?? {}) as Query, `${baseUrl}/api/${res}`);
       });
       app.get(`/api/${res}/:id`, async (req: FastifyRequest, reply) => {
         const id = (req.params as Record<string, any>).id;
         const item = store.get(res, id);
-        if (item === undefined) {
-          reply.code(404);
-          return NOT_FOUND;
-        }
+        if (item === undefined) return notFound(reply, typeName(res), id);
         return selectFields(item, (req.query ?? {}) as Record<string, any>, false);
       });
     }
@@ -462,7 +307,7 @@ const plugin: MockSystemPlugin = {
     const trackerResources = ['trackedEntityInstances', 'events', 'enrollments'];
     for (const res of trackerResources) {
       app.get(`/api/${res}`, async (req: FastifyRequest) => {
-        return listEnvelope(res, store.list(res), (req.query ?? {}) as Record<string, any>);
+        return listEnvelope(res, store.list(res), (req.query ?? {}) as Query, `${baseUrl}/api/${res}`, true);
       });
     }
 
@@ -470,89 +315,6 @@ const plugin: MockSystemPlugin = {
     for (const res of LEGACY_TRACKER) {
       app.post(`/api/${res}`, async (req: FastifyRequest, reply) => importLegacyTracker(res, req.body, reply));
     }
-    for (const res of ['organisationUnits', 'dataElements']) {
-      app.post(`/api/${res}`, async (req: FastifyRequest, reply) => createMetadata(res, req.body, reply));
-    }
-
-    // dataValueSets: read returns a DataValueSet (the requested dataSet /
-    // period / orgUnit plus their flattened dataValues); POST imports.
-    const readDataValueSet = (query: Record<string, any>) => {
-      const dataValues: any[] = [];
-      for (const set of store.list('dataValueSets')) {
-        if (!Array.isArray(set?.dataValues)) continue;
-        for (const dv of set.dataValues) {
-          const v = { period: set.period, orgUnit: set.orgUnit, ...dv };
-          if (query.period && v.period !== query.period) continue;
-          if (query.orgUnit && v.orgUnit !== query.orgUnit) continue;
-          if (query.dataSet && set.dataSet !== query.dataSet) continue;
-          dataValues.push(v);
-        }
-      }
-      const out: Record<string, any> = {};
-      for (const k of ['dataSet', 'period', 'orgUnit']) if (typeof query[k] === 'string') out[k] = query[k];
-      return { ...out, dataValues };
-    };
-    app.get('/api/dataValueSets', async (req: FastifyRequest) =>
-      readDataValueSet((req.query ?? {}) as Record<string, any>)
-    );
-    app.post('/api/dataValueSets', async (req: FastifyRequest, reply) => {
-      const body = (req.body ?? {}) as Record<string, any>;
-      const uid = genUid();
-      store.create('dataValueSets', uid, { id: uid, ...body });
-      reply.code(200);
-      return {
-        httpStatus: 'OK',
-        httpStatusCode: 200,
-        status: 'OK',
-        message: 'Import was successful.',
-        response: {
-          responseType: 'ImportSummary',
-          status: 'SUCCESS',
-          importCount: {
-            imported: Array.isArray(body.dataValues) ? body.dataValues.length : 1,
-            updated: 0,
-            ignored: 0,
-            deleted: 0,
-          },
-          reference: uid,
-        },
-      };
-    });
-
-    // /api/metadata: ingest a bundle of collections. DHIS2 wraps the
-    // ImportReport (stats + one typeReport per object type) in a WebMessage.
-    app.post('/api/metadata', async (req: FastifyRequest, reply) => {
-      const body = (req.body ?? {}) as Record<string, any>;
-      let created = 0;
-      const typeReports: any[] = [];
-      for (const [key, value] of Object.entries(body)) {
-        if (!Array.isArray(value)) continue;
-        const idField = ID_FIELD[key] ?? 'id';
-        const klass = klassOf(key);
-        const objectReports = value.map((item, index) => {
-          const obj = item && typeof item === 'object' ? item : {};
-          const existing = (obj as Record<string, any>)[idField];
-          const uid = existing != null && String(existing).length > 0 ? String(existing) : genUid();
-          store.create(key, uid, { ...obj, [idField]: uid });
-          return { klass, index, uid, errorReports: [] };
-        });
-        created += objectReports.length;
-        const n = objectReports.length;
-        typeReports.push({ klass, stats: { created: n, updated: 0, deleted: 0, ignored: 0, total: n }, objectReports });
-      }
-      reply.code(200);
-      return {
-        httpStatus: 'OK',
-        httpStatusCode: 200,
-        status: 'OK',
-        response: {
-          responseType: 'ImportReport',
-          status: 'OK',
-          stats: { created, updated: 0, deleted: 0, ignored: 0, total: created },
-          typeReports,
-        },
-      };
-    });
 
     // ---------------------------------------------------------------------
     // Generic /api/** layer for the modern (generic) dhis2 adaptor.
@@ -576,121 +338,68 @@ const plugin: MockSystemPlugin = {
       return segs;
     };
 
-    /** POST /api/tracker — import trackedEntities/events/enrollments/relationships. */
-    const trackerImport = (body: Record<string, any>, reply: FastifyReply) => {
-      const typeReportMap: Record<string, any> = {};
-      let total = 0;
-      for (const [key, meta] of Object.entries(TRACKER_TYPES)) {
-        const arr = Array.isArray(body[key]) ? body[key] : [];
-        const objectReports = arr.map((obj: any) => {
-          const o = obj && typeof obj === 'object' ? obj : {};
-          const existing = o[meta.idField];
-          const uid = existing != null && String(existing).length > 0 ? String(existing) : genUid();
-          store.create(meta.collection, uid, { ...o, [meta.idField]: uid });
-          total++;
-          return { uid, trackerType: meta.reportType, errorReports: [] };
-        });
-        if (objectReports.length) {
-          typeReportMap[meta.reportType] = {
-            trackerType: meta.reportType,
-            stats: { created: objectReports.length, updated: 0, deleted: 0, ignored: 0, total: objectReports.length },
-            objectReports,
-          };
-        }
+    /** GET /api/{resourceType}[/{uid}[/{property}]] for any metadata (or legacy tracker) resource. */
+    const readResource = ([collection, id, property]: string[], query: Query, reply: FastifyReply) => {
+      const url = `${baseUrl}/api/${collection}`;
+      const legacy = LEGACY_TRACKER.has(collection);
+      if (id === undefined) return listEnvelope(collection, recordsOf(collection, query), query, url, legacy);
+      const item = store.get(collection, id);
+      if (item === undefined) return notFound(reply, typeName(collection), id);
+      // A collection property on its own (/api/optionSets/{uid}/options) comes
+      // back unpaged and, unlike the same property inline, with whole objects.
+      if (property !== undefined) {
+        const refs = item[property];
+        if (refs === undefined) return { [property]: [] };
+        const whole = (ref: any) => store.get(property, ref?.id) ?? ref;
+        return { [property]: selectFields(Array.isArray(refs) ? refs.map(whole) : whole(refs), query, false) };
       }
-      reply.code(200);
-      return {
-        status: 'OK',
-        validationReport: { errorReports: [], warningReports: [] },
-        stats: { created: total, updated: 0, deleted: 0, ignored: 0, total },
-        bundleReport: { status: 'OK', typeReportMap },
-      };
+      return legacy && query.fields === undefined ? item : selectFields(item, query, false);
     };
 
-    // GET /api/** — reads for the generic adaptor + new endpoints.
+    // Metadata reads and creates for every resource type without its own route.
+    // The pattern keeps a version number (/api/43/...) out: that is the wildcard's.
+    const COLLECTION = ':collection(^[A-Za-z]+$)';
+    for (const path of ['', '/:id', '/:id/:property']) {
+      app.get(`/api/${COLLECTION}${path}`, async (req: FastifyRequest, reply) => {
+        const { collection, id, property } = req.params as Record<string, string>;
+        return readResource([collection, id, property], (req.query ?? {}) as Query, reply);
+      });
+    }
+    app.post(`/api/${COLLECTION}`, async (req: FastifyRequest, reply) =>
+      createMetadata((req.params as Record<string, string>).collection, req.body, reply)
+    );
+
+    /** Look a versioned path up in the services table and run it. */
+    const callService = (method: string, segs: string[], req: FastifyRequest, reply: FastifyReply) => {
+      const hit = matchService(table, method, segs);
+      return hit && { result: hit.service.handler({ params: hit.params, query: (req.query ?? {}) as Query, body: req.body }, reply) };
+    };
+
+    // GET /api/{version}/... (and paths with a .json suffix).
     app.get('/api/*', async (req: FastifyRequest, reply) => {
       const segs = apiSegments(req);
       if (segs.length === 0) return {};
-      const [head, second, third] = segs;
-      const query = (req.query ?? {}) as Record<string, any>;
-
-      if (head === 'system' && second === 'info') return systemInfo();
-      if (head === 'analytics') return analyticsResponse();
-      if (head === 'resourceTypes') {
-        return { resourceTypes: schemaList(config.port).map((s) => ({ singular: s.name, plural: s.plural, href: s.href })) };
-      }
-      if (head === 'schemas') {
-        const all = schemaList(config.port);
-        if (second) {
-          const found = all.find((s) => s.name === second || s.plural === second);
-          if (!found) {
-            reply.code(404);
-            return NOT_FOUND;
-          }
-          return found;
-        }
-        return { schemas: all };
-      }
-      if (head === 'tracker') {
-        // /api/tracker/{type}[/{id}]
-        const meta = second ? TRACKER_TYPES[second] : undefined;
-        if (!meta) return { instances: [], page: 1, pageSize: 50, total: 0 };
-        if (third) {
-          const item = store.get(meta.collection, third);
-          if (item === undefined) {
-            reply.code(404);
-            return NOT_FOUND;
-          }
-          return item;
-        }
-        const instances = store.list(meta.collection);
-        return { instances, page: 1, pageSize: 50, total: instances.length };
-      }
-      if (head === 'dataValueSets') return readDataValueSet(query);
-
-      // Classic resource: /api/{resourceType}[/{id}]
-      if (segs.length === 1) return listEnvelope(head, store.list(head), query);
-      const item = store.get(head, segs[segs.length - 1]);
-      if (item === undefined) {
-        reply.code(404);
-        return NOT_FOUND;
-      }
-      return LEGACY_TRACKER.has(head) && query.fields === undefined ? item : selectFields(item, query, false);
+      const service = callService('GET', segs, req, reply);
+      return service ? service.result : readResource(segs, (req.query ?? {}) as Query, reply);
     });
 
-    // POST /api/** — new Tracker imports + classic creates for any resourceType.
+    // POST /api/{version}/...
     app.post('/api/*', async (req: FastifyRequest, reply) => {
       const segs = apiSegments(req);
-      if (segs.length === 0) {
-        reply.code(404);
-        return NOT_FOUND;
-      }
-      const head = segs[0];
-      const body = (req.body ?? {}) as Record<string, any>;
-
-      if (head === 'tracker') return trackerImport(body, reply);
-
-      // Classic create, only for a bare collection path: a legacy tracker
-      // import (ImportSummaries) or a metadata create (201 + ObjectReport).
-      if (segs.length === 1) {
-        if (LEGACY_TRACKER.has(head)) return importLegacyTracker(head, body, reply);
-        return createMetadata(head, body, reply);
-      }
-      // POST to /api/{resource}/{id} (update-by-post): merge.
-      const updated = store.update(head, segs[segs.length - 1], body);
-      reply.code(200);
-      return updated ? importSummary(String(segs[segs.length - 1]), 'updated') : NOT_FOUND;
+      const service = callService('POST', segs, req, reply);
+      if (service) return service.result;
+      if (segs.length !== 1) return notSupported(reply, 'POST');
+      if (LEGACY_TRACKER.has(segs[0])) return importLegacyTracker(segs[0], req.body, reply);
+      return createMetadata(segs[0], req.body, reply);
     });
 
     // PUT /api/{resourceType}/{id} — full update.
     app.put('/api/*', async (req: FastifyRequest, reply) => {
       const segs = apiSegments(req);
-      if (segs.length < 2) {
-        reply.code(404);
-        return NOT_FOUND;
-      }
-      const [head] = segs;
-      const id = segs[segs.length - 1];
+      const service = callService('PUT', segs, req, reply);
+      if (service) return service.result;
+      if (segs.length !== 2) return notSupported(reply, 'PUT');
+      const [head, id] = segs;
       const idField = ID_FIELD[head] ?? 'id';
       const body = (req.body ?? {}) as Record<string, any>;
       // Legacy tracker updates answer with an ImportSummary (2.40 controllers).
@@ -701,10 +410,7 @@ const plugin: MockSystemPlugin = {
       }
       // A metadata PUT updates an existing object (AbstractCrudController
       // .putJsonObject looks it up first, so an unknown uid is a 404).
-      if (store.get(head, id) === undefined) {
-        reply.code(404);
-        return NOT_FOUND;
-      }
+      if (store.get(head, id) === undefined) return notFound(reply, typeName(head), id);
       store.replace(head, id, { ...body, [idField]: id });
       reply.code(200);
       return objectReport(head, id);
@@ -715,17 +421,10 @@ const plugin: MockSystemPlugin = {
     // object body is merged too, since the adaptor's http.patch sends one.
     app.patch('/api/*', async (req: FastifyRequest, reply) => {
       const segs = apiSegments(req);
-      if (segs.length < 2) {
-        reply.code(404);
-        return NOT_FOUND;
-      }
-      const [head] = segs;
-      const id = segs[segs.length - 1];
+      if (segs.length !== 2) return notSupported(reply, 'PATCH');
+      const [head, id] = segs;
       const current = store.get(head, id);
-      if (current === undefined) {
-        reply.code(404);
-        return NOT_FOUND;
-      }
+      if (current === undefined) return notFound(reply, typeName(head), id);
       const body = req.body ?? {};
       if (Array.isArray(body)) {
         const idField = ID_FIELD[head] ?? 'id';
@@ -737,27 +436,15 @@ const plugin: MockSystemPlugin = {
       return objectReport(head, id);
     });
 
-    // DELETE /api/{resourceType}/{id} (classic) or DELETE /api/tracker/{type}/{id}.
-    // (The adaptor's destroy() on tracker types goes through POST /api/tracker
-    // with importStrategy=DELETE; a bare DELETE is also accepted here.)
+    // DELETE /api/{resourceType}/{id}. Tracker objects have no such route: the
+    // adaptor's destroy() sends them to POST /api/tracker?importStrategy=DELETE.
     app.delete('/api/*', async (req: FastifyRequest, reply) => {
       const segs = apiSegments(req);
-      if (segs[0] === 'tracker') {
-        const meta = segs[1] ? TRACKER_TYPES[segs[1]] : undefined;
-        if (meta && segs[2]) store.destroy(meta.collection, segs[2]);
-        reply.code(200);
-        return { httpStatus: 'OK', httpStatusCode: 200, status: 'OK' };
-      }
-      if (segs.length < 2) {
-        reply.code(404);
-        return NOT_FOUND;
-      }
-      const head = segs[0];
-      const id = segs[segs.length - 1];
-      if (!store.destroy(head, id)) {
-        reply.code(404);
-        return NOT_FOUND;
-      }
+      const service = callService('DELETE', segs, req, reply);
+      if (service) return service.result;
+      if (segs.length !== 2) return notSupported(reply, 'DELETE');
+      const [head, id] = segs;
+      if (!store.destroy(head, id)) return notFound(reply, typeName(head), id);
       reply.code(200);
       if (LEGACY_TRACKER.has(head)) {
         // 2.40's legacy tracker controllers answer a delete with an ImportSummary.

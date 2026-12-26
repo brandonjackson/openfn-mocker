@@ -30,7 +30,7 @@ const DEFAULT_CONFIG: GenerationConfig = {
     'keep it legible, stable, and covering every system.',
   systems: {
     dhis2: {
-      description: 'Sierra Leone org-unit hierarchy (country -> region -> facility), a Child Programme, ANC data elements.',
+      description: 'Sierra Leone org-unit hierarchy (country -> district -> chiefdom -> facility), a Child Programme, data sets, code lists and users around it.',
     },
     fhir: { description: 'R4 Patients/Encounters/Observations/Condition/Claim for the Sierra Leone cast, with valid cross-references.' },
     commcare: { description: 'Patient-registration cases and form submissions in the test-project domain.' },

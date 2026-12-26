@@ -6,12 +6,14 @@
       "shortName": "Sierra Leone",
       "level": 1,
       "path": "/ImspTQPwCqd",
-      "openingDate": "1970-01-01",
-      "created": "2026-07-03T07:58:55.364Z",
-      "lastUpdated": "2026-07-03T07:58:55.364Z"
+      "openingDate": "1970-01-01T00:00:00.000Z",
+      "aggregationType": "NONE",
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z"
     },
     "O6uvpzGd5pu": {
       "id": "O6uvpzGd5pu",
+      "code": "OU_264",
       "name": "Bo",
       "shortName": "Bo",
       "level": 2,
@@ -19,42 +21,71 @@
       "parent": {
         "id": "ImspTQPwCqd"
       },
-      "openingDate": "1970-01-01",
-      "created": "2026-07-03T07:58:55.364Z",
-      "lastUpdated": "2026-07-03T07:58:55.364Z"
+      "openingDate": "1970-01-01T00:00:00.000Z",
+      "aggregationType": "NONE",
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z"
     },
-    "DiszpKrYNg8": {
-      "id": "DiszpKrYNg8",
-      "name": "Ngelehun CHC",
-      "shortName": "Ngelehun",
+    "YuQRtpLP10I": {
+      "id": "YuQRtpLP10I",
+      "code": "OU_539",
+      "name": "Badjia",
+      "shortName": "Badjia",
       "level": 3,
-      "path": "/ImspTQPwCqd/O6uvpzGd5pu/DiszpKrYNg8",
+      "path": "/ImspTQPwCqd/O6uvpzGd5pu/YuQRtpLP10I",
       "parent": {
         "id": "O6uvpzGd5pu"
       },
-      "openingDate": "1970-01-01",
-      "created": "2026-07-03T07:58:55.364Z",
-      "lastUpdated": "2026-07-03T07:58:55.364Z"
+      "openingDate": "1970-01-01T00:00:00.000Z",
+      "aggregationType": "NONE",
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z"
+    },
+    "DiszpKrYNg8": {
+      "id": "DiszpKrYNg8",
+      "code": "OU_559",
+      "name": "Ngelehun CHC",
+      "shortName": "Ngelehun CHC",
+      "level": 4,
+      "path": "/ImspTQPwCqd/O6uvpzGd5pu/YuQRtpLP10I/DiszpKrYNg8",
+      "parent": {
+        "id": "YuQRtpLP10I"
+      },
+      "openingDate": "1970-01-01T00:00:00.000Z",
+      "aggregationType": "NONE",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -11.4197,
+          8.1039
+        ]
+      },
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z"
     }
   },
   "dataElements": {
     "fbfJHSPpUQD": {
       "id": "fbfJHSPpUQD",
+      "code": "DE_359596",
       "name": "ANC 1st visit",
       "shortName": "ANC 1st visit",
       "valueType": "NUMBER",
       "domainType": "AGGREGATE",
-      "created": "2026-07-03T07:58:55.364Z",
-      "lastUpdated": "2026-07-03T07:58:55.364Z"
+      "aggregationType": "SUM",
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z"
     },
     "cYeuwXTCPkU": {
       "id": "cYeuwXTCPkU",
+      "code": "DE_359597",
       "name": "ANC 2nd visit",
       "shortName": "ANC 2nd visit",
       "valueType": "NUMBER",
       "domainType": "AGGREGATE",
-      "created": "2026-07-03T07:58:55.364Z",
-      "lastUpdated": "2026-07-03T07:58:55.364Z"
+      "aggregationType": "SUM",
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z"
     },
     "qrur9Dvnyt5": {
       "id": "qrur9Dvnyt5",
@@ -62,8 +93,9 @@
       "shortName": "Age",
       "valueType": "INTEGER",
       "domainType": "TRACKER",
-      "created": "2026-07-03T07:58:55.364Z",
-      "lastUpdated": "2026-07-03T07:58:55.364Z"
+      "aggregationType": "AVERAGE",
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z"
     },
     "a3kGcGDCuk6": {
       "id": "a3kGcGDCuk6",
@@ -71,8 +103,75 @@
       "shortName": "Apgar",
       "valueType": "INTEGER",
       "domainType": "TRACKER",
-      "created": "2026-07-03T07:58:55.364Z",
-      "lastUpdated": "2026-07-03T07:58:55.364Z"
+      "aggregationType": "AVERAGE",
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z"
+    },
+    "UXz7xuGCEhU": {
+      "id": "UXz7xuGCEhU",
+      "code": "DE_2005736",
+      "name": "MCH Weight (g)",
+      "shortName": "Weight (g)",
+      "valueType": "NUMBER",
+      "domainType": "TRACKER",
+      "aggregationType": "AVERAGE",
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z"
+    },
+    "s46m5MS0hxu": {
+      "id": "s46m5MS0hxu",
+      "code": "DE_359706",
+      "name": "BCG doses given",
+      "shortName": "BCG doses given",
+      "valueType": "INTEGER",
+      "domainType": "AGGREGATE",
+      "aggregationType": "SUM",
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z"
+    },
+    "pikOziyCXbM": {
+      "id": "pikOziyCXbM",
+      "code": "DE_19",
+      "name": "OPV1 doses given",
+      "shortName": "OPV1 doses given",
+      "valueType": "NUMBER",
+      "domainType": "AGGREGATE",
+      "aggregationType": "SUM",
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z"
+    },
+    "FTRrcoaog83": {
+      "id": "FTRrcoaog83",
+      "code": "DE_1148614",
+      "name": "Accute Flaccid Paralysis (Deaths < 5 yrs)",
+      "shortName": "Accute Flaccid Paral (Deaths < 5 yrs)",
+      "valueType": "NUMBER",
+      "domainType": "AGGREGATE",
+      "aggregationType": "SUM",
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z"
+    },
+    "eY5ehpbEsB7": {
+      "id": "eY5ehpbEsB7",
+      "code": "DE_1148616",
+      "name": "Cholera (Deaths < 5 yrs)",
+      "shortName": "Cholera (Deaths < 5 yrs)",
+      "valueType": "NUMBER",
+      "domainType": "AGGREGATE",
+      "aggregationType": "SUM",
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z"
+    },
+    "Ix2HsbDMLea": {
+      "id": "Ix2HsbDMLea",
+      "code": "DE_1148617",
+      "name": "Dysentery (Deaths < 5 yrs)",
+      "shortName": "Dysentery (Deaths < 5 yrs)",
+      "valueType": "NUMBER",
+      "domainType": "AGGREGATE",
+      "aggregationType": "SUM",
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z"
     },
     "X8zyunlgUfM": {
       "id": "X8zyunlgUfM",
@@ -80,8 +179,915 @@
       "shortName": "Feeding",
       "valueType": "TEXT",
       "domainType": "TRACKER",
-      "created": "2026-07-03T07:58:55.364Z",
-      "lastUpdated": "2026-07-03T07:58:55.364Z"
+      "aggregationType": "NONE",
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z"
+    }
+  },
+  "dataValueSets": {
+    "pBOMPrpg1QX-202501": {
+      "dataSet": "pBOMPrpg1QX",
+      "period": "202501",
+      "orgUnit": "DiszpKrYNg8",
+      "dataValues": [
+        {
+          "dataElement": "Ix2HsbDMLea",
+          "categoryOptionCombo": "HllvX50cXC0",
+          "value": "14",
+          "storedBy": "system",
+          "followup": false
+        },
+        {
+          "dataElement": "FTRrcoaog83",
+          "categoryOptionCombo": "HllvX50cXC0",
+          "value": "12",
+          "storedBy": "system",
+          "followup": false
+        },
+        {
+          "dataElement": "eY5ehpbEsB7",
+          "categoryOptionCombo": "HllvX50cXC0",
+          "value": "16",
+          "storedBy": "system",
+          "followup": false
+        }
+      ]
+    }
+  },
+  "completeDataSetRegistrations": {
+    "pBOMPrpg1QX/202501/DiszpKrYNg8": {
+      "period": "202501",
+      "dataSet": "pBOMPrpg1QX",
+      "organisationUnit": "DiszpKrYNg8",
+      "attributeOptionCombo": "HllvX50cXC0",
+      "date": "2025-02-03",
+      "storedBy": "admin",
+      "completed": true
+    }
+  },
+  "dataStore": {
+    "facility-sync/last-run": {
+      "namespace": "facility-sync",
+      "key": "last-run",
+      "value": {
+        "finishedAt": "2026-01-31T02:00:00Z",
+        "facilitiesSynced": 1
+      }
+    }
+  },
+  "trackerJobs": {
+    "PQK63sMwjQp": {
+      "id": "PQK63sMwjQp",
+      "time": "2026-12-26T04:53:21.754Z",
+      "report": {
+        "status": "OK",
+        "validationReport": {
+          "errorReports": [],
+          "warningReports": []
+        },
+        "stats": {
+          "created": 1,
+          "updated": 0,
+          "deleted": 0,
+          "ignored": 0,
+          "total": 1
+        },
+        "bundleReport": {
+          "status": "OK",
+          "stats": {
+            "created": 1,
+            "updated": 0,
+            "deleted": 0,
+            "ignored": 0,
+            "total": 1
+          },
+          "typeReportMap": {
+            "TRACKED_ENTITY": {
+              "trackerType": "TRACKED_ENTITY",
+              "stats": {
+                "created": 1,
+                "updated": 0,
+                "deleted": 0,
+                "ignored": 0,
+                "total": 1
+              },
+              "objectReports": [
+                {
+                  "trackerType": "TRACKED_ENTITY",
+                  "uid": "PQfMcpmXeFE",
+                  "index": 0,
+                  "errorReports": []
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "systemSettings": {
+    "applicationTitle": {
+      "key": "applicationTitle",
+      "value": "DHIS 2 Demo - Sierra Leone"
+    },
+    "keyFlag": {
+      "key": "keyFlag",
+      "value": "sierra_leone"
+    },
+    "keyUiLocale": {
+      "key": "keyUiLocale",
+      "value": "en"
+    },
+    "keyCalendar": {
+      "key": "keyCalendar",
+      "value": "iso8601"
+    },
+    "keyDateFormat": {
+      "key": "keyDateFormat",
+      "value": "yyyy-MM-dd"
+    },
+    "analysisRelativePeriod": {
+      "key": "analysisRelativePeriod",
+      "value": "LAST_12_MONTHS"
+    }
+  },
+  "organisationUnitLevels": {
+    "H1KlN4QIauv": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "H1KlN4QIauv",
+      "name": "National",
+      "level": 1
+    },
+    "wjP19dkFeIk": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "wjP19dkFeIk",
+      "name": "District",
+      "level": 2
+    },
+    "tTUf91fCytl": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "tTUf91fCytl",
+      "name": "Chiefdom",
+      "level": 3
+    },
+    "m9lBJogzE95": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "m9lBJogzE95",
+      "name": "Facility",
+      "level": 4
+    }
+  },
+  "organisationUnitGroups": {
+    "CXw2yu5fodb": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "CXw2yu5fodb",
+      "code": "CHC",
+      "name": "CHC",
+      "shortName": "CHC",
+      "symbol": "16.png",
+      "aggregationType": "NONE",
+      "featureType": "NONE",
+      "dimensionItemType": "ORGANISATION_UNIT_GROUP",
+      "organisationUnits": [
+        {
+          "id": "DiszpKrYNg8",
+          "name": "Ngelehun CHC"
+        }
+      ],
+      "groupSets": [
+        {
+          "id": "J5jldMd8OHv",
+          "name": "Facility Type"
+        }
+      ]
+    },
+    "oRVt7g429ZO": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "oRVt7g429ZO",
+      "code": "Public facilities",
+      "name": "Public facilities",
+      "shortName": "Public facilities",
+      "aggregationType": "NONE",
+      "featureType": "NONE",
+      "dimensionItemType": "ORGANISATION_UNIT_GROUP",
+      "organisationUnits": [
+        {
+          "id": "DiszpKrYNg8",
+          "name": "Ngelehun CHC"
+        }
+      ],
+      "groupSets": [
+        {
+          "id": "Bpx0589u8y0",
+          "name": "Facility Ownership"
+        }
+      ]
+    }
+  },
+  "organisationUnitGroupSets": {
+    "J5jldMd8OHv": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "J5jldMd8OHv",
+      "name": "Facility Type",
+      "shortName": "Facility Type",
+      "compulsory": true,
+      "dataDimension": true,
+      "dataDimensionType": "DISAGGREGATION",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "organisationUnitGroups": [
+        {
+          "id": "CXw2yu5fodb",
+          "name": "CHC"
+        }
+      ]
+    },
+    "Bpx0589u8y0": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "Bpx0589u8y0",
+      "name": "Facility Ownership",
+      "shortName": "Facility Ownership",
+      "compulsory": true,
+      "dataDimension": true,
+      "dataDimensionType": "DISAGGREGATION",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "organisationUnitGroups": [
+        {
+          "id": "oRVt7g429ZO",
+          "name": "Public facilities"
+        }
+      ]
+    }
+  },
+  "dataSets": {
+    "BfMAe6Itzgt": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "BfMAe6Itzgt",
+      "code": "DS_359711",
+      "name": "Child Health",
+      "shortName": "Child Health",
+      "periodType": "Monthly",
+      "formType": "DEFAULT",
+      "dimensionItemType": "REPORTING_RATE",
+      "categoryCombo": {
+        "id": "bjDvmb4bfuf",
+        "name": "default"
+      },
+      "dataSetElements": [
+        {
+          "dataElement": {
+            "id": "s46m5MS0hxu",
+            "name": "BCG doses given"
+          }
+        },
+        {
+          "dataElement": {
+            "id": "pikOziyCXbM",
+            "name": "OPV1 doses given"
+          }
+        }
+      ],
+      "organisationUnits": [
+        {
+          "id": "DiszpKrYNg8",
+          "name": "Ngelehun CHC"
+        }
+      ],
+      "mobile": true,
+      "version": 21,
+      "expiryDays": 0,
+      "timelyDays": 15,
+      "openFuturePeriods": 12,
+      "openPeriodsAfterCoEndDate": 0
+    },
+    "pBOMPrpg1QX": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "pBOMPrpg1QX",
+      "code": "DS_1148628",
+      "name": "Mortality < 5 years",
+      "shortName": "Mortality < 5 years",
+      "periodType": "Monthly",
+      "formType": "DEFAULT",
+      "dimensionItemType": "REPORTING_RATE",
+      "categoryCombo": {
+        "id": "bjDvmb4bfuf",
+        "name": "default"
+      },
+      "dataSetElements": [
+        {
+          "dataElement": {
+            "id": "FTRrcoaog83",
+            "name": "Accute Flaccid Paralysis (Deaths < 5 yrs)"
+          }
+        },
+        {
+          "dataElement": {
+            "id": "eY5ehpbEsB7",
+            "name": "Cholera (Deaths < 5 yrs)"
+          }
+        },
+        {
+          "dataElement": {
+            "id": "Ix2HsbDMLea",
+            "name": "Dysentery (Deaths < 5 yrs)"
+          }
+        }
+      ],
+      "organisationUnits": [
+        {
+          "id": "DiszpKrYNg8",
+          "name": "Ngelehun CHC"
+        }
+      ],
+      "mobile": true,
+      "version": 21,
+      "expiryDays": 0,
+      "timelyDays": 15,
+      "openFuturePeriods": 12,
+      "openPeriodsAfterCoEndDate": 0
+    }
+  },
+  "dataElementGroups": {
+    "qfxEYY9xAl6": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "qfxEYY9xAl6",
+      "name": "ANC",
+      "shortName": "ANC",
+      "dataElements": [
+        {
+          "id": "fbfJHSPpUQD",
+          "name": "ANC 1st visit"
+        },
+        {
+          "id": "cYeuwXTCPkU",
+          "name": "ANC 2nd visit"
+        }
+      ]
+    }
+  },
+  "indicatorTypes": {
+    "bWuNrMHEoZ0": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "bWuNrMHEoZ0",
+      "name": "Per cent",
+      "factor": 100,
+      "number": false
+    },
+    "JkWynlWMjJR": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "JkWynlWMjJR",
+      "name": "Number (Factor 1)",
+      "factor": 1,
+      "number": true
+    }
+  },
+  "indicators": {
+    "Uvn6LCg7dVU": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "Uvn6LCg7dVU",
+      "code": "IN_52486",
+      "name": "ANC 1 Coverage",
+      "shortName": "ANC 1 Coverage",
+      "description": "Total 1st ANC visits (Fixed and outreach) by expected number of pregnant women.",
+      "dimensionItemType": "INDICATOR",
+      "aggregationType": "NONE",
+      "annualized": true,
+      "indicatorType": {
+        "id": "bWuNrMHEoZ0",
+        "name": "Per cent"
+      },
+      "numerator": "#{fbfJHSPpUQD}",
+      "numeratorDescription": "Total ANC 1 visits",
+      "denominator": "#{h0xKKjijTdI}",
+      "denominatorDescription": "Estimated number of pregnant women"
+    }
+  },
+  "indicatorGroups": {
+    "oehv9EO3vP7": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "oehv9EO3vP7",
+      "name": "ANC",
+      "indicators": [
+        {
+          "id": "Uvn6LCg7dVU",
+          "name": "ANC 1 Coverage"
+        }
+      ]
+    }
+  },
+  "categories": {
+    "GLevLNI9wkl": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "GLevLNI9wkl",
+      "code": "default",
+      "name": "default",
+      "shortName": "default",
+      "dataDimensionType": "DISAGGREGATION",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "categoryOptions": [
+        {
+          "id": "xYerKDKCefk",
+          "name": "default"
+        }
+      ]
+    },
+    "KfdsGBcoiCa": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "KfdsGBcoiCa",
+      "name": "Births attended by",
+      "shortName": "Births attended by",
+      "dataDimensionType": "DISAGGREGATION",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "categoryOptions": [
+        {
+          "id": "TXGfLxZlInA",
+          "name": "SECHN"
+        },
+        {
+          "id": "QgULqw9YDu2",
+          "name": "Midwives"
+        }
+      ]
+    }
+  },
+  "categoryCombos": {
+    "bjDvmb4bfuf": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "bjDvmb4bfuf",
+      "code": "default",
+      "name": "default",
+      "dataDimensionType": "DISAGGREGATION",
+      "skipTotal": false,
+      "isDefault": true,
+      "categories": [
+        {
+          "id": "GLevLNI9wkl",
+          "name": "default"
+        }
+      ],
+      "categoryOptionCombos": [
+        {
+          "id": "HllvX50cXC0",
+          "name": "default"
+        }
+      ]
+    }
+  },
+  "categoryOptionCombos": {
+    "HllvX50cXC0": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "HllvX50cXC0",
+      "code": "default",
+      "name": "default",
+      "aggregationType": "NONE",
+      "dimensionItemType": "CATEGORY_OPTION",
+      "categoryCombo": {
+        "id": "bjDvmb4bfuf",
+        "name": "default"
+      },
+      "categoryOptions": [
+        {
+          "id": "xYerKDKCefk",
+          "name": "default"
+        }
+      ]
+    }
+  },
+  "optionSets": {
+    "pC3N9N77UmT": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "pC3N9N77UmT",
+      "name": "Gender",
+      "valueType": "TEXT",
+      "version": 0,
+      "options": [
+        {
+          "id": "rBvjJYbMCVx",
+          "code": "Male",
+          "name": "Male"
+        },
+        {
+          "id": "Mnp3oXrpAbK",
+          "code": "Female",
+          "name": "Female"
+        }
+      ]
+    }
+  },
+  "options": {
+    "rBvjJYbMCVx": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "rBvjJYbMCVx",
+      "code": "Male",
+      "name": "Male",
+      "sortOrder": 1,
+      "optionSet": {
+        "id": "pC3N9N77UmT",
+        "name": "Gender"
+      }
+    },
+    "Mnp3oXrpAbK": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "Mnp3oXrpAbK",
+      "code": "Female",
+      "name": "Female",
+      "sortOrder": 2,
+      "optionSet": {
+        "id": "pC3N9N77UmT",
+        "name": "Gender"
+      }
+    }
+  },
+  "trackedEntityAttributes": {
+    "w75KJ2mc4zz": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "w75KJ2mc4zz",
+      "name": "First name",
+      "shortName": "First name",
+      "valueType": "TEXT",
+      "aggregationType": "NONE",
+      "preferredSearchOperator": "LIKE",
+      "minCharactersToSearch": 0,
+      "unique": false,
+      "generated": false,
+      "confidential": false,
+      "code": "MMD_PER_NAM"
+    },
+    "zDhUuAYrxNC": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "zDhUuAYrxNC",
+      "name": "Last name",
+      "shortName": "Last name",
+      "valueType": "TEXT",
+      "aggregationType": "NONE",
+      "preferredSearchOperator": "LIKE",
+      "minCharactersToSearch": 0,
+      "unique": false,
+      "generated": false,
+      "confidential": false
+    },
+    "cejWyOfXge6": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "cejWyOfXge6",
+      "name": "Gender",
+      "shortName": "Gender",
+      "valueType": "TEXT",
+      "aggregationType": "NONE",
+      "preferredSearchOperator": "LIKE",
+      "minCharactersToSearch": 0,
+      "unique": false,
+      "generated": false,
+      "confidential": false,
+      "optionSet": {
+        "id": "pC3N9N77UmT",
+        "name": "Gender"
+      },
+      "optionSetValue": true
+    },
+    "lZGmxYbs97q": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "lZGmxYbs97q",
+      "name": "Unique ID",
+      "shortName": "Unique ID",
+      "valueType": "TEXT",
+      "aggregationType": "NONE",
+      "preferredSearchOperator": "LIKE",
+      "minCharactersToSearch": 0,
+      "unique": true,
+      "generated": false,
+      "confidential": false,
+      "code": "MMD_PER_ID"
+    }
+  },
+  "programStages": {
+    "A03MvHHogjR": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "A03MvHHogjR",
+      "name": "Birth",
+      "sortOrder": 1,
+      "minDaysFromStart": 0,
+      "repeatable": false,
+      "program": {
+        "id": "IpHINAT79UW",
+        "name": "Child Programme"
+      },
+      "validationStrategy": "ON_COMPLETE",
+      "formType": "DEFAULT",
+      "featureType": "NONE",
+      "programStageDataElements": [
+        {
+          "dataElement": {
+            "id": "a3kGcGDCuk6"
+          },
+          "compulsory": false,
+          "sortOrder": 0
+        }
+      ]
+    },
+    "ZzYYXq4fJie": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "ZzYYXq4fJie",
+      "name": "Baby Postnatal",
+      "sortOrder": 2,
+      "minDaysFromStart": 6,
+      "repeatable": false,
+      "program": {
+        "id": "IpHINAT79UW",
+        "name": "Child Programme"
+      },
+      "validationStrategy": "ON_COMPLETE",
+      "formType": "DEFAULT",
+      "featureType": "NONE",
+      "programStageDataElements": [
+        {
+          "dataElement": {
+            "id": "X8zyunlgUfM"
+          },
+          "compulsory": false,
+          "sortOrder": 0
+        }
+      ]
+    }
+  },
+  "programIndicators": {
+    "p2Zxg0wcPQ3": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "p2Zxg0wcPQ3",
+      "name": "BCG doses",
+      "shortName": "BCG doses",
+      "program": {
+        "id": "IpHINAT79UW",
+        "name": "Child Programme"
+      },
+      "expression": "#{A03MvHHogjR.bx6fsa0t90x}",
+      "aggregationType": "SUM",
+      "analyticsType": "EVENT"
+    }
+  },
+  "programRules": {
+    "NAgjOfWMXg6": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "NAgjOfWMXg6",
+      "name": "Ask for comment for low apgar",
+      "program": {
+        "id": "IpHINAT79UW",
+        "name": "Child Programme"
+      },
+      "condition": "#{apgarscore} >= 0 && #{apgarscore} < 4 && #{apgarcomment} == ''"
+    }
+  },
+  "relationshipTypes": {
+    "wJ1UZTcmY20": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "wJ1UZTcmY20",
+      "name": "Birth to Baby postnatal",
+      "bidirectional": true,
+      "fromToName": "Birth to Baby postnatal",
+      "toFromName": "Baby postnatal to Birth"
+    }
+  },
+  "validationRules": {
+    "ZoG4yXZi3c3": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "ZoG4yXZi3c3",
+      "name": "ANC 2 <= ANC 1",
+      "description": "ANC 2 cannot be higher than ANC 1",
+      "instruction": "ANC 2 cannot be higher than ANC 1",
+      "importance": "MEDIUM",
+      "operator": "less_than_or_equal_to",
+      "periodType": "Monthly",
+      "aggregationType": "NONE",
+      "dimensionItemType": "DATA_ELEMENT",
+      "leftSide": {
+        "expression": "#{cYeuwXTCPkU}",
+        "description": "ANC 2",
+        "slidingWindow": false,
+        "missingValueStrategy": "NEVER_SKIP"
+      },
+      "rightSide": {
+        "expression": "#{fbfJHSPpUQD}",
+        "description": "ANC 1",
+        "slidingWindow": false,
+        "missingValueStrategy": "NEVER_SKIP"
+      }
+    }
+  },
+  "legendSets": {
+    "Yf6UHoPkdS6": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "Yf6UHoPkdS6",
+      "name": "Age 10y interval",
+      "legends": [
+        {
+          "id": "pZzk1L4Blf1",
+          "name": "0 - 10",
+          "startValue": 0,
+          "endValue": 10,
+          "color": "#FFFFFF"
+        },
+        {
+          "id": "OyVUzWsX8UF",
+          "name": "10 - 20",
+          "startValue": 10,
+          "endValue": 20,
+          "color": "#ffffe5"
+        }
+      ]
+    }
+  },
+  "constants": {
+    "bCqvfPR02Im": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "bCqvfPR02Im",
+      "name": "Pi",
+      "shortName": "Pi",
+      "value": 3.14
+    },
+    "Gfd3ppDfq8E": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "Gfd3ppDfq8E",
+      "name": "Commodity ordering overhead",
+      "shortName": "Commodity ordering overhead",
+      "value": 5
+    }
+  },
+  "attributes": {
+    "DnrLSdo4hMl": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "DnrLSdo4hMl",
+      "name": "Alternative name",
+      "shortName": "Alternative name",
+      "valueType": "TEXT",
+      "unique": false,
+      "mandatory": false
+    },
+    "ihn1wb9eho8": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "ihn1wb9eho8",
+      "name": "Catchment area",
+      "shortName": "Catchment area",
+      "valueType": "GEOJSON",
+      "unique": false,
+      "mandatory": false
+    }
+  },
+  "users": {
+    "xE7jOejl9FI": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "xE7jOejl9FI",
+      "username": "admin",
+      "firstName": "John",
+      "surname": "Traore",
+      "name": "John Traore",
+      "email": "john.traore@example.org",
+      "jobTitle": "Super user",
+      "organisationUnits": [
+        {
+          "id": "ImspTQPwCqd",
+          "name": "Sierra Leone"
+        }
+      ],
+      "userRoles": [
+        {
+          "id": "Ufph3mGRmMo",
+          "name": "Superuser"
+        }
+      ],
+      "userGroups": [
+        {
+          "id": "w900PX10L7O",
+          "name": "_DATASET_M and E Officer"
+        }
+      ]
+    },
+    "DXyJmlo9rge": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "DXyJmlo9rge",
+      "username": "android",
+      "firstName": "John",
+      "surname": "Barnes",
+      "name": "John Barnes",
+      "organisationUnits": [
+        {
+          "id": "DiszpKrYNg8",
+          "name": "Ngelehun CHC"
+        }
+      ],
+      "userRoles": [
+        {
+          "id": "TMK9CMZ2V98",
+          "name": "Child Health Tracker"
+        }
+      ],
+      "userGroups": []
+    }
+  },
+  "userGroups": {
+    "w900PX10L7O": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "w900PX10L7O",
+      "name": "_DATASET_M and E Officer",
+      "users": [
+        {
+          "id": "xE7jOejl9FI",
+          "name": "John Traore"
+        }
+      ]
+    }
+  },
+  "userRoles": {
+    "Ufph3mGRmMo": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "Ufph3mGRmMo",
+      "name": "Superuser",
+      "description": "Superuser",
+      "authorities": [
+        "ALL"
+      ]
+    },
+    "TMK9CMZ2V98": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "TMK9CMZ2V98",
+      "name": "Child Health Tracker",
+      "description": "Child Health Tracker",
+      "authorities": [
+        "F_TRACKED_ENTITY_INSTANCE_SEARCH_IN_ALL_ORGUNITS",
+        "M_dhis-web-tracker-capture"
+      ]
+    }
+  },
+  "sqlViews": {
+    "qMYMT0iUGkG": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "qMYMT0iUGkG",
+      "name": "Data element by value type",
+      "type": "QUERY",
+      "cacheStrategy": "NO_CACHE",
+      "sqlQuery": "select * from dataelement where valuetype='${valueType}';"
+    }
+  },
+  "visualizations": {
+    "UlfTKWZWV4u": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "UlfTKWZWV4u",
+      "name": "ANC: 1 and 3 coverage Yearly",
+      "type": "BAR"
+    }
+  },
+  "dashboards": {
+    "nghVC4wtyzi": {
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "id": "nghVC4wtyzi",
+      "name": "Antenatal Care",
+      "dashboardItems": []
     }
   },
   "programs": {
@@ -90,11 +1096,19 @@
       "name": "Child Programme",
       "shortName": "Child Programme",
       "programType": "WITH_REGISTRATION",
+      "accessLevel": "OPEN",
+      "featureType": "NONE",
+      "version": 5,
+      "expiryDays": 0,
+      "completeEventsExpiryDays": 0,
+      "openDaysAfterCoEndDate": 0,
+      "maxTeiCountToReturn": 0,
+      "minAttributesRequiredToSearch": 1,
       "trackedEntityType": {
         "id": "nEenWmSyUEp"
       },
-      "created": "2026-07-03T07:58:55.364Z",
-      "lastUpdated": "2026-07-03T07:58:55.364Z",
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
       "programStages": [
         {
           "id": "A03MvHHogjR",
@@ -115,14 +1129,99 @@
     "nEenWmSyUEp": {
       "id": "nEenWmSyUEp",
       "name": "Person",
-      "created": "2026-07-03T07:58:55.364Z",
-      "lastUpdated": "2026-07-03T07:58:55.364Z"
+      "featureType": "NONE",
+      "maxTeiCountToReturn": 0,
+      "minAttributesRequiredToSearch": 1,
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z"
     },
     "MCPQUTHX1Ze": {
       "id": "MCPQUTHX1Ze",
       "name": "Building",
-      "created": "2026-07-03T07:58:55.364Z",
-      "lastUpdated": "2026-07-03T07:58:55.364Z"
+      "featureType": "NONE",
+      "maxTeiCountToReturn": 0,
+      "minAttributesRequiredToSearch": 1,
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z"
+    }
+  },
+  "trackedEntities": {
+    "PQfMcpmXeFE": {
+      "trackedEntity": "PQfMcpmXeFE",
+      "trackedEntityType": "nEenWmSyUEp",
+      "orgUnit": "DiszpKrYNg8",
+      "createdAt": "2026-12-26T04:53:21.754Z",
+      "createdAtClient": "2026-12-26T04:53:21.754Z",
+      "updatedAt": "2026-12-26T04:53:21.754Z",
+      "updatedAtClient": "2026-12-26T04:53:21.754Z",
+      "inactive": false,
+      "deleted": false,
+      "potentialDuplicate": false,
+      "attributes": [
+        {
+          "attribute": "w75KJ2mc4zz",
+          "displayName": "First name",
+          "valueType": "TEXT",
+          "value": "Fatmata",
+          "createdAt": "2026-12-26T04:53:21.754Z",
+          "updatedAt": "2026-12-26T04:53:21.754Z"
+        },
+        {
+          "attribute": "zDhUuAYrxNC",
+          "displayName": "Last name",
+          "valueType": "TEXT",
+          "value": "Sesay",
+          "createdAt": "2026-12-26T04:53:21.754Z",
+          "updatedAt": "2026-12-26T04:53:21.754Z"
+        }
+      ],
+      "programOwners": [
+        {
+          "orgUnit": "DiszpKrYNg8",
+          "trackedEntity": "PQfMcpmXeFE",
+          "program": "IpHINAT79UW"
+        }
+      ]
+    }
+  },
+  "trackedEntityInstances": {
+    "LcRd6Nyaq7T": {
+      "trackedEntityInstance": "LcRd6Nyaq7T",
+      "trackedEntityType": "nEenWmSyUEp",
+      "orgUnit": "DiszpKrYNg8",
+      "created": "2026-12-26T04:53:21.754Z",
+      "lastUpdated": "2026-12-26T04:53:21.754Z",
+      "inactive": false,
+      "deleted": false,
+      "potentialDuplicate": false,
+      "featureType": "NONE",
+      "attributes": [
+        {
+          "attribute": "w75KJ2mc4zz",
+          "displayName": "First name",
+          "valueType": "TEXT",
+          "value": "Aminata",
+          "created": "2026-12-26T04:53:21.754Z",
+          "lastUpdated": "2026-12-26T04:53:21.754Z"
+        },
+        {
+          "attribute": "zDhUuAYrxNC",
+          "displayName": "Last name",
+          "valueType": "TEXT",
+          "value": "Kamara",
+          "created": "2026-12-26T04:53:21.754Z",
+          "lastUpdated": "2026-12-26T04:53:21.754Z"
+        }
+      ],
+      "enrollments": [],
+      "relationships": [],
+      "programOwners": [
+        {
+          "ownerOrgUnit": "DiszpKrYNg8",
+          "program": "IpHINAT79UW",
+          "trackedEntityInstance": "LcRd6Nyaq7T"
+        }
+      ]
     }
   }
 }
