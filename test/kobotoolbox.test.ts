@@ -377,3 +377,160 @@ describe('kobotoolbox (DRF-style envelopes)', () => {
     expect(missing.statusCode).toBe(404);
   });
 });
+
+describe('kobotoolbox project routes', () => {
+  const A = `/api/v2/assets/${ASSET_UID}`;
+  async function client() {
+    const { app } = await server();
+    return async (method: any, url: string, payload?: any) => {
+      const res = await app.inject({ method, url, payload });
+      let body: any = res.body;
+      try {
+        body = res.json();
+      } catch {
+        /* CSV, or no body */
+      }
+      return { status: res.statusCode, body, headers: res.headers };
+    };
+  }
+
+  it('reviews submissions, and finds them again by review status', async () => {
+    const call = await client();
+    const query = encodeURIComponent(JSON.stringify({ '_validation_status.uid': 'validation_status_approved' }));
+    const approved = async () => (await call('GET', `${A}/data/?query=${query}`)).body.results.map((r: any) => r._id);
+    expect(await approved()).toEqual([12001]);
+
+    const one = await call('PATCH', `${A}/data/12002/validation_status/`, { 'validation_status.uid': 'validation_status_approved' });
+    expect(one.body).toMatchObject({ uid: 'validation_status_approved', label: 'Approved' });
+    expect(Number.isInteger(one.body.timestamp)).toBe(true);
+
+    const many = await call('PATCH', `${A}/data/validation_statuses/`, {
+      payload: { submission_ids: [12003, 12004], 'validation_status.uid': 'validation_status_approved' },
+    });
+    expect(many.body.detail).toBe('2 submissions have been updated');
+    expect(await approved()).toEqual([12001, 12002, 12003, 12004]);
+
+    expect((await call('PATCH', `${A}/data/12002/validation_status/`, { 'validation_status.uid': 'nope' })).status).toBe(400);
+    expect((await call('DELETE', `${A}/data/12002/validation_status/`)).status).toBe(204);
+    expect((await call('GET', `${A}/data/12002/validation_status/`)).body).toEqual({});
+  });
+
+  it('bulk actions refuse a batch with a foreign id, and need confirm to touch everything', async () => {
+    const call = await client();
+    // 12006 belongs to the clinic form.
+    expect((await call('DELETE', `${A}/data/bulk/`, { payload: { submission_ids: [12001, 12006] } })).status).toBe(400);
+    expect((await call('DELETE', `${A}/data/bulk/`, { payload: {} })).status).toBe(400);
+    expect((await call('GET', `${A}/data/`)).body.count).toBe(5);
+    expect((await call('DELETE', `${A}/data/bulk/`, { payload: { query: { district: 'Bo' } } })).body.detail).toBe('3 submissions have been deleted');
+    expect((await call('DELETE', `${A}/data/bulk/`, { payload: { confirm: true } })).body.detail).toBe('2 submissions have been deleted');
+  });
+
+  it('registers a REST Service, validates it, and retries failed deliveries', async () => {
+    const call = await client();
+    const made = await call('POST', `${A}/hooks/`, { name: 'n', endpoint: 'https://example.org/i/1', uid: 'mine' });
+    expect(made.status).toBe(201);
+    expect(made.body.uid).not.toBe('mine');
+    expect(made.body).toMatchObject({ active: true, export_type: 'json', success_count: 0 });
+    expect((await call('POST', `${A}/hooks/`, { name: 'n', endpoint: 'http://example.org' })).body).toEqual({ endpoint: ['Unsecured endpoint is not allowed'] });
+    expect((await call('POST', `${A}/hooks/`, { endpoint: 'https://example.org' })).status).toBe(400);
+
+    const hook = `${A}/hooks/hOpenFnIntake`;
+    expect((await call('GET', `${hook}/`)).body).toMatchObject({ success_count: 1, failed_count: 2 });
+    expect((await call('GET', `${hook}/logs/?status=0`)).body.count).toBe(2);
+    expect((await call('PATCH', `${hook}/logs/hlFailed02/retry/`)).body).toEqual({ detail: 'OK', status_code: 200 });
+    expect((await call('PATCH', `${hook}/logs/hlFailed02/retry/`)).status).toBe(400);
+    expect((await call('PATCH', `${hook}/retry/`)).body.pending_uids).toEqual(['hlFailed03']);
+    expect((await call('PATCH', `${hook}/retry/`)).status).toBe(304);
+    // A hook is only reachable through its own form.
+    expect((await call('GET', '/api/v2/assets/aClinicVisit02/hooks/hOpenFnIntake/')).status).toBe(404);
+  });
+
+  it('exports: created, then complete, and the link serves the CSV', async () => {
+    const call = await client();
+    const settings = {
+      type: 'csv', lang: '_xml', group_sep: '/', multiple_select: 'both', hierarchy_in_labels: false,
+      fields_from_all_versions: true, fields: ['household_head_name', 'district'], query: { district: 'Bo' },
+    };
+    const made = await call('POST', `${A}/exports/`, settings);
+    expect(made.status).toBe(201);
+    expect(made.body).toMatchObject({ status: 'created', result: null });
+    const done = (await call('GET', `${A}/exports/${made.body.uid}/`)).body;
+    expect(done.status).toBe('complete');
+    const file = await call('GET', new URL(done.result).pathname);
+    expect(String(file.body).trim().split('\n')).toEqual([
+      '"household_head_name";"district"', '"Jane Doe";"Bo"', '"John Smith";"Bo"', '"Fatmata Bangura";"Bo"',
+    ]);
+    expect((await call('POST', `${A}/exports/`, { type: 'csv' })).status).toBe(400);
+
+    const now = await call('GET', `${A}/export-settings/esWeeklyCsv/data/?format=csv`);
+    expect(now.status).toBe(302);
+    expect((await call('GET', new URL(String(now.headers.location)).pathname)).body).toContain('"_submission_time"');
+    expect((await call('GET', `${A}/export-settings/esWeeklyCsv/data/?format=pdf`)).status).toBe(400);
+  });
+
+  it('sharing grants what a permission implies, and revokes what depends on it', async () => {
+    const call = await client();
+    const held = async (user: string) =>
+      (await call('GET', `${A}/permission-assignments/`)).body
+        .filter((p: any) => p.user.endsWith(`/${user}/`))
+        .map((p: any) => p.permission.split('/').at(-2))
+        .sort();
+    const user = 'http://localhost:4016/api/v2/users/clinicteam/';
+    const perm = (c: string) => `http://localhost:4016/api/v2/permissions/${c}/`;
+    const made = await call('POST', `${A}/permission-assignments/`, { user, permission: perm('change_submissions') });
+    expect(made.status).toBe(201);
+    expect(await held('clinicteam')).toEqual(['add_submissions', 'change_submissions', 'view_asset', 'view_submissions']);
+
+    const view = (await call('GET', `${A}/permission-assignments/`)).body
+      .find((p: any) => p.user === user && p.permission === perm('view_submissions'));
+    expect((await call('DELETE', new URL(view.url).pathname)).status).toBe(204);
+    expect(await held('clinicteam')).toEqual(['add_submissions', 'view_asset']);
+
+    // A bulk assignment is the whole list; the owner is never on it.
+    await call('POST', `${A}/permission-assignments/bulk/`, [{ user, permission: perm('view_asset') }]);
+    expect(await held('clinicteam')).toEqual(['view_asset']);
+    expect(await held('supervisor')).toEqual([]);
+    expect(await held('fieldteam')).toContain('manage_asset');
+    expect((await call('DELETE', `${A}/permission-assignments/bulk/`, { username: 'fieldteam' })).status).toBe(409);
+  });
+
+  it('a content change makes an undeployed version, and shows in the history', async () => {
+    const call = await client();
+    await call('PATCH', `${A}/`, { content: JSON.stringify({ survey: [{ type: 'text', name: 'village', label: 'Village' }] }) });
+    const versions = (await call('GET', `${A}/versions/`)).body.results;
+    expect(versions.map((v: any) => v.version_number)).toEqual(['1.1', '1']);
+    expect(versions[0].date_deployed).toBe(false);
+    expect((await call('GET', `${A}/content/`)).body.data.survey[0]).toMatchObject({ $autoname: 'village', label: ['Village'] });
+    await call('PATCH', `${A}/deployment/`, { version_id: versions[0].uid });
+    expect((await call('GET', `${A}/versions/`)).body.results[0].version_number).toBe('2');
+    const history = (await call('GET', `${A}/history/`)).body.results.map((h: any) => h.action);
+    expect(history.slice(0, 2)).toEqual(['redeploy', 'update-content']);
+  });
+
+  it('media files take a data URL, once per file name', async () => {
+    const call = await client();
+    const body = {
+      file_type: 'form_media', description: 'default', metadata: { filename: 'districts.csv' },
+      base64Encoded: `data:text/csv;base64,${Buffer.from('name\nbo\n').toString('base64')}`,
+    };
+    const made = await call('POST', `${A}/files/`, body);
+    expect(made.status).toBe(201);
+    const file = await call('GET', new URL(made.body.content).pathname);
+    expect(file.body).toBe('name\nbo\n');
+    expect(file.headers['content-type']).toContain('text/csv');
+    expect((await call('POST', `${A}/files/`, body)).status).toBe(400);
+    expect((await call('POST', `${A}/files/`, { ...body, metadata: { filename: 'b.csv' }, base64Encoded: 'bmFtZQ==' })).status).toBe(400);
+  });
+
+  it('counts, asset search and bulk archive', async () => {
+    const call = await client();
+    expect((await call('GET', `${A}/counts/?days=36500`)).body).toEqual({ daily_submission_counts: { '2024-01-15': 5 }, total_submission_count: 5 });
+    expect((await call('GET', '/api/v2/assets/aMarketPrice04/counts/')).status).toBe(404);
+    const found = await call('GET', '/api/v2/assets/?q=asset_type:survey AND tags__name:health');
+    expect(found.body.results.map((a: any) => a.uid)).toEqual(['aClinicVisit02']);
+    expect((await call('GET', '/api/v2/assets/?limit=1')).body.next).toContain('start=1');
+    const res = await call('POST', '/api/v2/assets/bulk/', { payload: { asset_uids: [ASSET_UID], action: 'archive' } });
+    expect(res.body.detail).toBe('1 project has been archived');
+    expect((await call('GET', `${A}/deployment/`)).body.active).toBe(false);
+  });
+});

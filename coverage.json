@@ -2,9 +2,9 @@
   "$comment": "Generated from src/systems/*/conformance.json by `pnpm test:conformance -- --update-baseline`; do not edit by hand. Mock coverage = spec operations the guide examples exercised / every operation in the adaptor's openapi.json.",
   "totals": {
     "systems": 68,
-    "specOperations": 21233,
-    "exercised": 1147,
-    "percent": 5.4
+    "specOperations": 21210,
+    "exercised": 1200,
+    "percent": 5.7
   },
   "systems": [
     {
@@ -26,9 +26,9 @@
     {
       "system": "aws-s3",
       "adaptor": "aws-s3",
-      "specOperations": 112,
+      "specOperations": 115,
       "exercised": 3,
-      "percent": 2.7,
+      "percent": 2.6,
       "routes": 3,
       "verified": 3,
       "counts": {
@@ -442,17 +442,17 @@
     {
       "system": "kobotoolbox",
       "adaptor": "kobotoolbox",
-      "specOperations": 278,
-      "exercised": 15,
-      "percent": 5.4,
-      "routes": 15,
-      "verified": 15,
+      "specOperations": 237,
+      "exercised": 68,
+      "percent": 28.7,
+      "routes": 69,
+      "verified": 66,
       "counts": {
-        "conforming": 11,
-        "deviating": 4,
-        "unchecked": 0,
+        "conforming": 51,
+        "deviating": 15,
+        "unchecked": 2,
         "failing": 0,
-        "unexercised": 0
+        "unexercised": 1
       }
     },
     {
@@ -714,7 +714,7 @@
     {
       "system": "openelis",
       "adaptor": "openelis",
-      "specOperations": 1440,
+      "specOperations": 1455,
       "exercised": 13,
       "percent": 0.9,
       "routes": 26,

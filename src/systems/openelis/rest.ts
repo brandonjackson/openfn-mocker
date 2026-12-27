@@ -26,6 +26,10 @@ export const REST_BASE = '/api/OpenELIS-Global/rest';
 
 type Q = Record<string, string | undefined>;
 
+/** A Localization as OpenELIS serializes one that has only an English value. */
+const localized = (english: string) => ({ english, french: '', localizedValue: english });
+
+
 export interface OePatient {
   patientPK: string;
   firstName: string;
@@ -145,17 +149,31 @@ export function registerRestRoutes(app: FastifyInstance, store: DataStore): void
   app.get(`${B}/TestCatalog`, async () => {
     const tests = store.list('oe_tests') as any[];
     return {
-      testList: tests.map((t) => ({ id: t.testId, name: t.testName, localizedName: t.testName, isActive: 'Y', unitOfMeasure: t.unitsOfMeasure ?? null })),
-      testSectionList: [...new Set(tests.map((t) => t.testSectionName))],
-      testCatalogList: tests.map((t) => ({
+      testList: tests.map((t) => ({
         id: t.testId,
-        englishName: t.testName,
-        testSection: t.testSectionName,
-        sampleType: t.sampleType,
-        resultType: t.resultType,
-        uom: t.unitsOfMeasure ?? '',
+        name: t.testName,
+        localizedTestName: localized(t.testName),
+        isActive: 'Y',
         active: true,
         orderable: true,
+        ...(t.unitsOfMeasure ? { unitOfMeasure: { unitOfMeasureName: t.unitsOfMeasure } } : {}),
+      })),
+      testSectionList: [...new Set(tests.map((t) => t.testSectionName))],
+      // The TestCatalog bean: everything is display text, `active` and `orderable` included.
+      testCatalogList: tests.map((t) => ({
+        id: t.testId,
+        localization: localized(t.testName),
+        reportLocalization: localized(t.testName),
+        testUnit: t.testSectionName,
+        sampleType: t.sampleType,
+        panel: 'None',
+        resultType: t.resultType,
+        uom: t.unitsOfMeasure || 'n/a',
+        reportingDecimalPlaces: 'n/a',
+        active: 'Active',
+        orderable: 'Orderable',
+        hasDictionaryValues: false,
+        hasLimitValues: false,
       })),
     };
   });

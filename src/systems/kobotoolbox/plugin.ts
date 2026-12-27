@@ -3,7 +3,8 @@ import type { FastifyInstance } from 'fastify';
 import type { MockSystemPlugin, SystemConfig } from '../types.js';
 import type { DataStore } from '../../store.js';
 import { paginate } from '../../engine/response-generator.js';
-import { seed, assetUrl, makeAssetUid, versionId, koboSubmissionMeta, buildAsset, DEFAULT_PORT } from './seed.js';
+import { seed, assetUrl, makeAssetUid, versionId, koboSubmissionMeta, buildAsset, addVersion, assignPermission, logHistory, normalizeContent, LABELS, DEFAULT_PORT } from './seed.js';
+import { drfPage, registerProjectRoutes } from './project.js';
 import { usage } from './usage.js';
 import { guide } from './guide.js';
 
@@ -34,7 +35,22 @@ function submissionCount(store: DataStore, uid: string): number {
  * response agree.
  */
 function shapeAsset(store: DataStore, asset: any, port: number): any {
-  return buildAsset(asset, assetSubmissions(store, asset.uid), port);
+  const versions = store.list('versions', (v) => v.asset === asset.uid);
+  const shaped = buildAsset(
+    { ...asset, version_count: versions.length || 1, deployed_version_id: versions.filter((v) => v.deployed).pop()?.uid },
+    assetSubmissions(store, asset.uid),
+    port
+  );
+  const apiV2 = shaped.url.slice(0, shaped.url.indexOf('/assets/'));
+  shaped.permissions = store
+    .list('permission_assignments', (p) => p.asset === asset.uid)
+    .map((p) => ({
+      url: `${shaped.url}permission-assignments/${p.uid}/`,
+      user: `${apiV2}/users/${p.username}/`,
+      permission: `${apiV2}/permissions/${p.codename}/`,
+      label: LABELS[p.codename],
+    }));
+  return shaped;
 }
 
 /** Parse a positive integer query param, falling back to `fallback`. */
@@ -53,15 +69,23 @@ function parseJsonParam(value: unknown): any {
   }
 }
 
+/** A submission's value for a query key: a question path, or a dotted path (`_validation_status.uid`). */
+function valueAt(record: Record<string, any>, field: string): any {
+  if (field in record || !field.includes('.')) return record[field];
+  return field.split('.').reduce((o: any, k) => o?.[k], record);
+}
+
 /**
- * Best-effort Mongo-style filter used by KoboToolbox's `?query=` param. Supports
- * scalar equality and the `$gte`/`$gt`/`$lte`/`$lt`/`$in` operators (enough for
- * the date-range filters the adaptor documents). Unknown operators pass.
+ * Best-effort Mongo-style filter used by KoboToolbox's `?query=` param and its
+ * bulk actions: equality, comparisons, `$in`/`$nin`, `$exists`, `$regex`, and
+ * `$and`/`$or` around them. Unknown operators pass.
  */
 function matchesKoboQuery(record: Record<string, any>, query: any): boolean {
   if (!query || typeof query !== 'object') return true;
   return Object.entries(query).every(([field, cond]) => {
-    const actual = record[field];
+    if (field === '$and') return (cond as any[]).every((q) => matchesKoboQuery(record, q));
+    if (field === '$or') return (cond as any[]).some((q) => matchesKoboQuery(record, q));
+    const actual = valueAt(record, field);
     if (cond && typeof cond === 'object' && !Array.isArray(cond)) {
       return Object.entries(cond).every(([op, operand]) => {
         switch (op) {
@@ -75,6 +99,12 @@ function matchesKoboQuery(record: Record<string, any>, query: any): boolean {
             return actual < (operand as any);
           case '$in':
             return Array.isArray(operand) && operand.some((v) => String(v) === String(actual));
+          case '$nin':
+            return Array.isArray(operand) && !operand.some((v) => String(v) === String(actual));
+          case '$exists':
+            return (actual !== undefined) === Boolean(operand);
+          case '$regex':
+            return new RegExp(String(operand), String((cond as any).$options ?? '')).test(String(actual ?? ''));
           case '$ne':
             return String(actual) !== String(operand);
           default:
@@ -101,6 +131,22 @@ function applyKoboSort(items: any[], sort: any): any[] {
     }
     return 0;
   });
+}
+
+/** `content` is a WritableJSONField: a JSON string or the object itself. */
+function parseContent(content: unknown): Record<string, any> {
+  const value = typeof content === 'string' ? parseJsonParam(content) : content;
+  return value && typeof value === 'object' ? normalizeContent(value as Record<string, any>) : {};
+}
+
+/** Asset.STANDARDIZED_SETTINGS: a value of the wrong type falls back to the empty one. */
+function standardSettings(settings: Record<string, any>): Record<string, any> {
+  const country = Array.isArray(settings.country) ? settings.country : [];
+  const sector = settings.sector && typeof settings.sector === 'object' ? settings.sector : {};
+  return {
+    description: '', organization: '', ...settings, country, sector,
+    country_codes: country.map((c: any) => c.value),
+  };
 }
 
 /** Build the /deployment/ info object KoboToolbox returns for a deployed asset. */
@@ -149,10 +195,22 @@ const plugin: MockSystemPlugin = {
         results = results.filter((a) => a.asset_type === q.asset_type);
       }
       if (typeof q.q === 'string' && q.q.length) {
-        const needle = q.q.toLowerCase();
-        results = results.filter((a) => JSON.stringify(a).toLowerCase().includes(needle));
+        // KPI's search language: `field:value` terms and bare words, joined by AND.
+        for (const term of q.q.split(/\s+AND\s+/)) {
+          const [, field, value] = /^\(?(\w+):"?(.*?)"?\)?$/.exec(term.trim()) ?? [];
+          if (!field) {
+            const needle = term.toLowerCase();
+            results = results.filter((a) => JSON.stringify(a).toLowerCase().includes(needle));
+          } else if (field.startsWith('tags__name')) {
+            results = results.filter((a) => a.tag_string.split(',').includes(value));
+          } else if (field.endsWith('__icontains')) {
+            results = results.filter((a) => String(a[field.slice(0, -11)] ?? '').toLowerCase().includes(value.toLowerCase()));
+          } else {
+            results = results.filter((a) => String(a[field] ?? '') === value);
+          }
+        }
       }
-      return { count: results.length, next: null, previous: null, results };
+      return drfPage(req, port, results);
     });
 
     // POST /api/v2/assets/ — create an asset (http.post('/assets/', {...})).
@@ -160,7 +218,7 @@ const plugin: MockSystemPlugin = {
       const body = (req.body ?? {}) as Record<string, any>;
       const uid = typeof body.uid === 'string' && body.uid ? body.uid : makeAssetUid();
       const now = new Date().toISOString();
-      const asset = {
+      const asset: Record<string, any> = {
         uid,
         name: body.name ?? 'Untitled asset',
         asset_type: body.asset_type ?? 'survey',
@@ -173,7 +231,14 @@ const plugin: MockSystemPlugin = {
         ...body,
         url: assetUrl(port, uid),
       };
+      if (body.settings) asset.settings = standardSettings(body.settings);
+      asset.content = parseContent(body.content);
+      asset.version_id = addVersion(store, uid, asset.content);
       store.create('assets', uid, asset);
+      if (!store.get('users', asset.owner__username)) {
+        store.create('users', asset.owner__username, { username: asset.owner__username, date_joined: now });
+      }
+      assignPermission(store, uid, asset.owner__username, 'manage_asset');
       reply.code(201);
       return shapeAsset(store, asset, port);
     });
@@ -209,6 +274,14 @@ const plugin: MockSystemPlugin = {
       }
       const updated = { ...existing, ...body, uid, url: assetUrl(port, uid) };
       updated.date_modified = new Date().toISOString();
+      if (body.settings) updated.settings = standardSettings(body.settings);
+      if (body.content !== undefined) {
+        updated.content = parseContent(body.content);
+        updated.version_id = addVersion(store, uid, updated.content);
+        logHistory(store, uid, (req.mockAuth as any)?.username ?? 'apiuser', 'update-content', { latest_version_uid: updated.version_id });
+      } else if (body.name !== undefined && body.name !== existing.name) {
+        logHistory(store, uid, (req.mockAuth as any)?.username ?? 'apiuser', 'update-name', { name: { old: existing.name, new: body.name } });
+      }
       store.replace('assets', uid, updated);
       return shapeAsset(store, updated, port);
     };
@@ -261,6 +334,8 @@ const plugin: MockSystemPlugin = {
         has_deployment: true,
         date_modified: new Date().toISOString(),
       });
+      store.update('versions', asset.version_id, { deployed: true });
+      logHistory(store, uid, (req.mockAuth as any)?.username ?? 'apiuser', 'deploy', { latest_deployed_version_uid: asset.version_id });
       return deploymentInfo(store, store.get('assets', uid), port);
     });
     app.patch('/api/v2/assets/:uid/deployment/', async (req, reply) => {
@@ -277,7 +352,17 @@ const plugin: MockSystemPlugin = {
       const body = (req.body ?? {}) as Record<string, any>;
       const patch: Record<string, any> = { date_modified: new Date().toISOString() };
       if (typeof body.active === 'boolean') patch.deployment__active = body.active;
+      // `version_id` redeploys the form at that version; `active` alone (un)archives.
+      const redeploy = typeof body.version_id === 'string';
+      if (redeploy) {
+        if (store.get('versions', body.version_id)?.asset !== uid) {
+          reply.code(404);
+          return { detail: 'Not found.' };
+        }
+        store.update('versions', body.version_id, { deployed: true });
+      }
       store.update('assets', uid, patch);
+      logHistory(store, uid, (req.mockAuth as any)?.username ?? 'apiuser', redeploy ? 'redeploy' : patch.deployment__active === false ? 'archive' : 'unarchive', {});
       return deploymentInfo(store, store.get('assets', uid), port);
     });
 
@@ -302,6 +387,11 @@ const plugin: MockSystemPlugin = {
       const hasLimit = typeof q.limit === 'string';
       const limit = hasLimit ? intParam(q.limit, all.length) : all.length;
       const page = paginate(all, { offset: start, limit });
+      // `fields` narrows each submission to the named questions.
+      const only = parseJsonParam(q.fields);
+      if (Array.isArray(only) && only.length) {
+        page.items = page.items.map((s) => Object.fromEntries(Object.entries(s).filter(([k]) => only.includes(k))));
+      }
       const base = `http://localhost:${port}/api/v2/assets/${uid}/data/?format=json`;
       const next = page.hasMore ? `${base}&start=${start + page.items.length}&limit=${limit}` : null;
       const previous = start > 0 ? `${base}&start=${Math.max(0, start - limit)}&limit=${limit}` : null;
@@ -447,6 +537,8 @@ const plugin: MockSystemPlugin = {
       store.create('submissions', String(newId), duplicate);
       return duplicate;
     });
+
+    registerProjectRoutes(app, store, { port, shape: (a) => shapeAsset(store, a, port), matches: matchesKoboQuery });
   },
 
   seed,
