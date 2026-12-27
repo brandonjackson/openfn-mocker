@@ -25,4 +25,12 @@ export const usage: UsageExample[] = [
     code: "http.put('assets/aMarketPrice04', {\n  name: 'Market Price Survey 2024',\n  asset_type: 'survey'\n});", apiRef: "putAsset" },
   { fn: "http.request", signature: "http.request(method, path, options = {})", description: "Make an HTTP request with any method to a KoboToolbox endpoint, e.g. bulk-editing submissions.",
     code: "http.request('PATCH', 'assets/aHousehold01Q1/data/bulk/', {\n  data: {\n    payload: { submission_ids: [12001], data: { water_source: 'piped' } }\n  }\n});", apiRef: "bulkUpdate" },
+  { fn: "getSubmissions (approved)", signature: "getSubmissions(formId, options = {})", description: "Fetch only the submissions a reviewer has approved.",
+    code: "getSubmissions('aHousehold01Q1', {\n  query: { '_validation_status.uid': 'validation_status_approved' }\n});", apiRef: "approvedOnly" },
+  { fn: "http.request (approve)", signature: "http.request(method, path, options = {})", description: "Set the review status of several submissions at once.",
+    code: "http.request('PATCH', 'assets/aHousehold01Q1/data/validation_statuses', {\n  data: {\n    payload: {\n      submission_ids: [12003, 12004],\n      'validation_status.uid': 'validation_status_approved'\n    }\n  }\n});", apiRef: "approveMany" },
+  { fn: "http.request (REST Service)", signature: "http.request(method, path, options = {})", description: "Resend every submission a REST Service failed to deliver to a workflow's webhook.",
+    code: "http.request('PATCH', 'assets/aHousehold01Q1/hooks/hOpenFnIntake/retry');", apiRef: "retryHook" },
+  { fn: "http.post (media)", signature: "http.post(path, data, options = {})", description: "Attach a CSV that the form looks values up in.",
+    code: "http.post('assets/aHousehold01Q1/files', {\n  file_type: 'form_media',\n  description: 'default',\n  metadata: { filename: 'districts.csv' },\n  base64Encoded: 'data:text/csv;base64,bmFtZSxsYWJlbApibyxCbwo='\n});", apiRef: "addMedia" },
 ];

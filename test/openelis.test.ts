@@ -52,7 +52,9 @@ describe('openelis (webapp REST API)', () => {
   it('serves the test catalog', async () => {
     const app = await boot();
     const body = (await app.inject({ method: 'GET', url: `${REST}/TestCatalog` })).json();
-    expect(body.testCatalogList.map((t: any) => t.englishName)).toContain('Hemoglobin');
+    expect(body.testCatalogList.map((t: any) => t.localization.english)).toContain('Hemoglobin');
+    // TestCatalog.java types these as display strings, not booleans.
+    expect(body.testCatalogList[0]).toMatchObject({ active: 'Active', orderable: 'Orderable' });
     expect(body.testSectionList).toContain('Hematology');
     await app.close();
   });

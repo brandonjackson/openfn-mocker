@@ -4,7 +4,7 @@
     "origin": "converted"
   },
   "coverage": {
-    "operations": 112,
+    "operations": 115,
     "exercised": 3
   },
   "pathPrefix": "/mock-bucket",

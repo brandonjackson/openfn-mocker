@@ -4,24 +4,78 @@
     "origin": "found-openapi"
   },
   "coverage": {
-    "operations": 278,
-    "exercised": 15
+    "operations": 237,
+    "exercised": 68
   },
   "routes": {
     "DELETE /api/v2/assets/:uid/": "conforming",
     "DELETE /api/v2/assets/:uid/data/:id/": "conforming",
+    "DELETE /api/v2/assets/:uid/data/:id/validation_status/": "conforming",
+    "DELETE /api/v2/assets/:uid/data/bulk/": "conforming",
+    "DELETE /api/v2/assets/:uid/data/validation_statuses/": "conforming",
+    "DELETE /api/v2/assets/:uid/export-settings/:setting/": "conforming",
+    "DELETE /api/v2/assets/:uid/exports/:export/": "conforming",
+    "DELETE /api/v2/assets/:uid/files/:file/": "conforming",
+    "DELETE /api/v2/assets/:uid/hooks/:hook/": "conforming",
+    "DELETE /api/v2/assets/:uid/permission-assignments/:assignment/": "conforming",
+    "DELETE /api/v2/assets/:uid/permission-assignments/bulk/": "conforming",
+    "GET /api/v2/asset_usage/": "conforming",
     "GET /api/v2/assets/": "deviating",
     "GET /api/v2/assets/:uid/": "conforming",
+    "GET /api/v2/assets/:uid/content/": "conforming",
+    "GET /api/v2/assets/:uid/counts/": "deviating",
     "GET /api/v2/assets/:uid/data/": "conforming",
     "GET /api/v2/assets/:uid/data/:id/": "conforming",
     "GET /api/v2/assets/:uid/data/:id/attachments/:attId/": "conforming",
+    "GET /api/v2/assets/:uid/data/:id/enketo/edit/": "conforming",
+    "GET /api/v2/assets/:uid/data/:id/enketo/view/": "conforming",
+    "GET /api/v2/assets/:uid/data/:id/validation_status/": "deviating",
     "GET /api/v2/assets/:uid/deployment/": "conforming",
+    "GET /api/v2/assets/:uid/export-settings/": "conforming",
+    "GET /api/v2/assets/:uid/export-settings/:setting/": "conforming",
+    "GET /api/v2/assets/:uid/export-settings/:setting/data/": "unchecked",
+    "GET /api/v2/assets/:uid/exports/": "deviating",
+    "GET /api/v2/assets/:uid/exports/:export/": "deviating",
+    "GET /api/v2/assets/:uid/files/": "conforming",
+    "GET /api/v2/assets/:uid/files/:file/": "conforming",
+    "GET /api/v2/assets/:uid/files/:file/content/": "conforming",
+    "GET /api/v2/assets/:uid/history/": "deviating",
+    "GET /api/v2/assets/:uid/history/actions/": "conforming",
+    "GET /api/v2/assets/:uid/hooks/": "conforming",
+    "GET /api/v2/assets/:uid/hooks/:hook/": "conforming",
+    "GET /api/v2/assets/:uid/hooks/:hook/logs/": "conforming",
+    "GET /api/v2/assets/:uid/hooks/:hook/logs/:log/": "conforming",
+    "GET /api/v2/assets/:uid/permission-assignments/": "conforming",
+    "GET /api/v2/assets/:uid/permission-assignments/:assignment/": "conforming",
+    "GET /api/v2/assets/:uid/versions/": "conforming",
+    "GET /api/v2/assets/:uid/versions/:version/": "deviating",
+    "GET /api/v2/assets/hash/": "conforming",
+    "GET /api/v2/assets/metadata/": "conforming",
+    "GET /api/v2/permissions/": "conforming",
+    "GET /api/v2/permissions/:codename/": "conforming",
+    "GET /api/v2/tags/": "conforming",
+    "GET /api/v2/users/:username/": "conforming",
+    "GET /private-media/:user/exports/:file": "unexercised",
     "PATCH /api/v2/assets/:uid/": "deviating",
+    "PATCH /api/v2/assets/:uid/data/:id/validation_status/": "deviating",
     "PATCH /api/v2/assets/:uid/data/bulk/": "conforming",
+    "PATCH /api/v2/assets/:uid/data/validation_statuses/": "conforming",
     "PATCH /api/v2/assets/:uid/deployment/": "conforming",
+    "PATCH /api/v2/assets/:uid/export-settings/:setting/": "conforming",
+    "PATCH /api/v2/assets/:uid/hooks/:hook/": "conforming",
+    "PATCH /api/v2/assets/:uid/hooks/:hook/logs/:log/retry/": "deviating",
+    "PATCH /api/v2/assets/:uid/hooks/:hook/retry/": "conforming",
+    "PATCH /api/v2/assets/:uid/permission-assignments/clone/": "conforming",
     "POST /api/v2/assets/": "deviating",
     "POST /api/v2/assets/:uid/data/:id/duplicate/": "conforming",
     "POST /api/v2/assets/:uid/deployment/": "conforming",
+    "POST /api/v2/assets/:uid/export-settings/": "deviating",
+    "POST /api/v2/assets/:uid/exports/": "deviating",
+    "POST /api/v2/assets/:uid/files/": "conforming",
+    "POST /api/v2/assets/:uid/hooks/": "conforming",
+    "POST /api/v2/assets/:uid/permission-assignments/": "unchecked",
+    "POST /api/v2/assets/:uid/permission-assignments/bulk/": "conforming",
+    "POST /api/v2/assets/bulk/": "deviating",
     "PUT /api/v2/assets/:uid/": "deviating"
   },
   "failures": {},
@@ -70,6 +124,147 @@
       "message": "missing required property",
       "reason": "get_deployment__data_download_links returns {} for an asset with no deployment (a draft); the schema requires csv/csv_legacy/xls/xls_legacy/zip_legacy, which only a deployed asset's openrosa backend produces.",
       "evidence": "https://github.com/kobotoolbox/kpi/blob/b06a5e5cde3ae6f73da6755f397ddbc955c2a589/kpi/serializers/v2/asset.py#L773-L777 ; https://github.com/kobotoolbox/kpi/blob/b06a5e5cde3ae6f73da6755f397ddbc955c2a589/kpi/deployment_backends/openrosa_backend.py#L696-L722"
+    },
+    {
+      "route": "GET /api/v2/assets/:uid/counts/",
+      "kind": "response-schema",
+      "message": "missing required property",
+      "category": "vendor-spec-wrong",
+      "reason": "The schema wraps the counts in a paginated list. AssetSubmissionCountsViewSet.list() returns the serializer data itself, one flat object { daily_submission_counts, total_submission_count }.",
+      "evidence": "https://github.com/kobotoolbox/kpi/blob/a067b37026cd9fe8def04b91f62844aadb2bda56/kpi/views/v2/asset_submission_counts.py#L58-L66 ; https://github.com/kobotoolbox/kpi/blob/a067b37026cd9fe8def04b91f62844aadb2bda56/kpi/serializers/v2/asset_counts.py#L10-L15"
+    },
+    {
+      "route": "GET /api/v2/assets/:uid/data/:id/validation_status/",
+      "kind": "response-schema",
+      "pointer": "/timestamp",
+      "message": "must be string",
+      "category": "vendor-spec-wrong",
+      "reason": "timestamp is int(time.time()), epoch seconds; the hand-written response class declares a date-time string.",
+      "evidence": "https://github.com/kobotoolbox/kpi/blob/a067b37026cd9fe8def04b91f62844aadb2bda56/kobo/apps/openrosa/apps/logger/utils/instance.py#L200-L211"
+    },
+    {
+      "route": "PATCH /api/v2/assets/:uid/data/:id/validation_status/",
+      "kind": "response-schema",
+      "pointer": "/timestamp",
+      "message": "must be string",
+      "category": "vendor-spec-wrong",
+      "reason": "timestamp is int(time.time()), epoch seconds; the hand-written response class declares a date-time string.",
+      "evidence": "https://github.com/kobotoolbox/kpi/blob/a067b37026cd9fe8def04b91f62844aadb2bda56/kobo/apps/openrosa/apps/logger/utils/instance.py#L200-L211"
+    },
+    {
+      "route": "GET /api/v2/assets/:uid/export-settings/:setting/data/",
+      "kind": "unknown-status",
+      "category": "vendor-spec-wrong",
+      "reason": "The synchronous export answers a 302 redirect to the generated file, except to LibreOffice and Microsoft.Data.Mashup, which get the bytes; the schema lists only 200.",
+      "evidence": "https://github.com/kobotoolbox/kpi/blob/a067b37026cd9fe8def04b91f62844aadb2bda56/kpi/views/v2/asset_export_settings.py#L287"
+    },
+    {
+      "route": "GET /api/v2/assets/:uid/exports/",
+      "kind": "response-schema",
+      "pointer": "/results/*",
+      "message": "missing required property 'message'",
+      "category": "vendor-spec-wrong",
+      "reason": "The serializer field is `messages`; the hand-written response class calls it `message`.",
+      "evidence": "https://github.com/kobotoolbox/kpi/blob/a067b37026cd9fe8def04b91f62844aadb2bda56/kpi/serializers/v2/export_task.py#L38-L60"
+    },
+    {
+      "route": "GET /api/v2/assets/:uid/exports/:export/",
+      "kind": "response-schema",
+      "message": "missing required property 'message'",
+      "category": "vendor-spec-wrong",
+      "reason": "The serializer field is `messages`; the hand-written response class calls it `message`.",
+      "evidence": "https://github.com/kobotoolbox/kpi/blob/a067b37026cd9fe8def04b91f62844aadb2bda56/kpi/serializers/v2/export_task.py#L38-L60"
+    },
+    {
+      "route": "POST /api/v2/assets/:uid/exports/",
+      "kind": "response-schema",
+      "message": "missing required property 'message'",
+      "category": "vendor-spec-wrong",
+      "reason": "The serializer field is `messages`; the hand-written response class calls it `message`.",
+      "evidence": "https://github.com/kobotoolbox/kpi/blob/a067b37026cd9fe8def04b91f62844aadb2bda56/kpi/serializers/v2/export_task.py#L38-L60"
+    },
+    {
+      "route": "POST /api/v2/assets/:uid/exports/",
+      "kind": "response-schema",
+      "pointer": "/last_submission_time",
+      "message": "must be string",
+      "category": "vendor-spec-wrong",
+      "reason": "A new export runs in the background, so the 201 has no last_submission_time yet (null).",
+      "evidence": "https://github.com/kobotoolbox/kpi/blob/a067b37026cd9fe8def04b91f62844aadb2bda56/kpi/serializers/v2/export_task.py#L62-L74"
+    },
+    {
+      "route": "POST /api/v2/assets/:uid/exports/",
+      "kind": "response-schema",
+      "pointer": "/result",
+      "message": "must be string",
+      "category": "vendor-spec-wrong",
+      "reason": "A new export runs in the background, so the 201 has no result file yet (null).",
+      "evidence": "https://github.com/kobotoolbox/kpi/blob/a067b37026cd9fe8def04b91f62844aadb2bda56/kpi/serializers/v2/export_task.py#L62-L74"
+    },
+    {
+      "route": "POST /api/v2/assets/:uid/exports/",
+      "kind": "request-schema",
+      "message": "missing required property",
+      "category": "vendor-spec-wrong",
+      "reason": "ExportTaskSerializer.validate() reads flatten, query, submission_ids, xls_types_as_text and include_media_url only when they are sent; the payload class marks them all required (and names one submissions_id).",
+      "evidence": "https://github.com/kobotoolbox/kpi/blob/a067b37026cd9fe8def04b91f62844aadb2bda56/kpi/serializers/v2/export_task.py#L107-L129"
+    },
+    {
+      "route": "POST /api/v2/assets/:uid/export-settings/",
+      "kind": "request-schema",
+      "pointer": "/export_settings/lang",
+      "message": "must be boolean",
+      "category": "vendor-spec-wrong",
+      "reason": "lang is a language name, `_default` or `_xml`: validate_export_settings() checks it against the form languages. The payload schema types it as a boolean.",
+      "evidence": "https://github.com/kobotoolbox/kpi/blob/a067b37026cd9fe8def04b91f62844aadb2bda56/kpi/serializers/v2/asset_export_settings.py#L53-L57"
+    },
+    {
+      "route": "GET /api/v2/assets/:uid/history/",
+      "kind": "response-schema",
+      "pointer": "/results/*/metadata/hook/endpoint",
+      "message": "must be boolean",
+      "category": "vendor-spec-wrong",
+      "reason": "The log copies the hook’s logged_fields, and endpoint is the hook’s URL; the schema types it as a boolean.",
+      "evidence": "https://github.com/kobotoolbox/kpi/blob/a067b37026cd9fe8def04b91f62844aadb2bda56/kobo/apps/hook/views/v2/hook.py#L160-L166 ; https://github.com/kobotoolbox/kpi/blob/a067b37026cd9fe8def04b91f62844aadb2bda56/kobo/apps/hook/models/hook.py#L34"
+    },
+    {
+      "route": "GET /api/v2/assets/:uid/versions/:version/",
+      "kind": "response-schema",
+      "message": "missing required property",
+      "category": "vendor-spec-wrong",
+      "reason": "AssetVersionSerializer (the detail view) returns version_id, date_deployed, date_modified, content_hash and content; uid, url and version_number are on the list serializer only.",
+      "evidence": "https://github.com/kobotoolbox/kpi/blob/a067b37026cd9fe8def04b91f62844aadb2bda56/kpi/serializers/v2/asset_version.py#L96-L114"
+    },
+    {
+      "route": "PATCH /api/v2/assets/:uid/hooks/:hook/logs/:log/retry/",
+      "kind": "response-schema",
+      "message": "missing required property 'pending_uids'",
+      "category": "vendor-spec-wrong",
+      "reason": "Retrying one log answers { detail, status_code }. pending_uids belongs to the retry of a whole hook, whose response class the schema reuses.",
+      "evidence": "https://github.com/kobotoolbox/kpi/blob/a067b37026cd9fe8def04b91f62844aadb2bda56/kobo/apps/hook/views/v2/hook_log.py#L106-L136"
+    },
+    {
+      "route": "POST /api/v2/assets/:uid/permission-assignments/",
+      "kind": "unknown-status",
+      "category": "vendor-spec-wrong",
+      "reason": "The viewset keeps DRF’s create(), which answers 201; the schema documents 200.",
+      "evidence": "https://github.com/kobotoolbox/kpi/blob/a067b37026cd9fe8def04b91f62844aadb2bda56/kpi/views/v2/asset_permission_assignment.py#L357 ; https://github.com/encode/django-rest-framework/blob/3.15.2/rest_framework/mixins.py#L13-L22"
+    },
+    {
+      "route": "POST /api/v2/assets/bulk/",
+      "kind": "request-schema",
+      "message": "missing required property",
+      "category": "vendor-spec-wrong",
+      "reason": "AssetBulkActionsSerializer has a single field, payload, which holds asset_uids, action and confirm; the schema shows them at the top level.",
+      "evidence": "https://github.com/kobotoolbox/kpi/blob/a067b37026cd9fe8def04b91f62844aadb2bda56/kpi/serializers/v2/asset.py#L106-L118 ; https://github.com/kobotoolbox/kpi/blob/a067b37026cd9fe8def04b91f62844aadb2bda56/kpi/serializers/v2/asset.py#L145-L157"
+    },
+    {
+      "route": "POST /api/v2/assets/bulk/",
+      "kind": "request-schema",
+      "message": "must match exactly one schema in oneOf",
+      "category": "vendor-spec-wrong",
+      "reason": "As above: neither branch of the documented body has the payload wrapper the serializer requires.",
+      "evidence": "https://github.com/kobotoolbox/kpi/blob/a067b37026cd9fe8def04b91f62844aadb2bda56/kpi/serializers/v2/asset.py#L106-L118"
     }
   ]
 }
