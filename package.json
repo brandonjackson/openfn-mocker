@@ -29,6 +29,7 @@
     "@anthropic-ai/sdk": "^0.109.1",
     "@fastify/formbody": "^7",
     "fastify": "^4",
+    "graphql": "16",
     "yaml": "^2"
   },
   "devDependencies": {
