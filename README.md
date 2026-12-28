@@ -794,7 +794,7 @@ Each system implements the API surface its OpenFn adaptor actually calls (see [`
 - **openelis** — OpenELIS Global's FHIR R4 lab API under `/fhir`: ServiceRequests (orders), Specimens, Observations (results) and DiagnosticReports tied to a Patient.
 - **cht** — the Medic REST API (`POST /api/v1/people`, `/api/v1/places`, `GET`/`PUT /api/v1/settings`, `/api/v2/export/*`) and the underlying CouchDB (`/medic/:id`, `POST /medic/_bulk_docs`, `GET /medic/_changes`), which returns write acks (`{ ok, id, rev }`) and filters `_changes` by `?since=`.
 - **openhim** — the OpenHIM Core API as Mongo docs keyed by a 24-hex `_id`: channels, clients, roles, contact groups, mediators, transactions (with core's filters, bulk rerun and metrics), rerun tasks, audits and metadata export/import, plus a sample `/chw/encounter` mediator route. Permissions, users, certificates, logs, events and visualisers are not modelled.
-- **openboxes** — the OpenBoxes REST API under `/api` with cookie-session login (`POST /api/login`) and the `{ data: … }` envelope for products, locations and stock movements (with line items); ids are 32-hex.
+- **openboxes** — the OpenBoxes REST API under `/api` with cookie-session login (`POST /api/login`), running the resupply workflow end to end: create a stock movement (from a stock list or line by line), revise, pick, ship and receive it, with stock moving between locations. Also products, categories, locations and bins, organizations and people, stock lists, stock levels and the reorder report, and purchase orders; ids are 32-hex.
 - **ihris** — the iHRIS FHIR R4 workforce API under `/fhir`: Practitioners, PractitionerRoles, Organizations and Locations.
 - **twilio / mailgun** — the single send operation each adaptor exposes (`POST .../Messages.json`, `POST /v3/{domain}/messages`), plus extra read endpoints (Twilio messages/calls, Mailgun events/stats). Twilio takes PascalCase form input, returns snake_case JSON, and auto-advances message status `queued` → `sent` → `delivered` on each read.
 - **http-generic** — a spec-less catch-all that answers any method/path, matching the generic `http` (`common`) adaptor.
@@ -1217,8 +1217,8 @@ picture, rated per system, at [`/status`](#conformance-status-page).
 whole `openapi.json`, how many the guide examples exercise. It is recorded in
 each ledger and collected in the repo-root [`coverage.json`](./coverage.json)
 (rebuilt by `--update-baseline`, checked in CI), which the adaptors storybook
-shows next to spec and snippet coverage. Today: **1,200 of 21,210 spec
-operations (5.7%)** across 68 systems. Mocks cover what adaptors commonly call,
+shows next to spec and snippet coverage. Today: **1,292 of 21,327 spec
+operations (6.1%)** across 68 systems. Mocks cover what adaptors commonly call,
 so a low share of a large vendor API is expected.
 
 **The ledgers.** Each system has `src/systems/<name>/conformance.json`: a

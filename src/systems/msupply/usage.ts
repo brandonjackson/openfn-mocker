@@ -33,7 +33,21 @@ export const usage: UsageExample[] = [
     fn: 'query',
     signature: 'query(query, variables = {})',
     description: 'Make a generic GraphQL request against Open mSupply.',
-    code: "query(`query { items(storeId: \"store-a\") { totalCount } }`);",
+    code: "query(`query { items(storeId: \"store-a\") { ... on ItemConnector { totalCount } } }`);",
     apiRef: 'query',
+  },
+  {
+    fn: 'query (expiring stock)',
+    signature: 'query(query, variables = {})',
+    description: 'Find batches that expire before a date.',
+    code: "query(\n  `query stockLines($storeId: String!, $filter: StockLineFilterInput) {\n    stockLines(storeId: $storeId, filter: $filter) {\n      ... on StockLineConnector { nodes { itemName batch expiryDate availableNumberOfPacks } }\n    }\n  }`,\n  { storeId: 'store-a', filter: { expiryDate: { beforeOrEqualTo: '2027-03-31' } } }\n);",
+    apiRef: 'stock-lines',
+  },
+  {
+    fn: 'query (send an order)',
+    signature: 'query(query, variables = {})',
+    description: 'Draft a requisition to a supplier. A refusal comes back as InsertRequestRequisitionError.',
+    code: "query(\n  `mutation order($storeId: String!, $input: InsertRequestRequisitionInput!) {\n    insertRequestRequisition(storeId: $storeId, input: $input) {\n      ... on RequisitionNode { id requisitionNumber status }\n      ... on InsertRequestRequisitionError { error { description } }\n    }\n  }`,\n  { storeId: 'store-a', input: { id: 'order-2', otherPartyId: 'supplier-1', maxMonthsOfStock: 3, minMonthsOfStock: 1 } }\n);",
+    apiRef: 'insert-requisition',
   },
 ];
