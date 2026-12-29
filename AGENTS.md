@@ -16,8 +16,8 @@ getting better:
 1. **Mock coverage: spec operations exercised ÷ all spec operations.** The
    share of the adaptor's whole API (its `openapi.json` in openfn-api-specs)
    that the guide examples reach. This is the headline, and the number the
-   adaptors storybook shows for every adaptor. Today 1,292 of 21,327 across 68
-   systems (6.1%), and 0% for the ~40 adaptors with no mock at all.
+   adaptors storybook shows for every adaptor. Today 1,410 of 21,368 across 68
+   systems (6.6%), and 0% for the ~40 adaptors with no mock at all.
 2. **The yardstick: verified routes ÷ mock routes.** The quality guard. Raising
    coverage with routes that then fail the spec is not progress.
 
@@ -250,7 +250,10 @@ route. `message` is a substring the violation's message must contain; it is
 **required** for a request- or response-schema deviation at the body root (no
 pointer, or `/`), which would otherwise excuse any future violation of the
 whole body, and `--check-baseline` fails on one without it. Use it anywhere a
-pointer alone is broader than the problem. `category` is one of
+pointer alone is broader than the problem. One entry may cover every route
+(`"route": "*"`) for a spec that never marks a field nullable: it must list the
+`fields` and have `"message": "(got null)"`, so only a null in one of those
+fields is excused (see odk's ledger). `category` is one of
 `vendor-spec-wrong`, `spec-gap`, `modelling` (mock and spec model the same
 system through different APIs) or `mock-only`.
 

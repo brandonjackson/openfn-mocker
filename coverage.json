@@ -2,9 +2,9 @@
   "$comment": "Generated from src/systems/*/conformance.json by `pnpm test:conformance -- --update-baseline`; do not edit by hand. Mock coverage = spec operations the guide examples exercised / every operation in the adaptor's openapi.json.",
   "totals": {
     "systems": 68,
-    "specOperations": 21327,
-    "exercised": 1292,
-    "percent": 6.1
+    "specOperations": 21368,
+    "exercised": 1410,
+    "percent": 6.6
   },
   "systems": [
     {
@@ -90,17 +90,17 @@
     {
       "system": "cht",
       "adaptor": "cht",
-      "specOperations": 86,
-      "exercised": 2,
-      "percent": 2.3,
-      "routes": 10,
-      "verified": 5,
+      "specOperations": 127,
+      "exercised": 70,
+      "percent": 55.1,
+      "routes": 70,
+      "verified": 70,
       "counts": {
-        "conforming": 5,
-        "deviating": 0,
+        "conforming": 61,
+        "deviating": 9,
         "unchecked": 0,
         "failing": 0,
-        "unexercised": 5
+        "unexercised": 0
       }
     },
     {
@@ -651,14 +651,14 @@
       "system": "odk",
       "adaptor": "odk",
       "specOperations": 186,
-      "exercised": 10,
-      "percent": 5.4,
-      "routes": 10,
-      "verified": 9,
+      "exercised": 60,
+      "percent": 32.3,
+      "routes": 60,
+      "verified": 58,
       "counts": {
-        "conforming": 8,
-        "deviating": 1,
-        "unchecked": 1,
+        "conforming": 28,
+        "deviating": 30,
+        "unchecked": 2,
         "failing": 0,
         "unexercised": 0
       }

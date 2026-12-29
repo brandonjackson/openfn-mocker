@@ -33,6 +33,9 @@ export type RouteState = 'conforming' | 'deviating' | 'unchecked' | 'failing' | 
 
 export const ROUTE_STATES: RouteState[] = ['conforming', 'deviating', 'unchecked', 'failing', 'unexercised'];
 
+/** How the conformance engine marks a violation whose offending value is null. */
+export const NULL_VALUE = '(got null)';
+
 /** Violation kinds that, once accepted, leave the response body unvalidated. */
 export const UNCHECKING_KINDS = ['unknown-operation', 'unknown-status', 'content-type', 'schema-error'];
 
@@ -47,12 +50,19 @@ export type DeviationCategory =
   | 'mock-only';
 
 export interface Deviation {
-  /** Mock route template, as the report prints it: 'GET /api/v2/assets/:uid/'. */
+  /**
+   * Mock route template, as the report prints it: 'GET /api/v2/assets/:uid/'.
+   * `*` means every route, and is accepted only with `fields` and a `message`
+   * containing NULL_VALUE: a spec that never marks a field nullable is wrong
+   * once, not once per endpoint.
+   */
   route: string;
   /** Violation kind from the conformance engine ('response-schema', 'unknown-operation', ...). */
   kind: string;
   /** JSON pointer, array indices written as `*` (so one entry covers every row). Omit to accept every violation of `kind` on the route. */
   pointer?: string;
+  /** With `route: '*'`: the names of the fields this covers, wherever they appear. */
+  fields?: string[];
   /**
    * Substring the violation's message must contain ("must have required property 'errorCode'").
    * Required for a request- or response-schema deviation at the body root (no pointer, or '/'),
