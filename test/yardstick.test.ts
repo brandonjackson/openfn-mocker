@@ -83,6 +83,20 @@ describe('yardstick', () => {
     expect(s2.routes[0].accepted).toHaveLength(1);
   });
 
+  it('a deviation for every route covers only named fields that are null', () => {
+    const at = (pointer: string, message: string) => ({ ...v('response-schema', pointer), message });
+    const vs = [[at('/0/updatedAt', 'must be string (got null)')], [at('/updatedAt', 'must be string'), at('/name', 'must be string (got null)')]];
+    const base = { system: 't', routes: ['GET /a', 'GET /b'], exchanges: [exchanges[0], exchanges[0]], routeOf: ['GET /a', 'GET /b'], violationsOf: vs };
+    const d: Deviation = { route: '*', kind: 'response-schema', fields: ['updatedAt'], message: '(got null)', category: 'vendor-spec-wrong', reason: 'r', evidence: 'e' };
+    const s = scoreSystem({ ...base, deviations: [d] });
+    expect(s.routes.map((r) => r.state)).toEqual(['deviating', 'failing']);
+    expect(s.routes[1].violations).toHaveLength(2);
+    // Without the fields, or for anything but a null, it would excuse too much.
+    for (const broad of [{ ...d, fields: undefined }, { ...d, message: 'must be string' }, { ...d, kind: 'content-type' }]) {
+      expect(scoreSystem({ ...base, deviations: [broad] }).invalid).toHaveLength(1);
+    }
+  });
+
   it('an accepted violation that skips body validation leaves the route unchecked, not verified', () => {
     const d: Deviation = { route: 'GET /a', kind: 'unknown-operation', category: 'spec-gap', reason: 'r', evidence: 'e' };
     const s = scoreSystem({ system: 't', routes: ['GET /a'], exchanges: [exchanges[0]], routeOf: ['GET /a'], violationsOf: [[v('unknown-operation')]], deviations: [d] });

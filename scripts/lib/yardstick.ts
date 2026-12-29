@@ -28,6 +28,7 @@
 import { writeFileSync } from 'node:fs';
 import type { Exchange, Violation } from 'openfn-api-specs';
 import {
+  NULL_VALUE,
   UNCHECKING_KINDS,
   emptyLedger,
   isVerified,
@@ -90,6 +91,10 @@ const isRootPointer = (p: string | undefined): boolean => p === undefined || p =
 
 /** Why a deviation is too broad to accept, or undefined if it's fine. */
 export function deviationProblem(d: Deviation): string | undefined {
+  if (d.route === '*' || d.fields) {
+    if (d.route === '*' && d.kind === 'response-schema' && d.fields?.length && d.message?.includes(NULL_VALUE)) return undefined;
+    return `a deviation for every route must be a response-schema one that names its \`fields\` and says "${NULL_VALUE}" in \`message\``;
+  }
   if ((d.kind === 'response-schema' || d.kind === 'request-schema') && isRootPointer(d.pointer) && !d.message) {
     return 'a whole-body schema deviation must name the violation with `message`, or it would accept any future one';
   }
@@ -142,7 +147,7 @@ export function saveLedger(systemsDir: string, system: string, ledger: Conforman
 export const normalizePointer = (p: string | undefined): string => (p ?? '').replace(/\/\d+(?=\/|$)/g, '/*');
 
 const covers = (d: Deviation, route: string, v: Violation): boolean =>
-  d.route === route &&
+  (d.route === route || (d.route === '*' && d.fields!.includes((v.pointer ?? '').split('/').pop()!))) &&
   d.kind === v.kind &&
   (d.pointer === undefined || normalizePointer(d.pointer) === normalizePointer(v.pointer)) &&
   (d.message === undefined || v.message.includes(d.message));

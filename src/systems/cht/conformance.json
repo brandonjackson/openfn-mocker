@@ -4,29 +4,172 @@
     "origin": "found-openapi"
   },
   "coverage": {
-    "operations": 86,
-    "exercised": 2
+    "operations": 127,
+    "exercised": 70
   },
-  "specMounts": [
-    {
-      "prefix": "/medic",
-      "adaptor": "medicmobile",
-      "keepPrefix": true
-    }
-  ],
   "routes": {
-    "GET /api/v1/settings": "unexercised",
+    "DELETE /api/v1/users/:username": "deviating",
+    "DELETE /medic/:docId": "conforming",
+    "GET /_session": "conforming",
+    "GET /api/deploy-info": "conforming",
+    "GET /api/info": "conforming",
+    "GET /api/sms": "conforming",
+    "GET /api/v1/contact": "conforming",
+    "GET /api/v1/contact/:id": "deviating",
+    "GET /api/v1/contact/uuid": "conforming",
+    "GET /api/v1/contacts-by-phone": "conforming",
+    "GET /api/v1/forms": "conforming",
+    "GET /api/v1/forms/:form": "conforming",
+    "GET /api/v1/hydrate": "conforming",
+    "GET /api/v1/impact": "conforming",
+    "GET /api/v1/person": "conforming",
+    "GET /api/v1/person/:id": "deviating",
+    "GET /api/v1/place": "conforming",
+    "GET /api/v1/place/:id": "deviating",
+    "GET /api/v1/report": "conforming",
+    "GET /api/v1/report/:id": "deviating",
+    "GET /api/v1/report/uuid": "conforming",
+    "GET /api/v1/settings": "conforming",
+    "GET /api/v1/target": "conforming",
+    "GET /api/v1/target/:id": "conforming",
+    "GET /api/v1/users-info": "conforming",
     "GET /api/v2/export/contacts": "conforming",
-    "GET /api/v2/export/reports": "unexercised",
+    "GET /api/v2/export/dhis": "conforming",
+    "GET /api/v2/export/messages": "conforming",
+    "GET /api/v2/export/reports": "conforming",
+    "GET /api/v2/monitoring": "conforming",
+    "GET /api/v2/users": "conforming",
+    "GET /api/v2/users/:username": "conforming",
+    "GET /medic": "conforming",
+    "GET /medic/_all_docs": "conforming",
     "GET /medic/_changes": "conforming",
+    "GET /medic/_design/:ddoc/_view/:view": "conforming",
+    "GET /medic/_local/:docId": "conforming",
     "GET /medic/:docId": "conforming",
+    "GET /medic/:docId/:attachment": "conforming",
+    "GET /setup/poll": "conforming",
+    "POST /_session": "conforming",
+    "POST /api/sms": "conforming",
+    "POST /api/v1/bulk-delete": "conforming",
+    "POST /api/v1/contact/summary": "conforming",
+    "POST /api/v1/contacts-by-phone": "conforming",
+    "POST /api/v1/hydrate": "conforming",
     "POST /api/v1/people": "conforming",
-    "POST /api/v1/places": "unexercised",
+    "POST /api/v1/person": "conforming",
+    "POST /api/v1/place": "conforming",
+    "POST /api/v1/places": "conforming",
+    "POST /api/v1/report": "conforming",
+    "POST /api/v1/report/summary": "conforming",
+    "POST /api/v2/records": "conforming",
+    "POST /api/v2/users": "deviating",
+    "POST /api/v3/users": "conforming",
+    "POST /api/v3/users/:username": "conforming",
+    "POST /medic": "conforming",
+    "POST /medic/_all_docs": "conforming",
     "POST /medic/_bulk_docs": "conforming",
-    "PUT /api/v1/settings": "unexercised",
-    "PUT /medic/:docId": "unexercised"
+    "POST /medic/_bulk_get": "conforming",
+    "POST /medic/_changes": "conforming",
+    "POST /medic/_design/:ddoc/_view/:view": "conforming",
+    "POST /medic/_find": "conforming",
+    "PUT /api/v1/person/:id": "deviating",
+    "PUT /api/v1/place/:id": "deviating",
+    "PUT /api/v1/report/:id": "deviating",
+    "PUT /api/v1/settings": "conforming",
+    "PUT /medic/_local/:docId": "conforming",
+    "PUT /medic/:docId": "conforming",
+    "PUT /medic/:docId/:attachment": "conforming"
   },
   "failures": {},
   "unrouted": [],
-  "deviations": []
+  "deviations": [
+    {
+      "route": "GET /api/v1/contact/:id",
+      "kind": "response-schema",
+      "message": "must match exactly one schema in oneOf (matches 2: 0, 1)",
+      "category": "vendor-spec-wrong",
+      "reason": "The spec offers oneOf v1.Contact and v1.ContactWithLineage, but the second only adds a looser `parent` (anyOf the full record or the bare reference), so every contact the server returns or accepts satisfies both and oneOf can never pass. It should be anyOf.",
+      "evidence": "https://github.com/medic/cht-core/blob/3a5797137941df397194cb8f66bb13ecd17f0574/api/src/controllers/contact.js#L81-L83"
+    },
+    {
+      "route": "GET /api/v1/person/:id",
+      "kind": "response-schema",
+      "message": "must match exactly one schema in oneOf (matches 2: 0, 1)",
+      "category": "vendor-spec-wrong",
+      "reason": "The spec offers oneOf v1.Person and v1.PersonWithLineage, but the second only adds a looser `parent` (anyOf the full record or the bare reference), so every person the server returns or accepts satisfies both and oneOf can never pass. It should be anyOf.",
+      "evidence": "https://github.com/medic/cht-core/blob/3a5797137941df397194cb8f66bb13ecd17f0574/api/src/controllers/person.js#L45-L47"
+    },
+    {
+      "route": "PUT /api/v1/person/:id",
+      "kind": "response-schema",
+      "message": "must match exactly one schema in oneOf (matches 2: 0, 1)",
+      "category": "vendor-spec-wrong",
+      "reason": "The spec offers oneOf v1.Person and v1.PersonWithLineage, but the second only adds a looser `parent` (anyOf the full record or the bare reference), so every person the server returns or accepts satisfies both and oneOf can never pass. It should be anyOf.",
+      "evidence": "https://github.com/medic/cht-core/blob/3a5797137941df397194cb8f66bb13ecd17f0574/api/src/controllers/person.js#L189-L191"
+    },
+    {
+      "route": "GET /api/v1/place/:id",
+      "kind": "response-schema",
+      "message": "must match exactly one schema in oneOf (matches 2: 0, 1)",
+      "category": "vendor-spec-wrong",
+      "reason": "The spec offers oneOf v1.Place and v1.PlaceWithLineage, but the second only adds a looser `parent` (anyOf the full record or the bare reference), so every place the server returns or accepts satisfies both and oneOf can never pass. It should be anyOf.",
+      "evidence": "https://github.com/medic/cht-core/blob/3a5797137941df397194cb8f66bb13ecd17f0574/api/src/controllers/place.js#L45-L47"
+    },
+    {
+      "route": "PUT /api/v1/place/:id",
+      "kind": "request-schema",
+      "message": "must match exactly one schema in oneOf (matches 2: 0, 1)",
+      "category": "vendor-spec-wrong",
+      "reason": "The spec offers oneOf v1.Place and v1.PlaceWithLineage, but the second only adds a looser `parent` (anyOf the full record or the bare reference), so every place the server returns or accepts satisfies both and oneOf can never pass. It should be anyOf.",
+      "evidence": "https://github.com/medic/cht-core/blob/3a5797137941df397194cb8f66bb13ecd17f0574/api/src/controllers/place.js#L181-L183"
+    },
+    {
+      "route": "PUT /api/v1/place/:id",
+      "kind": "response-schema",
+      "message": "must match exactly one schema in oneOf (matches 2: 0, 1)",
+      "category": "vendor-spec-wrong",
+      "reason": "The spec offers oneOf v1.Place and v1.PlaceWithLineage, but the second only adds a looser `parent` (anyOf the full record or the bare reference), so every place the server returns or accepts satisfies both and oneOf can never pass. It should be anyOf.",
+      "evidence": "https://github.com/medic/cht-core/blob/3a5797137941df397194cb8f66bb13ecd17f0574/api/src/controllers/place.js#L196-L198"
+    },
+    {
+      "route": "GET /api/v1/report/:id",
+      "kind": "response-schema",
+      "message": "must match exactly one schema in oneOf (matches 2: 0, 1)",
+      "category": "vendor-spec-wrong",
+      "reason": "The spec offers oneOf v1.Report and v1.ReportWithLineage, but the second only adds a looser `parent` (anyOf the full record or the bare reference), so every report the server returns or accepts satisfies both and oneOf can never pass. It should be anyOf.",
+      "evidence": "https://github.com/medic/cht-core/blob/3a5797137941df397194cb8f66bb13ecd17f0574/api/src/controllers/report.js#L68-L70"
+    },
+    {
+      "route": "PUT /api/v1/report/:id",
+      "kind": "request-schema",
+      "message": "must match exactly one schema in oneOf (matches 2: 0, 1)",
+      "category": "vendor-spec-wrong",
+      "reason": "The spec offers oneOf v1.Report and v1.ReportWithLineage, but the second only adds a looser `parent` (anyOf the full record or the bare reference), so every report the server returns or accepts satisfies both and oneOf can never pass. It should be anyOf.",
+      "evidence": "https://github.com/medic/cht-core/blob/3a5797137941df397194cb8f66bb13ecd17f0574/api/src/controllers/report.js#L327-L329"
+    },
+    {
+      "route": "PUT /api/v1/report/:id",
+      "kind": "response-schema",
+      "message": "must match exactly one schema in oneOf (matches 2: 0, 1)",
+      "category": "vendor-spec-wrong",
+      "reason": "The spec offers oneOf v1.Report and v1.ReportWithLineage, but the second only adds a looser `parent` (anyOf the full record or the bare reference), so every report the server returns or accepts satisfies both and oneOf can never pass. It should be anyOf.",
+      "evidence": "https://github.com/medic/cht-core/blob/3a5797137941df397194cb8f66bb13ecd17f0574/api/src/controllers/report.js#L342-L344"
+    },
+    {
+      "route": "POST /api/v2/users",
+      "kind": "response-schema",
+      "pointer": "/*",
+      "message": "must match exactly one schema in oneOf (matches 2: 0, 1)",
+      "category": "vendor-spec-wrong",
+      "reason": "Each result is oneOf UserCreateResult and InvalidUserInputError, and neither declares a required field, so every object satisfies both. createSingleUser returns either the created ids or { error }.",
+      "evidence": "https://github.com/medic/cht-core/blob/3a5797137941df397194cb8f66bb13ecd17f0574/shared-libs/user-management/src/users.js#L991"
+    },
+    {
+      "route": "DELETE /api/v1/users/:username",
+      "kind": "response-schema",
+      "message": "must be object",
+      "category": "vendor-spec-wrong",
+      "reason": "The spec says an object. deleteUser resolves to Promise.all of the two writes (the _users document, then the user-settings document), and the controller sends that array as it is.",
+      "evidence": "https://github.com/medic/cht-core/blob/3a5797137941df397194cb8f66bb13ecd17f0574/shared-libs/user-management/src/users.js#L523"
+    }
+  ]
 }

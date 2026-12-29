@@ -224,7 +224,7 @@ function renderDetail(s: SystemStatus): string {
         l.deviations
           .map(
             (d) =>
-              `<li><span class="mono">${esc(d.route)}</span> <span class="st-cat">${esc(d.category)}</span> <span class="st-muted">${esc(d.kind)}${d.pointer ? ' ' + esc(d.pointer) : ''}</span><br>${esc(d.reason)}<br><span class="st-muted">Evidence: ${linkOrText(d.evidence)}</span></li>`
+              `<li><span class="mono">${esc(d.route === '*' ? 'every route' : d.route)}</span> <span class="st-cat">${esc(d.category)}</span> <span class="st-muted">${esc(d.kind)}${d.pointer ? ' ' + esc(d.pointer) : ''}${d.fields ? ' ' + esc(d.fields.join(', ')) : ''}</span><br>${esc(d.reason)}<br><span class="st-muted">Evidence: ${linkOrText(d.evidence)}</span></li>`
           )
           .join('') +
         '</ul>'
