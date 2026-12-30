@@ -3,6 +3,8 @@ import dhis2 from './dhis2/plugin.js';
 import commcare from './commcare/plugin.js';
 import openmrs from './openmrs/plugin.js';
 import fhir from './fhir/plugin.js';
+import fhir4 from './fhir-4/plugin.js';
+import fhirEswatini from './fhir-eswatini/plugin.js';
 import httpGeneric from './http-generic/plugin.js';
 import kobotoolbox from './kobotoolbox/plugin.js';
 import primero from './primero/plugin.js';
@@ -79,6 +81,8 @@ export const plugins: Record<string, MockSystemPlugin> = {
   commcare,
   openmrs,
   fhir,
+  'fhir-4': fhir4,
+  'fhir-eswatini': fhirEswatini,
   'http-generic': httpGeneric,
   kobotoolbox,
   primero,

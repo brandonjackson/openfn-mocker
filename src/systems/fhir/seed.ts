@@ -1,226 +1,742 @@
 import type { DataStore } from '../../store.js';
 import type { SystemConfig } from '../types.js';
+import { exampleCsv, examplePdf } from '../shared/attachments.js';
 
 /** Default apiPath segment FHIR routes live under (config.apiPath overrides). */
 export const DEFAULT_API_PATH = 'fhir';
 
-/** Resource types this mock knows how to seed. */
-export const RESOURCE_TYPES = ['Patient', 'Encounter', 'Observation', 'Condition', 'Claim'] as const;
+type Json = Record<string, any>;
 
-/** Current instant as an ISO-8601 string (FHIR instant/dateTime). */
-export function nowIso(): string {
-  return new Date().toISOString();
-}
+const ref = (reference: string, display?: string): Json => ({ reference, ...(display ? { display } : {}) });
+const coding = (system: string, code: string, display?: string): Json => ({ system, code, ...(display ? { display } : {}) });
+const concept = (system: string, code: string, display: string): Json => ({ coding: [coding(system, code, display)], text: display });
 
-/** Build a FHIR `meta` element with a versionId + lastUpdated instant. */
-export function makeMeta(versionId = '1'): Record<string, any> {
-  return { versionId, lastUpdated: nowIso() };
-}
+const HL7 = 'http://terminology.hl7.org/CodeSystem';
+const LOINC = 'http://loinc.org';
+const SNOMED = 'http://snomed.info/sct';
+const UCUM = 'http://unitsofmeasure.org';
+const CVX = 'http://hl7.org/fhir/sid/cvx';
+const MRN = 'http://example.org/mrn';
+const EXAMPLE = 'http://example.org/fhir';
+
+const JANE = ref('Patient/pat-1', 'Jane Doe');
+const JOHN = ref('Patient/pat-2', 'John Smith');
+const AMINATA = ref('Patient/pat-3', 'Aminata Kamara');
+const NURSE = ref('Practitioner/prac-1', 'Fatmata Sesay');
+const DOCTOR = ref('Practitioner/prac-2', 'Ibrahim Koroma');
+const CLINIC = ref('Organization/org-1', 'Ngelehun CHC');
+const INSURER = ref('Organization/org-2', 'National Health Insurance');
+
+const VITALS = [{ coding: [coding(`${HL7}/observation-category`, 'vital-signs', 'Vital Signs')] }];
+const quantity = (value: number, unit: string, code: string): Json => ({ value, unit, system: UCUM, code });
 
 /**
- * Seed a handful of valid R4 resources: 3 Patients, 2 Encounters,
- * 2 Observations, 1 Condition. Each carries an id + meta so it reads back and
- * appears in search Bundles. Encounters/Observations/Condition reference the
- * seeded Patients via `subject`.
+ * One small clinic's records, all pointing at each other: three patients, the
+ * staff and facility that see them, a hypertension visit with its vitals, lab
+ * order, result and prescription, childhood vaccines, an insurance claim, and
+ * the terminology and indicator those use. Ids are fixed so examples can name them.
  */
+const RESOURCES: Json[] = [
+  /* ---- patients and the people around them ---- */
+  {
+    resourceType: 'Patient',
+    id: 'pat-1',
+    identifier: [{ system: MRN, value: 'MRN-001' }],
+    active: true,
+    name: [{ use: 'official', family: 'Doe', given: ['Jane'] }],
+    telecom: [{ system: 'phone', value: '+232-76-000001', use: 'mobile' }],
+    gender: 'female',
+    birthDate: '1996-03-15',
+    address: [{ city: 'Ngelehun', country: 'Sierra Leone' }],
+    generalPractitioner: [DOCTOR],
+    managingOrganization: CLINIC,
+  },
+  {
+    resourceType: 'Patient',
+    id: 'pat-2',
+    identifier: [{ system: MRN, value: 'MRN-002' }],
+    active: true,
+    name: [{ use: 'official', family: 'Smith', given: ['John', 'A'] }],
+    gender: 'male',
+    birthDate: '1988-07-22',
+    address: [{ city: 'Bo', country: 'Sierra Leone' }],
+    managingOrganization: CLINIC,
+  },
+  {
+    resourceType: 'Patient',
+    id: 'pat-3',
+    identifier: [{ system: MRN, value: 'MRN-003' }],
+    active: true,
+    name: [{ use: 'official', family: 'Kamara', given: ['Aminata'] }],
+    gender: 'female',
+    birthDate: '2010-11-05',
+    address: [{ city: 'Kenema', country: 'Sierra Leone' }],
+    managingOrganization: CLINIC,
+  },
+  {
+    resourceType: 'RelatedPerson',
+    id: 'rel-1',
+    active: true,
+    patient: AMINATA,
+    relationship: [concept(`${HL7}/v3-RoleCode`, 'MTH', 'mother')],
+    name: [{ family: 'Kamara', given: ['Isatu'] }],
+    telecom: [{ system: 'phone', value: '+232-76-000003', use: 'mobile' }],
+    gender: 'female',
+  },
+  {
+    resourceType: 'Practitioner',
+    id: 'prac-1',
+    identifier: [{ system: `${EXAMPLE}/health-worker-id`, value: 'HW-1001' }],
+    active: true,
+    name: [{ family: 'Sesay', given: ['Fatmata'], prefix: ['Nurse'] }],
+    gender: 'female',
+  },
+  {
+    resourceType: 'Practitioner',
+    id: 'prac-2',
+    identifier: [{ system: `${EXAMPLE}/health-worker-id`, value: 'HW-1002' }],
+    active: true,
+    name: [{ family: 'Koroma', given: ['Ibrahim'], prefix: ['Dr'] }],
+    gender: 'male',
+  },
+  {
+    resourceType: 'PractitionerRole',
+    id: 'role-1',
+    active: true,
+    practitioner: NURSE,
+    organization: CLINIC,
+    code: [concept(`${HL7}/practitioner-role`, 'nurse', 'Nurse')],
+    location: [ref('Location/loc-1', 'Ngelehun CHC')],
+  },
+  {
+    resourceType: 'PractitionerRole',
+    id: 'role-2',
+    active: true,
+    practitioner: DOCTOR,
+    organization: CLINIC,
+    code: [concept(`${HL7}/practitioner-role`, 'doctor', 'Doctor')],
+    location: [ref('Location/loc-1', 'Ngelehun CHC')],
+  },
+  {
+    resourceType: 'Group',
+    id: 'group-1',
+    type: 'person',
+    actual: true,
+    active: true,
+    name: 'Hypertension follow-up cohort',
+    quantity: 2,
+    member: [{ entity: JANE }, { entity: JOHN }],
+  },
+
+  /* ---- facility ---- */
+  {
+    resourceType: 'Organization',
+    id: 'org-1',
+    identifier: [{ system: `${EXAMPLE}/facility-id`, value: 'OU_559' }],
+    active: true,
+    type: [concept(`${HL7}/organization-type`, 'prov', 'Healthcare Provider')],
+    name: 'Ngelehun CHC',
+  },
+  {
+    resourceType: 'Organization',
+    id: 'org-2',
+    active: true,
+    type: [concept(`${HL7}/organization-type`, 'pay', 'Payer')],
+    name: 'National Health Insurance',
+  },
+  {
+    resourceType: 'Location',
+    id: 'loc-1',
+    status: 'active',
+    name: 'Ngelehun CHC',
+    mode: 'instance',
+    address: { city: 'Ngelehun', district: 'Bo', country: 'Sierra Leone' },
+    position: { longitude: -11.4197, latitude: 8.1039 },
+    managingOrganization: CLINIC,
+  },
+  {
+    resourceType: 'HealthcareService',
+    id: 'service-1',
+    active: true,
+    providedBy: CLINIC,
+    location: [ref('Location/loc-1')],
+    name: 'Antenatal and child health clinic',
+  },
+  {
+    resourceType: 'Device',
+    id: 'device-1',
+    status: 'active',
+    manufacturer: 'Example Diagnostics',
+    serialNumber: 'BP-0042',
+    deviceName: [{ name: 'Automatic blood pressure monitor', type: 'user-friendly-name' }],
+    owner: CLINIC,
+  },
+
+  /* ---- visits ---- */
+  {
+    resourceType: 'Encounter',
+    id: 'enc-1',
+    status: 'finished',
+    class: coding(`${HL7}/v3-ActCode`, 'AMB', 'ambulatory'),
+    type: [{ coding: [coding(SNOMED, '162673000', 'General examination of patient')] }],
+    subject: JANE,
+    participant: [{ individual: DOCTOR }],
+    period: { start: '2024-02-01T09:00:00Z', end: '2024-02-01T09:30:00Z' },
+    location: [{ location: ref('Location/loc-1', 'Ngelehun CHC') }],
+    serviceProvider: CLINIC,
+  },
+  {
+    resourceType: 'Encounter',
+    id: 'enc-2',
+    status: 'in-progress',
+    class: coding(`${HL7}/v3-ActCode`, 'IMP', 'inpatient encounter'),
+    subject: JOHN,
+    period: { start: '2024-03-10T14:00:00Z' },
+    serviceProvider: CLINIC,
+  },
+  {
+    resourceType: 'EpisodeOfCare',
+    id: 'episode-1',
+    status: 'active',
+    type: [{ text: 'Hypertension management' }],
+    patient: JANE,
+    managingOrganization: CLINIC,
+    period: { start: '2023-12-01' },
+    careManager: DOCTOR,
+  },
+  {
+    resourceType: 'Schedule',
+    id: 'sched-1',
+    active: true,
+    actor: [DOCTOR, ref('Location/loc-1', 'Ngelehun CHC')],
+    planningHorizon: { start: '2030-01-07T08:00:00Z', end: '2030-01-11T16:00:00Z' },
+  },
+  { resourceType: 'Slot', id: 'slot-1', schedule: ref('Schedule/sched-1'), status: 'busy', start: '2030-01-07T09:00:00Z', end: '2030-01-07T09:30:00Z' },
+  { resourceType: 'Slot', id: 'slot-2', schedule: ref('Schedule/sched-1'), status: 'free', start: '2030-01-07T09:30:00Z', end: '2030-01-07T10:00:00Z' },
+  { resourceType: 'Slot', id: 'slot-3', schedule: ref('Schedule/sched-1'), status: 'free', start: '2030-01-08T09:00:00Z', end: '2030-01-08T09:30:00Z' },
+  {
+    resourceType: 'Appointment',
+    id: 'appt-1',
+    status: 'booked',
+    description: 'Blood pressure review',
+    start: '2030-01-07T09:00:00Z',
+    end: '2030-01-07T09:30:00Z',
+    slot: [ref('Slot/slot-1')],
+    participant: [
+      { actor: JANE, status: 'accepted' },
+      { actor: DOCTOR, status: 'accepted' },
+    ],
+  },
+
+  /* ---- clinical ---- */
+  {
+    resourceType: 'Observation',
+    id: 'obs-1',
+    status: 'final',
+    category: VITALS,
+    code: concept(LOINC, '8867-4', 'Heart rate'),
+    subject: JANE,
+    encounter: ref('Encounter/enc-1'),
+    effectiveDateTime: '2024-02-01T09:05:00Z',
+    performer: [NURSE],
+    valueQuantity: quantity(80, 'beats/minute', '/min'),
+  },
+  {
+    resourceType: 'Observation',
+    id: 'obs-2',
+    status: 'final',
+    category: VITALS,
+    code: concept(LOINC, '8310-5', 'Body temperature'),
+    subject: JOHN,
+    encounter: ref('Encounter/enc-2'),
+    effectiveDateTime: '2024-03-10T14:15:00Z',
+    valueQuantity: quantity(37.2, 'C', 'Cel'),
+  },
+  {
+    resourceType: 'Observation',
+    id: 'obs-3',
+    status: 'final',
+    category: VITALS,
+    code: concept(LOINC, '85354-9', 'Blood pressure panel'),
+    subject: JANE,
+    encounter: ref('Encounter/enc-1'),
+    effectiveDateTime: '2024-02-01T09:06:00Z',
+    performer: [NURSE],
+    device: ref('Device/device-1'),
+    component: [
+      { code: concept(LOINC, '8480-6', 'Systolic blood pressure'), valueQuantity: quantity(152, 'mmHg', 'mm[Hg]') },
+      { code: concept(LOINC, '8462-4', 'Diastolic blood pressure'), valueQuantity: quantity(95, 'mmHg', 'mm[Hg]') },
+    ],
+  },
+  {
+    resourceType: 'Observation',
+    id: 'obs-4',
+    status: 'final',
+    category: VITALS,
+    code: concept(LOINC, '85354-9', 'Blood pressure panel'),
+    subject: JANE,
+    effectiveDateTime: '2023-12-01T10:00:00Z',
+    component: [
+      { code: concept(LOINC, '8480-6', 'Systolic blood pressure'), valueQuantity: quantity(160, 'mmHg', 'mm[Hg]') },
+      { code: concept(LOINC, '8462-4', 'Diastolic blood pressure'), valueQuantity: quantity(98, 'mmHg', 'mm[Hg]') },
+    ],
+  },
+  {
+    resourceType: 'Observation',
+    id: 'obs-5',
+    status: 'final',
+    category: [{ coding: [coding(`${HL7}/observation-category`, 'laboratory', 'Laboratory')] }],
+    code: concept(LOINC, '2160-0', 'Creatinine [Mass/volume] in Serum or Plasma'),
+    subject: JANE,
+    basedOn: [ref('ServiceRequest/lab-order-1')],
+    specimen: ref('Specimen/spec-1'),
+    effectiveDateTime: '2024-02-01T11:00:00Z',
+    valueQuantity: quantity(0.9, 'mg/dL', 'mg/dL'),
+  },
+  {
+    resourceType: 'Condition',
+    id: 'cond-1',
+    clinicalStatus: { coding: [coding(`${HL7}/condition-clinical`, 'active', 'Active')] },
+    verificationStatus: { coding: [coding(`${HL7}/condition-ver-status`, 'confirmed', 'Confirmed')] },
+    code: { coding: [coding(SNOMED, '38341003', 'Hypertensive disorder')], text: 'Hypertension' },
+    subject: JANE,
+    encounter: ref('Encounter/enc-1'),
+    onsetDateTime: '2023-12-01',
+    recorder: DOCTOR,
+  },
+  {
+    resourceType: 'AllergyIntolerance',
+    id: 'allergy-1',
+    clinicalStatus: { coding: [coding(`${HL7}/allergyintolerance-clinical`, 'active', 'Active')] },
+    type: 'allergy',
+    category: ['medication'],
+    criticality: 'high',
+    code: concept(SNOMED, '91936005', 'Allergy to penicillin'),
+    patient: JANE,
+    recordedDate: '2023-12-01',
+  },
+  {
+    resourceType: 'Procedure',
+    id: 'proc-1',
+    status: 'completed',
+    code: concept(SNOMED, '424525001', 'Antenatal care'),
+    subject: JANE,
+    encounter: ref('Encounter/enc-1'),
+    performedDateTime: '2024-02-01T09:15:00Z',
+    performer: [{ actor: NURSE }],
+  },
+  {
+    resourceType: 'ServiceRequest',
+    id: 'lab-order-1',
+    status: 'completed',
+    intent: 'order',
+    code: concept(LOINC, '2160-0', 'Creatinine [Mass/volume] in Serum or Plasma'),
+    subject: JANE,
+    encounter: ref('Encounter/enc-1'),
+    authoredOn: '2024-02-01T09:20:00Z',
+    requester: DOCTOR,
+  },
+  {
+    resourceType: 'ServiceRequest',
+    id: 'referral-1',
+    status: 'active',
+    intent: 'order',
+    priority: 'urgent',
+    code: { text: 'Referral to district hospital' },
+    subject: JOHN,
+    authoredOn: '2024-03-10T15:00:00Z',
+    requester: DOCTOR,
+  },
+  {
+    resourceType: 'Specimen',
+    id: 'spec-1',
+    status: 'available',
+    type: concept(SNOMED, '119297000', 'Blood specimen'),
+    subject: JANE,
+    request: [ref('ServiceRequest/lab-order-1')],
+    collection: { collector: NURSE, collectedDateTime: '2024-02-01T09:25:00Z' },
+  },
+  {
+    resourceType: 'DiagnosticReport',
+    id: 'report-1',
+    status: 'final',
+    basedOn: [ref('ServiceRequest/lab-order-1')],
+    category: [{ coding: [coding(`${HL7}/v2-0074`, 'LAB', 'Laboratory')] }],
+    code: { text: 'Renal function' },
+    subject: JANE,
+    encounter: ref('Encounter/enc-1'),
+    effectiveDateTime: '2024-02-01T11:00:00Z',
+    issued: '2024-02-01T12:00:00Z',
+    specimen: [ref('Specimen/spec-1')],
+    result: [ref('Observation/obs-5')],
+    conclusion: 'Within normal limits.',
+  },
+  {
+    resourceType: 'CarePlan',
+    id: 'careplan-1',
+    status: 'active',
+    intent: 'plan',
+    title: 'Hypertension care plan',
+    subject: JANE,
+    period: { start: '2024-02-01' },
+    addresses: [ref('Condition/cond-1')],
+    goal: [ref('Goal/goal-1')],
+  },
+  {
+    resourceType: 'Goal',
+    id: 'goal-1',
+    lifecycleStatus: 'active',
+    description: { text: 'Blood pressure below 140/90' },
+    subject: JANE,
+    startDate: '2024-02-01',
+  },
+  {
+    resourceType: 'Task',
+    id: 'task-1',
+    status: 'requested',
+    intent: 'order',
+    description: 'Home visit: check blood pressure and medication',
+    for: JANE,
+    authoredOn: '2024-02-01T09:30:00Z',
+    requester: DOCTOR,
+    owner: NURSE,
+    focus: ref('CarePlan/careplan-1'),
+  },
+
+  /* ---- medicines ---- */
+  { resourceType: 'Medication', id: 'med-1', code: concept(SNOMED, '386864001', 'Amlodipine'), status: 'active', form: { text: 'tablet' } },
+  {
+    resourceType: 'MedicationRequest',
+    id: 'rx-1',
+    status: 'active',
+    intent: 'order',
+    medicationReference: ref('Medication/med-1', 'Amlodipine 5 mg'),
+    subject: JANE,
+    encounter: ref('Encounter/enc-1'),
+    authoredOn: '2024-02-01T09:28:00Z',
+    requester: DOCTOR,
+    dosageInstruction: [{ text: 'One tablet daily' }],
+    dispenseRequest: { quantity: { value: 30, unit: 'tablet' } },
+  },
+  {
+    resourceType: 'MedicationDispense',
+    id: 'dispense-1',
+    status: 'completed',
+    medicationReference: ref('Medication/med-1', 'Amlodipine 5 mg'),
+    subject: JANE,
+    authorizingPrescription: [ref('MedicationRequest/rx-1')],
+    quantity: { value: 30, unit: 'tablet' },
+    whenHandedOver: '2024-02-01T09:50:00Z',
+  },
+
+  /* ---- vaccines ---- */
+  {
+    resourceType: 'Immunization',
+    id: 'imm-1',
+    status: 'completed',
+    vaccineCode: concept(CVX, '05', 'Measles vaccine'),
+    patient: AMINATA,
+    occurrenceDateTime: '2011-08-10',
+    lotNumber: 'MEA-3321',
+    location: ref('Location/loc-1'),
+    performer: [{ actor: NURSE }],
+    protocolApplied: [{ doseNumberPositiveInt: 1 }],
+  },
+  {
+    resourceType: 'Immunization',
+    id: 'imm-2',
+    status: 'completed',
+    vaccineCode: concept(CVX, '62', 'HPV vaccine'),
+    patient: AMINATA,
+    occurrenceDateTime: '2023-10-12',
+    lotNumber: 'HPV-1180',
+    location: ref('Location/loc-1'),
+    performer: [{ actor: NURSE }],
+    protocolApplied: [{ doseNumberPositiveInt: 1 }],
+  },
+  {
+    resourceType: 'ImmunizationRecommendation',
+    id: 'imm-rec-1',
+    patient: AMINATA,
+    date: '2023-10-12',
+    recommendation: [
+      {
+        vaccineCode: [concept(CVX, '62', 'HPV vaccine')],
+        forecastStatus: { coding: [coding(`${HL7}/immunization-recommendation-status`, 'due', 'Due')] },
+        dateCriterion: [{ code: { coding: [coding(LOINC, '30980-7', 'Date vaccine due')] }, value: '2024-04-12' }],
+      },
+    ],
+  },
+
+  /* ---- insurance ---- */
+  {
+    resourceType: 'Coverage',
+    id: 'cov-1',
+    status: 'active',
+    subscriberId: 'NHI-778812',
+    beneficiary: JANE,
+    period: { start: '2024-01-01', end: '2030-12-31' },
+    payor: [INSURER],
+  },
+  {
+    resourceType: 'CoverageEligibilityRequest',
+    id: 'elig-req-1',
+    status: 'active',
+    purpose: ['validation'],
+    patient: JANE,
+    created: '2024-02-01',
+    insurer: INSURER,
+    insurance: [{ coverage: ref('Coverage/cov-1') }],
+  },
+  {
+    resourceType: 'CoverageEligibilityResponse',
+    id: 'elig-res-1',
+    status: 'active',
+    purpose: ['validation'],
+    patient: JANE,
+    created: '2024-02-01',
+    request: ref('CoverageEligibilityRequest/elig-req-1'),
+    outcome: 'complete',
+    insurer: INSURER,
+    insurance: [{ coverage: ref('Coverage/cov-1'), inforce: true }],
+  },
+  {
+    resourceType: 'Claim',
+    id: 'claim-1',
+    status: 'active',
+    type: { coding: [coding(`${HL7}/claim-type`, 'institutional', 'Institutional')] },
+    use: 'claim',
+    patient: JANE,
+    created: '2024-02-01',
+    insurer: INSURER,
+    provider: CLINIC,
+    priority: { coding: [{ code: 'normal' }] },
+    insurance: [{ sequence: 1, focal: true, coverage: ref('Coverage/cov-1') }],
+    item: [{ sequence: 1, productOrService: { text: 'Outpatient consultation' }, net: { value: 25, currency: 'USD' } }],
+    total: { value: 25, currency: 'USD' },
+  },
+  {
+    resourceType: 'ClaimResponse',
+    id: 'claim-res-1',
+    status: 'active',
+    type: { coding: [coding(`${HL7}/claim-type`, 'institutional', 'Institutional')] },
+    use: 'claim',
+    patient: JANE,
+    created: '2024-02-05',
+    insurer: INSURER,
+    request: ref('Claim/claim-1'),
+    outcome: 'complete',
+    disposition: 'Claim settled as per contract.',
+    total: [{ category: { coding: [coding(`${HL7}/adjudication`, 'benefit')] }, amount: { value: 25, currency: 'USD' } }],
+  },
+
+  /* ---- forms and documents ---- */
+  {
+    resourceType: 'Questionnaire',
+    id: 'form-1',
+    url: `${EXAMPLE}/Questionnaire/tb-screening`,
+    name: 'TBScreening',
+    title: 'TB symptom screening',
+    status: 'active',
+    subjectType: ['Patient'],
+    item: [
+      { linkId: 'cough', text: 'Cough for two weeks or more?', type: 'boolean', required: true },
+      { linkId: 'fever', text: 'Fever?', type: 'boolean' },
+      { linkId: 'weight-loss', text: 'Unexplained weight loss?', type: 'boolean' },
+    ],
+  },
+  {
+    resourceType: 'QuestionnaireResponse',
+    id: 'answers-1',
+    questionnaire: `${EXAMPLE}/Questionnaire/tb-screening`,
+    status: 'completed',
+    subject: JOHN,
+    encounter: ref('Encounter/enc-2'),
+    authored: '2024-03-10T14:20:00Z',
+    author: NURSE,
+    item: [
+      { linkId: 'cough', answer: [{ valueBoolean: true }] },
+      { linkId: 'fever', answer: [{ valueBoolean: true }] },
+      { linkId: 'weight-loss', answer: [{ valueBoolean: false }] },
+    ],
+  },
+  {
+    resourceType: 'Composition',
+    id: 'summary-1',
+    status: 'final',
+    type: concept(LOINC, '34133-9', 'Summary of episode note'),
+    subject: JANE,
+    encounter: ref('Encounter/enc-1'),
+    date: '2024-02-01T12:30:00Z',
+    author: [DOCTOR],
+    title: 'Visit summary, 1 February 2024',
+    section: [
+      { title: 'Problems', entry: [ref('Condition/cond-1')] },
+      { title: 'Results', entry: [ref('Observation/obs-3'), ref('Observation/obs-5')] },
+      { title: 'Medicines', entry: [ref('MedicationRequest/rx-1')] },
+    ],
+  },
+  { resourceType: 'Binary', id: 'file-1', contentType: examplePdf.mimeType, data: examplePdf.base64 },
+  { resourceType: 'Binary', id: 'file-2', contentType: exampleCsv.mimeType, data: exampleCsv.base64 },
+  {
+    resourceType: 'DocumentReference',
+    id: 'doc-1',
+    status: 'current',
+    type: concept(LOINC, '18842-5', 'Discharge summary'),
+    subject: JANE,
+    date: '2024-02-01T12:30:00Z',
+    author: [DOCTOR],
+    content: [{ attachment: { contentType: examplePdf.mimeType, url: 'Binary/file-1', title: examplePdf.filename, size: examplePdf.size } }],
+  },
+  {
+    resourceType: 'List',
+    id: 'list-1',
+    status: 'current',
+    mode: 'working',
+    title: 'Patients to visit this week',
+    date: '2024-02-05',
+    entry: [{ item: JANE }, { item: AMINATA }],
+  },
+  {
+    resourceType: 'Consent',
+    id: 'consent-1',
+    status: 'active',
+    scope: { coding: [coding(`${HL7}/consentscope`, 'patient-privacy', 'Privacy Consent')] },
+    category: [{ coding: [coding(LOINC, '59284-0', 'Patient Consent')] }],
+    patient: JANE,
+    dateTime: '2023-12-01',
+    organization: [CLINIC],
+    policyRule: { coding: [coding(`${HL7}/v3-ActCode`, 'OPTIN', 'opt-in')] },
+  },
+  {
+    resourceType: 'Communication',
+    id: 'sms-1',
+    status: 'completed',
+    medium: [concept(`${HL7}/v3-ParticipationMode`, 'SMSWRIT', 'SMS message')],
+    subject: JANE,
+    sent: '2024-02-28T08:00:00Z',
+    recipient: [JANE],
+    payload: [{ contentString: 'Reminder: your blood pressure review is due.' }],
+  },
+  {
+    resourceType: 'AuditEvent',
+    id: 'audit-1',
+    type: coding(`${HL7}/audit-event-type`, 'rest', 'RESTful Operation'),
+    action: 'C',
+    recorded: '2024-02-01T09:30:00Z',
+    outcome: '0',
+    agent: [{ who: NURSE, requestor: true }],
+    source: { observer: CLINIC },
+    entity: [{ what: ref('Encounter/enc-1') }],
+  },
+  {
+    resourceType: 'Provenance',
+    id: 'prov-1',
+    target: [ref('Observation/obs-3')],
+    recorded: '2024-02-01T09:07:00Z',
+    agent: [{ who: NURSE, onBehalfOf: CLINIC }],
+  },
+  {
+    resourceType: 'Subscription',
+    id: 'sub-1',
+    status: 'active',
+    reason: 'Send new patients to an OpenFn workflow',
+    criteria: 'Patient?active=true',
+    channel: { type: 'rest-hook', endpoint: 'https://app.openfn.example/i/webhook-id', payload: 'application/fhir+json' },
+  },
+
+  /* ---- terminology and indicators ---- */
+  {
+    resourceType: 'CodeSystem',
+    id: 'cs-visit-type',
+    url: `${EXAMPLE}/CodeSystem/visit-type`,
+    version: '1.0.0',
+    name: 'VisitType',
+    status: 'active',
+    content: 'complete',
+    concept: [
+      { code: 'anc', display: 'Antenatal care', definition: 'A visit during pregnancy.' },
+      { code: 'pnc', display: 'Postnatal care', definition: 'A visit in the six weeks after birth.' },
+      { code: 'opd', display: 'Outpatient', definition: 'Any other visit without admission.' },
+    ],
+  },
+  {
+    resourceType: 'ValueSet',
+    id: 'vs-maternal-visits',
+    url: `${EXAMPLE}/ValueSet/maternal-visits`,
+    version: '1.0.0',
+    name: 'MaternalVisits',
+    status: 'active',
+    compose: {
+      include: [
+        {
+          system: `${EXAMPLE}/CodeSystem/visit-type`,
+          concept: [
+            { code: 'anc', display: 'Antenatal care' },
+            { code: 'pnc', display: 'Postnatal care' },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    resourceType: 'ConceptMap',
+    id: 'map-visit-snomed',
+    url: `${EXAMPLE}/ConceptMap/visit-type-to-snomed`,
+    name: 'VisitTypeToSnomed',
+    status: 'active',
+    group: [
+      {
+        source: `${EXAMPLE}/CodeSystem/visit-type`,
+        target: SNOMED,
+        element: [
+          { code: 'anc', target: [{ code: '424441002', display: 'Prenatal initial visit', equivalence: 'wider' }] },
+          { code: 'pnc', target: [{ code: '133906008', display: 'Postpartum care', equivalence: 'equivalent' }] },
+        ],
+      },
+    ],
+  },
+  {
+    resourceType: 'Measure',
+    id: 'measure-bp',
+    url: `${EXAMPLE}/Measure/bp-recorded`,
+    name: 'BloodPressureRecorded',
+    title: 'Patients seen who had their blood pressure recorded',
+    status: 'active',
+    scoring: { coding: [coding(`${HL7}/measure-scoring`, 'proportion', 'Proportion')] },
+    group: [
+      {
+        population: [
+          { code: { coding: [coding(`${HL7}/measure-population`, 'denominator', 'Denominator')] }, criteria: { language: 'application/x-fhir-query', expression: 'Encounter' } },
+          { code: { coding: [coding(`${HL7}/measure-population`, 'numerator', 'Numerator')] }, criteria: { language: 'application/x-fhir-query', expression: `Observation?code=${LOINC}|85354-9` } },
+        ],
+      },
+    ],
+  },
+  {
+    resourceType: 'MeasureReport',
+    id: 'measure-report-1',
+    status: 'complete',
+    type: 'summary',
+    measure: `${EXAMPLE}/Measure/bp-recorded`,
+    date: '2024-02-01T00:00:00Z',
+    reporter: CLINIC,
+    period: { start: '2024-01-01', end: '2024-01-31' },
+    group: [
+      {
+        population: [
+          { code: { coding: [coding(`${HL7}/measure-population`, 'denominator', 'Denominator')] }, count: 40 },
+          { code: { coding: [coding(`${HL7}/measure-population`, 'numerator', 'Numerator')] }, count: 31 },
+        ],
+        measureScore: { value: 0.775 },
+      },
+    ],
+  },
+];
+
 export function seed(store: DataStore, _config: SystemConfig): void {
-  const patients = [
-    {
-      resourceType: 'Patient',
-      id: 'pat-1',
-      meta: makeMeta(),
-      identifier: [{ system: 'http://example.org/mrn', value: 'MRN-001' }],
-      active: true,
-      name: [{ use: 'official', family: 'Doe', given: ['Jane'] }],
-      telecom: [{ system: 'phone', value: '+232-76-000001', use: 'mobile' }],
-      gender: 'female',
-      birthDate: '1996-03-15',
-      address: [{ city: 'Ngelehun', country: 'Sierra Leone' }],
-    },
-    {
-      resourceType: 'Patient',
-      id: 'pat-2',
-      meta: makeMeta(),
-      identifier: [{ system: 'http://example.org/mrn', value: 'MRN-002' }],
-      active: true,
-      name: [{ use: 'official', family: 'Smith', given: ['John', 'A'] }],
-      gender: 'male',
-      birthDate: '1988-07-22',
-      address: [{ city: 'Bo', country: 'Sierra Leone' }],
-    },
-    {
-      resourceType: 'Patient',
-      id: 'pat-3',
-      meta: makeMeta(),
-      identifier: [{ system: 'http://example.org/mrn', value: 'MRN-003' }],
-      active: true,
-      name: [{ use: 'official', family: 'Kamara', given: ['Aminata'] }],
-      gender: 'female',
-      birthDate: '2010-11-05',
-      address: [{ city: 'Kenema', country: 'Sierra Leone' }],
-    },
-  ];
-
-  const encounters = [
-    {
-      resourceType: 'Encounter',
-      id: 'enc-1',
-      meta: makeMeta(),
-      status: 'finished',
-      class: {
-        system: 'http://terminology.hl7.org/CodeSystem/v3-ActCode',
-        code: 'AMB',
-        display: 'ambulatory',
-      },
-      type: [
-        {
-          coding: [{ system: 'http://snomed.info/sct', code: '162673000', display: 'General examination of patient' }],
-        },
-      ],
-      subject: { reference: 'Patient/pat-1', display: 'Jane Doe' },
-      period: { start: '2024-02-01T09:00:00Z', end: '2024-02-01T09:30:00Z' },
-    },
-    {
-      resourceType: 'Encounter',
-      id: 'enc-2',
-      meta: makeMeta(),
-      status: 'in-progress',
-      class: {
-        system: 'http://terminology.hl7.org/CodeSystem/v3-ActCode',
-        code: 'IMP',
-        display: 'inpatient encounter',
-      },
-      subject: { reference: 'Patient/pat-2', display: 'John Smith' },
-      period: { start: '2024-03-10T14:00:00Z' },
-    },
-  ];
-
-  const observations = [
-    {
-      resourceType: 'Observation',
-      id: 'obs-1',
-      meta: makeMeta(),
-      status: 'final',
-      category: [
-        {
-          coding: [
-            {
-              system: 'http://terminology.hl7.org/CodeSystem/observation-category',
-              code: 'vital-signs',
-              display: 'Vital Signs',
-            },
-          ],
-        },
-      ],
-      code: {
-        coding: [{ system: 'http://loinc.org', code: '8867-4', display: 'Heart rate' }],
-        text: 'Heart rate',
-      },
-      subject: { reference: 'Patient/pat-1', display: 'Jane Doe' },
-      encounter: { reference: 'Encounter/enc-1' },
-      effectiveDateTime: '2024-02-01T09:05:00Z',
-      valueQuantity: {
-        value: 80,
-        unit: 'beats/minute',
-        system: 'http://unitsofmeasure.org',
-        code: '/min',
-      },
-    },
-    {
-      resourceType: 'Observation',
-      id: 'obs-2',
-      meta: makeMeta(),
-      status: 'final',
-      category: [
-        {
-          coding: [
-            {
-              system: 'http://terminology.hl7.org/CodeSystem/observation-category',
-              code: 'vital-signs',
-              display: 'Vital Signs',
-            },
-          ],
-        },
-      ],
-      code: {
-        coding: [{ system: 'http://loinc.org', code: '8310-5', display: 'Body temperature' }],
-        text: 'Body temperature',
-      },
-      subject: { reference: 'Patient/pat-2', display: 'John Smith' },
-      encounter: { reference: 'Encounter/enc-2' },
-      effectiveDateTime: '2024-03-10T14:15:00Z',
-      valueQuantity: {
-        value: 37.2,
-        unit: 'C',
-        system: 'http://unitsofmeasure.org',
-        code: 'Cel',
-      },
-    },
-  ];
-
-  const conditions = [
-    {
-      resourceType: 'Condition',
-      id: 'cond-1',
-      meta: makeMeta(),
-      clinicalStatus: {
-        coding: [
-          { system: 'http://terminology.hl7.org/CodeSystem/condition-clinical', code: 'active', display: 'Active' },
-        ],
-      },
-      verificationStatus: {
-        coding: [
-          {
-            system: 'http://terminology.hl7.org/CodeSystem/condition-ver-status',
-            code: 'confirmed',
-            display: 'Confirmed',
-          },
-        ],
-      },
-      code: {
-        coding: [{ system: 'http://snomed.info/sct', code: '38341003', display: 'Hypertensive disorder' }],
-        text: 'Hypertension',
-      },
-      subject: { reference: 'Patient/pat-1', display: 'Jane Doe' },
-      onsetDateTime: '2023-12-01',
-    },
-  ];
-
-  // A Claim so the fhir adaptor's getClaim() (GET Claim / Claim/:id) works.
-  const claims = [
-    {
-      resourceType: 'Claim',
-      id: 'claim-1',
-      meta: makeMeta(),
-      status: 'active',
-      type: {
-        coding: [
-          {
-            system: 'http://terminology.hl7.org/CodeSystem/claim-type',
-            code: 'institutional',
-            display: 'Institutional',
-          },
-        ],
-      },
-      use: 'claim',
-      patient: { reference: 'Patient/pat-1', display: 'Jane Doe' },
-      created: '2024-02-01',
-      provider: { display: 'Ngelehun CHC' },
-      priority: { coding: [{ code: 'normal' }] },
-      insurance: [{ sequence: 1, focal: true, coverage: { display: 'Mock National Health Insurance' } }],
-      item: [
-        {
-          sequence: 1,
-          productOrService: { text: 'Outpatient consultation' },
-          net: { value: 25, currency: 'USD' },
-        },
-      ],
-    },
-  ];
-
-  for (const p of patients) store.create('Patient', p.id, p);
-  for (const e of encounters) store.create('Encounter', e.id, e);
-  for (const o of observations) store.create('Observation', o.id, o);
-  for (const c of conditions) store.create('Condition', c.id, c);
-  for (const cl of claims) store.create('Claim', cl.id, cl);
+  const lastUpdated = new Date().toISOString();
+  for (const res of RESOURCES) {
+    store.create(res.resourceType, res.id, { ...structuredClone(res), meta: { versionId: '1', lastUpdated } });
+  }
 }

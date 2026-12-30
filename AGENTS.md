@@ -16,8 +16,8 @@ getting better:
 1. **Mock coverage: spec operations exercised ÷ all spec operations.** The
    share of the adaptor's whole API (its `openapi.json` in openfn-api-specs)
    that the guide examples reach. This is the headline, and the number the
-   adaptors storybook shows for every adaptor. Today 1,410 of 21,368 across 68
-   systems (6.6%), and 0% for the ~40 adaptors with no mock at all.
+   adaptors storybook shows for every adaptor. Today 1,666 of 25,510 across 70
+   systems (6.5%), and 0% for the ~35 adaptors with no mock at all.
 2. **The yardstick: verified routes ÷ mock routes.** The quality guard. Raising
    coverage with routes that then fail the spec is not progress.
 
@@ -109,6 +109,12 @@ For each function the system exposes, write down:
 3. **How it gets its base URL** — does it read a `baseUrl` / `apiUrl` / `host` /
    `instanceUrl` field from the credential (→ set that field with `role: 'url'`
    or `'host'`), or does it hardcode / derive the host (→ add `hostAliases`)?
+
+**A pass can be empty.** `test:usage` reports a job that sent nothing as a pass.
+`delete('Patient/1')` is JavaScript's `delete` operator, not the adaptor's
+function, so it completes in 1ms and does nothing; import it under another name
+(`import { delete as remove } from '@openfn/language-fhir-4'`). Be suspicious of
+any example that finishes in a few milliseconds.
 
 ## Attachments: reuse the shared dummy fixtures
 
