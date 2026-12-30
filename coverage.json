@@ -1,10 +1,10 @@
 {
   "$comment": "Generated from src/systems/*/conformance.json by `pnpm test:conformance -- --update-baseline`; do not edit by hand. Mock coverage = spec operations the guide examples exercised / every operation in the adaptor's openapi.json.",
   "totals": {
-    "systems": 68,
-    "specOperations": 21368,
-    "exercised": 1410,
-    "percent": 6.6
+    "systems": 70,
+    "specOperations": 25510,
+    "exercised": 1666,
+    "percent": 6.5
   },
   "systems": [
     {
@@ -234,17 +234,49 @@
     {
       "system": "fhir",
       "adaptor": "fhir",
-      "specOperations": 1872,
-      "exercised": 8,
-      "percent": 0.4,
-      "routes": 10,
-      "verified": 6,
+      "specOperations": 2027,
+      "exercised": 98,
+      "percent": 4.8,
+      "routes": 21,
+      "verified": 21,
       "counts": {
-        "conforming": 6,
+        "conforming": 21,
         "deviating": 0,
         "unchecked": 0,
         "failing": 0,
-        "unexercised": 4
+        "unexercised": 0
+      }
+    },
+    {
+      "system": "fhir-4",
+      "adaptor": "fhir-4",
+      "specOperations": 1960,
+      "exercised": 83,
+      "percent": 4.2,
+      "routes": 10,
+      "verified": 10,
+      "counts": {
+        "conforming": 10,
+        "deviating": 0,
+        "unchecked": 0,
+        "failing": 0,
+        "unexercised": 0
+      }
+    },
+    {
+      "system": "fhir-eswatini",
+      "adaptor": "fhir-eswatini",
+      "specOperations": 2027,
+      "exercised": 83,
+      "percent": 4.1,
+      "routes": 10,
+      "verified": 10,
+      "counts": {
+        "conforming": 10,
+        "deviating": 0,
+        "unchecked": 0,
+        "failing": 0,
+        "unexercised": 0
       }
     },
     {

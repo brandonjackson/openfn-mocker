@@ -1,0 +1,25 @@
+{
+  "spec": {
+    "adaptor": "fhir-4",
+    "origin": "converted"
+  },
+  "coverage": {
+    "operations": 1960,
+    "exercised": 83
+  },
+  "routes": {
+    "DELETE /:type/:id": "conforming",
+    "GET /:type": "conforming",
+    "GET /:type/_history": "conforming",
+    "GET /:type/:id": "conforming",
+    "GET /:type/:id/_history": "conforming",
+    "GET /:type/:id/_history/:vid": "conforming",
+    "GET /:type/:id/:member": "conforming",
+    "POST /": "conforming",
+    "POST /:type": "conforming",
+    "PUT /:type/:id": "conforming"
+  },
+  "failures": {},
+  "unrouted": [],
+  "deviations": []
+}

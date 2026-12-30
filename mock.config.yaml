@@ -45,6 +45,13 @@ systems:
     # /fhir/Patient (not /fhir/fhir/Patient).
     apiPath: ""
 
+  # The same server for two more adaptors.
+  fhir-4:
+    apiPath: ""
+
+  fhir-eswatini:
+    apiPath: ""
+
   mailgun:
     domain: sandbox-test.mailgun.org
 

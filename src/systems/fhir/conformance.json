@@ -4,20 +4,31 @@
     "origin": "converted"
   },
   "coverage": {
-    "operations": 1872,
-    "exercised": 8
+    "operations": 2027,
+    "exercised": 98
   },
   "routes": {
-    "DELETE /:resourceType/:id": "unexercised",
-    "GET /:resourceType": "conforming",
-    "GET /:resourceType/:id": "conforming",
-    "GET /:resourceType/:id/_history": "conforming",
-    "GET /:resourceType/:id/_history/:vid": "unexercised",
+    "DELETE /:type": "conforming",
+    "DELETE /:type/:id": "conforming",
+    "GET /": "conforming",
+    "GET /_history": "conforming",
+    "GET /:type": "conforming",
+    "GET /:type/_history": "conforming",
+    "GET /:type/:id": "conforming",
+    "GET /:type/:id/_history": "conforming",
+    "GET /:type/:id/_history/:vid": "conforming",
+    "GET /:type/:id/:member": "conforming",
     "GET /metadata": "conforming",
+    "PATCH /:type": "conforming",
+    "PATCH /:type/:id": "conforming",
     "POST /": "conforming",
-    "POST /:resourceType": "conforming",
-    "POST /:resourceType/_search": "unexercised",
-    "PUT /:resourceType/:id": "unexercised"
+    "POST /_search": "conforming",
+    "POST /:type": "conforming",
+    "POST /:type/_search": "conforming",
+    "POST /:type/:id": "conforming",
+    "POST /:type/:id/:member": "conforming",
+    "PUT /:type": "conforming",
+    "PUT /:type/:id": "conforming"
   },
   "failures": {},
   "unrouted": [],
