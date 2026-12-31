@@ -29,7 +29,7 @@ importers:
         version: 22.20.0
       openfn-api-specs:
         specifier: github:brandonjackson/openfn-api-specs#main
-        version: https://codeload.github.com/brandonjackson/openfn-api-specs/tar.gz/bfc6e1221e840fb69b5d2c19d6cda788daee2391
+        version: https://codeload.github.com/brandonjackson/openfn-api-specs/tar.gz/7a424d3924c7b3100203936018c4d93062b3949f
       tsx:
         specifier: ^4
         version: 4.22.4
@@ -700,8 +700,8 @@ packages:
     resolution: {integrity: sha512-0eJJY6hXLGf1udHwfNftBqH+g73EU4B504nZeKpz1sYRKafAghwxEJunB2O7rDZkL4PGfsMVnTXZ2EjibbqcsA==}
     engines: {node: '>=14.0.0'}
 
-  openfn-api-specs@https://codeload.github.com/brandonjackson/openfn-api-specs/tar.gz/bfc6e1221e840fb69b5d2c19d6cda788daee2391:
-    resolution: {tarball: https://codeload.github.com/brandonjackson/openfn-api-specs/tar.gz/bfc6e1221e840fb69b5d2c19d6cda788daee2391}
+  openfn-api-specs@https://codeload.github.com/brandonjackson/openfn-api-specs/tar.gz/7a424d3924c7b3100203936018c4d93062b3949f:
+    resolution: {tarball: https://codeload.github.com/brandonjackson/openfn-api-specs/tar.gz/7a424d3924c7b3100203936018c4d93062b3949f}
     version: 0.1.0
     engines: {node: '>=20'}
     hasBin: true
@@ -1428,7 +1428,7 @@ snapshots:
 
   on-exit-leak-free@2.1.2: {}
 
-  openfn-api-specs@https://codeload.github.com/brandonjackson/openfn-api-specs/tar.gz/bfc6e1221e840fb69b5d2c19d6cda788daee2391:
+  openfn-api-specs@https://codeload.github.com/brandonjackson/openfn-api-specs/tar.gz/7a424d3924c7b3100203936018c4d93062b3949f:
     dependencies:
       ajv: 8.20.0
       ajv-formats: 3.0.1(ajv@8.20.0)

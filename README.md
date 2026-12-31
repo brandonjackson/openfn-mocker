@@ -793,7 +793,8 @@ Each system implements the API surface its OpenFn adaptor actually calls (see [`
 - **kobotoolbox** — `getForms` (`?asset_type=`), `getSubmissions` (`?query=`/`?sort=`), `getDeploymentInfo`, and generic `http.*` asset/data operations (create/update/delete, deploy, bulk data PATCH); reads use the DRF `{ count, next, previous, results }` envelope.
 - **primero** — token exchange, cases, case referrals (`GET/POST/PATCH .../referrals`), and the forms/lookups/locations reference data, in a `{ data, metadata }` envelope with business fields nested under `data`.
 - **godata** — token login (`POST /users/login`), then bare-array (no envelope) list/get/create/update for outbreaks, outbreak-scoped cases and contacts, locations and reference-data, with the JSON Loopback `?filter=` query the `get*`/`upsert*` helpers depend on.
-- **rapidpro** — the `/api/v2` DRF API (`{ next, previous, results }`): `addContact`/`upsertContact` (`POST contacts.json`, dedup on `urn`/`uuid`, so re-posting an existing `urn` updates it with `200` rather than duplicating with `201`), `startFlow` (`POST flow_starts.json`), `sendBroadcast` (`POST broadcasts.json`), plus flow/group/field reads.
+- **rapidpro** — the whole `/api/v2` DRF API (`{ next, previous, results }`, 250 to a page), checked and worded as RapidPro does it. POST creates (`201`), and POST with `?uuid=`, `?key=` or `?urn=` updates (`200`). Creating a contact whose number is taken is a `400` (`{ "urns": { "0": [...] } }`), which is what `upsertContact` waits for before it updates. Ids must be uuids, and a contact field must exist before it is set. `startFlow` enters the contacts into the flow and `sendBroadcast` queues a message to each recipient, both visible at once in `runs.json` and `messages.json`. Not modelled: workspace and rate limits, roles, anonymous workspaces.
+- **openfn** — the Lightning API: projects, workflows, jobs, work orders, runs, log lines, credentials, collections, users, provisioning documents and service account tokens, seeded with a day of history to monitor. Workflows are validated as Lightning validates them, each problem at its JSON pointer. Any token works on every route; a real instance wants a service account's for `/api/users` and a personal one to create or delete a credential. Nothing under `/api` starts a run, so neither does the mock.
 - **odk** — ODK Central: session token (`POST /v1/sessions`), projects, forms and app users as REST arrays, and submissions through the OData feed (`…/forms/{id}.svc/Submissions` → `{ value: [...] }`, with ODK `__id`/`__system` metadata) with `$filter`, `$orderby`, paging and `$count`. Submissions can be created from XML, reviewed, commented on, deleted and restored. Datasets hold versioned Entities, with single and bulk writes and Central's version check. Errors carry Central's own codes, and null fields are sent as null.
 - **openlmis** — OpenLMIS v3: OAuth2 token (`POST /api/oauth/token`) and the Spring Data `{ content, totalElements, totalPages, number, size }` page envelope for facilities, orderables, programs and requisitions (including `POST /api/requisitions/initiate`).
 - **openimis** — the `api_fhir_r4` FHIR server: token login (`POST /api/api_fhir_r4/login/`) then FHIR reads/writes where insurees are Patients, policies are Contracts and benefits are Coverages/Claims.
@@ -1217,16 +1218,16 @@ the spec has no such operation, status or media type), `failing`, or
 The engine does not wave through a wrong success code (a 2xx the spec doesn't
 list never falls back to its `default` error shape) or a media type the spec
 doesn't document. The current
-sweep: **301 of 482 mock routes verified (62%; 283 pass the spec outright);
-18 of 62 systems fully verified; 15 unchecked; 57 failing; 109 unexercised.** The running mock shows the whole
+sweep: **1,401 of 1,467 mock routes verified (95.5%; 1,318 pass the spec outright);
+47 of 70 systems fully verified; 11 unchecked; 4 failing; 51 unexercised.** The running mock shows the whole
 picture, rated per system, at [`/status`](#conformance-status-page).
 
 **Spec coverage** is a separate number: of every operation in the adaptor's
 whole `openapi.json`, how many the guide examples exercise. It is recorded in
 each ledger and collected in the repo-root [`coverage.json`](./coverage.json)
 (rebuilt by `--update-baseline`, checked in CI), which the adaptors storybook
-shows next to spec and snippet coverage. Today: **1,666 of 25,510 spec
-operations (6.5%)** across 70 systems. Mocks cover what adaptors commonly call,
+shows next to spec and snippet coverage. Today: **1,728 of 25,510 spec
+operations (6.8%)** across 70 systems. Mocks cover what adaptors commonly call,
 so a low share of a large vendor API is expected.
 
 **The ledgers.** Each system has `src/systems/<name>/conformance.json`: a
@@ -1355,6 +1356,12 @@ box:
   - `search()` throws `Cannot read properties of undefined (reading 'map')` when
     nothing matches, because a Bundle with no results has no `entry`. HAPI answers
     this way too, so the mock should not change.
+- **rapidpro never reports a refused request** (adaptor 2.1.4). `addContact`,
+  `upsertContact`, `startFlow` and `sendBroadcast` don't look at the response
+  status, so when RapidPro answers 400 the error body becomes `state.data` and the
+  step succeeds. A job has to check for itself:
+  `if (!state.data.uuid) throw new Error(JSON.stringify(state.data))`. The usage
+  examples do. The fix is upstream in the adaptor.
 - **sunbird-rc can't be loaded by the OpenFn runtime.** `@openfn/language-sunbird-rc`
   (confirmed against 1.1.2 and still in 1.1.3) is published as ESM (`"type": "module"`, runtime entry `dist/index.js`) but
   esbuild bundled `undici` into it and left CommonJS-style dynamic requires
@@ -1385,15 +1392,15 @@ box:
   returns, so `createReferrals` always throws `Cannot read properties of
   undefined (reading 'body')` — a bug in `@openfn/language-primero` (confirmed
   against 4.1.2), not something the mock's response shape can work around.
-- **Drive the conformance yardstick to 100%.** 301 of 482 mock routes are
+- **Drive the conformance yardstick to 100%.** 1,401 of 1,467 mock routes are
   verified today (see [Checking spec conformance](#checking-spec-conformance)
   and `/status`). The work splits four ways:
-  - **Unexercised routes** (109) need guide examples.
-  - **Failing routes** (57) need the mock fixed, or a deviation recorded where
+  - **Unexercised routes** (51) need guide examples.
+  - **Failing routes** (4) need the mock fixed, or a deviation recorded where
     the vendor's document is provably wrong. Newly caught by the strict engine:
     cht's contact export (JSON, should be CSV); senaite's create now answers
     `200` as senaite.jsonapi does.
-  - **Unchecked routes** (15) wait on spec fixes in `openfn-api-specs`, which
+  - **Unchecked routes** (11) wait on spec fixes in `openfn-api-specs`, which
     are proposed in the PRs that recorded them. Examples: dhis2's legacy tracker
     API and `/api/{version}/` prefix, OpenMRS `/session`, openboxes' create
     statuses, and ODK's attachment media type.

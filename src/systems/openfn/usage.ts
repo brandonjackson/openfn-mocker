@@ -17,14 +17,14 @@ export const usage: UsageExample[] = [
     fn: 'post',
     signature: 'post(path, data, options?, callback?)',
     description: 'POST to a Lightning resource to create a record (jobs are read-only, so this creates a credential).',
-    code: "post('credentials', { name: 'DHIS2 production', schema: 'dhis2' });",
+    code: "post('credentials', {\n  name: 'Twilio', schema: 'twilio',\n  credential_bodies: [{ name: 'main', body: { accountSid: 'AC0000', authToken: 'example' } }]\n});",
     apiRef: 'createCredential',
   },
   {
     fn: 'request',
     signature: 'request(method, path, options?, callback?)',
     description: 'Make an arbitrary request against the Lightning API.',
-    code: "request('GET', 'projects');",
-    apiRef: 'listProjects',
+    code: "request('GET', 'runs', { query: { state: 'failed' } });",
+    apiRef: 'listRuns',
   },
 ];

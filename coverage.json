@@ -3,8 +3,8 @@
   "totals": {
     "systems": 70,
     "specOperations": 25510,
-    "exercised": 1666,
-    "percent": 6.5
+    "exercised": 1728,
+    "percent": 6.8
   },
   "systems": [
     {
@@ -763,12 +763,12 @@
       "system": "openfn",
       "adaptor": "openfn",
       "specOperations": 40,
-      "exercised": 5,
-      "percent": 12.5,
-      "routes": 5,
-      "verified": 5,
+      "exercised": 39,
+      "percent": 97.5,
+      "routes": 39,
+      "verified": 39,
       "counts": {
-        "conforming": 5,
+        "conforming": 39,
         "deviating": 0,
         "unchecked": 0,
         "failing": 0,
@@ -907,12 +907,12 @@
       "system": "rapidpro",
       "adaptor": "rapidpro",
       "specOperations": 50,
-      "exercised": 22,
-      "percent": 44,
-      "routes": 22,
-      "verified": 22,
+      "exercised": 50,
+      "percent": 100,
+      "routes": 50,
+      "verified": 50,
       "counts": {
-        "conforming": 22,
+        "conforming": 50,
         "deviating": 0,
         "unchecked": 0,
         "failing": 0,
