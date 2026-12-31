@@ -326,7 +326,7 @@ const plugin: MockSystemPlugin = {
       if (check.text(named.name, ['name'], { format: PROJECT_NAME })) nameTaken(check, named, id);
       check.text(named.description, ['description'], { optional: true, max: 240 });
 
-      const list = (key: string): Rec[] => (Array.isArray(body[key]) ? body[key] : []);
+      const list = (key: string): Rec[] => (Array.isArray(body[key]) ? body[key].map((x: any) => x ?? {}) : []);
       const built = list('workflows').map((w, i) => {
         const stored = w.id ? store.get('workflows', String(w.id).toLowerCase()) : undefined;
         if (!w.id) check.at(['workflows', i, 'id'], 'required', "can't be blank");
