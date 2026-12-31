@@ -1,4 +1,5 @@
-import type { SystemGuide } from '../types.js';
+import type { SandboxExample, SystemGuide } from '../types.js';
+import { ID } from './seed.js';
 
 /**
  * Sandbox guide for the rapidpro system: its blurb and the runnable example
@@ -6,73 +7,100 @@ import type { SystemGuide } from '../types.js';
  * data and imported onto the plugin (`MockSystemPlugin.guide`); rendered by the
  * sandbox and referenced by usage examples' `apiRef` cross-links.
  */
+const get = (path: string, label: string): SandboxExample => ({ method: 'GET', path: `/api/v2/${path}`, label });
+const post = (path: string, label: string, body: unknown, id?: string): SandboxExample =>
+  ({ method: 'POST', path: `/api/v2/${path}`, label, body: JSON.stringify(body, null, 2), ...(id ? { id } : {}) });
+const del = (path: string, label: string): SandboxExample => ({ method: 'DELETE', path: `/api/v2/${path}`, label });
+
 export const guide: SystemGuide = {
   title: 'RapidPro / TextIt',
   docs: 'https://docs.openfn.org/adaptors/packages/rapidpro-docs',
   blurb:
-    'Messaging & flow automation. Token auth over /api/v2 with .json suffixes and DRF { next, previous, results } envelopes. addContact/upsertContact, startFlow and sendBroadcast are covered; posting a contact whose urn already exists updates it. Groups, fields (list and create), messages, labels, runs, campaigns, globals, the workspace with its users and channels, contact deletion and bulk contact actions are there for workflows that call the rest of the API over HTTP.',
+    'Messaging & flow automation: a district health office that texts mothers about antenatal visits. The whole v2 API is here, under /api/v2 with .json suffixes and { next, previous, results } lists of 250. Starting a flow enters contacts into it, a broadcast queues a message to each recipient, and labels, groups and tickets keep their counts. Values are checked as RapidPro checks them: ids must be uuids, a contact field must exist before it is set, and creating a contact whose number is taken is a 400, which is what upsertContact looks for before it updates.',
   auth: 'Token',
   examples: [
-    { method: 'GET', path: '/api/v2/contacts.json', label: 'List contacts (DRF envelope)' },
+    // Contacts
+    post('contacts.json', 'Add a contact (addContact)', {
+      name: 'Hawa Turay', language: 'eng', urns: ['tel:+23276123456'], groups: ['ANC Mothers'], fields: { district: 'Bo', expected_delivery_date: '2027-03-14' },
+    }, 'addContact'),
+    post('contacts.json', "Add a contact whose number is taken (400: upsertContact's cue to update instead)", { name: 'Jane Doe', urns: ['tel:+23276000001'] }),
+    post('contacts.json?urn=tel:%2B23276000001', 'Update a contact by phone number (upsertContact)', { name: 'Jane Doe', fields: { facility: 'Bo Government Hospital' } }, 'upsertContact'),
+    get('contacts.json', 'List contacts, last changed first'),
+    get('contacts.json?group=ANC%20Mothers&after=2025-01-01', 'List the contacts in a group changed since a date'),
+    post('contact_actions.json', 'Add contacts to a group in bulk', { contacts: ['tel:+23276000003', ID.isata], action: 'add', group: 'ANC Mothers' }),
+    get('fields.json', 'List contact fields'),
+    post('fields.json', 'Create a contact field', { name: 'Blood Group', type: 'text' }),
+    get('groups.json', 'List contact groups with their sizes'),
+    post('groups.json', 'Create a contact group', { name: 'Postnatal Mothers' }),
+    get('boundaries.json', 'List the regions and districts used by location fields'),
+
+    // Flows
+    get('flows.json?archived=false', 'List active flows with their run counts'),
+    post('flow_starts.json', 'Start a flow for a group and a phone number (startFlow)', {
+      flow: ID.flowVisits, groups: [ID.groupMothers], urns: ['tel:+23276000009'], exclude_active: true, params: { clinic: 'Ngelehun CHC' },
+    }, 'startFlow'),
+    get('flow_starts.json', 'List flow starts and how far they got'),
+    get(`runs.json?flow=${ID.flowReminder}&responded=true&paths=false`, 'List the answers people gave in a flow'),
+    get(`definitions.json?flow=${ID.flowReminder}&dependencies=all`, 'Export a flow with everything it depends on'),
+    get('archives.json?type=message&period=monthly', 'List monthly message archives to download'),
+
+    // Messages
+    post('broadcasts.json', 'Send a message to a group in two languages (sendBroadcast)', {
+      groups: ['ANC Mothers'], text: { eng: 'Free measles vaccination this Saturday.', kri: 'Fri mizulz maklet dis Satide.' }, base_language: 'eng',
+    }, 'sendBroadcast'),
+    get('broadcasts.json', 'List broadcasts'),
+    get('messages.json?folder=inbox', 'List inbox messages'),
     {
-      method: 'POST',
-      path: '/api/v2/contacts.json',
-      label: 'Add / upsert a contact (dedup on urn)',
-      body: JSON.stringify({ name: 'Sandbox Contact', urns: ['tel:+23276123456'], fields: { district: 'Bo' } }, null, 2),
+      method: 'POST', path: '/api/v2/media.json', label: 'Upload a picture to send', contentType: 'multipart/form-data; boundary=sandbox',
+      body: ['--sandbox', 'Content-Disposition: form-data; name="file"; filename="clinic-map.png"', 'Content-Type: image/png', '', '(png bytes)', '--sandbox--', ''].join('\r\n'),
     },
-    {
-      method: 'POST',
-      path: '/api/v2/flow_starts.json',
-      label: 'Start a flow (startFlow)',
-      body: JSON.stringify({ flow: 'flow-0001-anc-reminder', groups: ['grp-0001-anc'] }, null, 2),
-    },
-    {
-      method: 'POST',
-      path: '/api/v2/broadcasts.json',
-      label: 'Send a broadcast (sendBroadcast)',
-      body: JSON.stringify({ urns: ['tel:+23276000001'], text: 'Your appointment is tomorrow' }, null, 2),
-    },
-    { method: 'GET', path: '/api/v2/flows.json', label: 'List flows' },
-    { method: 'GET', path: '/api/v2/flow_starts.json', label: 'List flow starts' },
-    { method: 'GET', path: '/api/v2/broadcasts.json', label: 'List broadcasts' },
-    { method: 'GET', path: '/api/v2/groups.json', label: 'List contact groups' },
-    {
-      method: 'POST',
-      path: '/api/v2/groups.json',
-      label: 'Create a contact group',
-      body: JSON.stringify({ name: 'Postnatal Mothers' }, null, 2),
-    },
-    {
-      method: 'POST',
-      path: '/api/v2/contact_actions.json',
-      label: 'Add contacts to a group in bulk',
-      body: JSON.stringify({ contacts: ['tel:+23276000003'], action: 'add', group: 'ANC Mothers' }, null, 2),
-    },
-    { method: 'GET', path: '/api/v2/fields.json', label: 'List contact fields' },
-    {
-      method: 'POST',
-      path: '/api/v2/fields.json',
-      label: 'Create a contact field',
-      body: JSON.stringify({ name: 'Health Facility', type: 'text' }, null, 2),
-    },
-    { method: 'GET', path: '/api/v2/messages.json?folder=inbox', label: 'List inbox messages' },
-    {
-      method: 'POST',
-      path: '/api/v2/messages.json',
-      label: 'Send a message to one contact',
-      body: JSON.stringify({ contact: 'a052b00c-15b3-48e6-9771-edbaa277a353', text: 'Thanks, see you at the clinic.' }, null, 2),
-    },
-    { method: 'GET', path: '/api/v2/labels.json', label: 'List message labels' },
-    { method: 'GET', path: '/api/v2/runs.json?flow=flow-0001-anc-reminder&paths=false', label: 'List runs of a flow (results only, no paths)' },
-    { method: 'GET', path: '/api/v2/campaigns.json', label: 'List campaigns' },
-    { method: 'GET', path: '/api/v2/globals.json', label: 'List globals' },
-    { method: 'GET', path: '/api/v2/workspace.json', label: 'View the workspace' },
-    { method: 'GET', path: '/api/v2/users.json?role=operator', label: 'List workspace users with the operator role' },
-    { method: 'GET', path: '/api/v2/channels.json', label: 'List channels' },
-    {
-      method: 'DELETE',
-      path: '/api/v2/contacts.json?urn=tel:%2B23276123456',
-      label: 'Delete the contact added above (by urn, 204)',
-    },
+    post('messages.json', 'Reply to one contact, with a picture and quick replies', {
+      contact: ID.amina, text: 'We open at 8:00. Will you come tomorrow?', attachments: [ID.media], quick_replies: [{ text: 'Yes' }, { text: 'No' }],
+    }),
+    get('labels.json', 'List message labels'),
+    post('labels.json', 'Create a message label', { name: 'Danger signs' }),
+    post('message_actions.json', 'Label a message', { messages: [ID.messageHours], action: 'label', label: 'Danger signs' }),
+    get('channels.json', 'List channels'),
+    get('channel_events.json', 'List missed calls and new conversations'),
+
+    // Campaigns
+    get('campaigns.json', 'List campaigns'),
+    post('campaigns.json', 'Create a campaign for a group', { name: 'Postnatal Follow-up', group: ID.groupMothers }),
+    get('campaign_events.json?campaign=ANC%20Reminders', "List a campaign's messages and flows"),
+    post('campaign_events.json', 'Add a message two weeks before the due date', {
+      campaign: ID.campaign, relative_to: 'expected_delivery_date', offset: -14, unit: 'days', delivery_hour: 9, message: 'Two weeks to go. Do you have a plan for getting to the clinic?',
+    }),
+    del(`campaign_events.json?uuid=${ID.eventMessage}`, 'Remove a message from a campaign (204)'),
+
+    // Tickets
+    get('tickets.json', 'List tickets, last changed first'),
+    post('ticket_actions.json', 'Assign a ticket to a member of staff', { tickets: [ID.ticketAmina], action: 'assign', assignee: 'mariama.koroma@dho.example.org' }),
+    post('ticket_actions.json', 'Close tickets (200 lists any that were already closed)', { tickets: [ID.ticketMohamed, ID.ticketClosed], action: 'close' }),
+    get('topics.json', 'List ticket topics with open and closed counts'),
+    post('topics.json', 'Create a ticket topic', { name: 'Medicine stock' }),
+    get('articles.json', 'List helpdesk sections and articles'),
+    post('articles.json', 'Publish a helpdesk article', { title: 'What to bring', section: ID.sectionVisits, body: 'Bring your antenatal card and your phone.', status: 'published' }),
+
+    // Resthooks
+    get('resthooks.json', 'List resthooks (names a flow can call)'),
+    get('resthook_subscribers.json', 'List who is told when a resthook is called'),
+    post('resthook_subscribers.json', 'Send a resthook to an OpenFn webhook', { resthook: 'new-registration', target_url: 'https://app.openfn.example.org/i/new-registration' }),
+    get('resthook_events.json?resthook=visit-confirmed', 'List what a resthook has sent'),
+    del('resthook_subscribers.json?id=10404016', 'Stop sending a resthook to a URL (204)'),
+
+    // Workspace
+    get('.json', 'List the endpoints'),
+    get('workspace.json', 'View the workspace'),
+    get('org.json', 'View the workspace under its older name'),
+    get('users.json?role=operator', 'List workspace users with the operator role'),
+    get('globals.json', 'List globals'),
+    post('globals.json?key=hotline', 'Change the value of a global', { value: '116' }),
+
+    // Tidying up
+    del('contacts.json?urn=tel:%2B23276123456', 'Delete a contact by phone number (204)'),
+    get('contacts.json?deleted=true', 'List deleted contacts, to remove them elsewhere'),
+    del(`groups.json?uuid=${ID.groupChws}`, 'Delete a group (204; 400 while a campaign uses it)'),
+    del(`labels.json?uuid=${ID.labelReported}`, 'Delete a label (204)'),
+    del(`articles.json?uuid=${ID.articleHours}`, 'Delete a helpdesk article (204)'),
   ],
 };

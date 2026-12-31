@@ -16,8 +16,8 @@ getting better:
 1. **Mock coverage: spec operations exercised ÷ all spec operations.** The
    share of the adaptor's whole API (its `openapi.json` in openfn-api-specs)
    that the guide examples reach. This is the headline, and the number the
-   adaptors storybook shows for every adaptor. Today 1,666 of 25,510 across 70
-   systems (6.5%), and 0% for the ~35 adaptors with no mock at all.
+   adaptors storybook shows for every adaptor. Today 1,728 of 25,510 across 70
+   systems (6.8%), and 0% for the ~35 adaptors with no mock at all.
 2. **The yardstick: verified routes ÷ mock routes.** The quality guard. Raising
    coverage with routes that then fail the spec is not progress.
 
@@ -115,6 +115,11 @@ For each function the system exposes, write down:
 function, so it completes in 1ms and does nothing; import it under another name
 (`import { delete as remove } from '@openfn/language-fhir-4'`). Be suspicious of
 any example that finishes in a few milliseconds.
+
+**A pass can also be a refusal.** Some adaptors (rapidpro) don't raise on a 4xx, so
+the example passes with the error in `state.data`. End such an example with a
+check for what it should have made. Likewise a guide example that gets a 400 still
+counts as conforming: look at the statuses, not only the yardstick.
 
 ## Attachments: reuse the shared dummy fixtures
 
