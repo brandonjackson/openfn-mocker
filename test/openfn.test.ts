@@ -117,6 +117,8 @@ describe('openfn', () => {
     expect(res.body.data.workflows.map((w: any) => w.jobs[0].body)).toEqual(['fn(state => state);']);
     expect((await call('GET', `${P}/workflows`)).body.workflows).toHaveLength(1);
 
+    expect(errors((await call('POST', 'provision', { id, name, workflows: [null], collections: [null] })).body)).toContain('#/workflows/0/id required');
+
     const yaml = parse((await call('GET', `provision/yaml?id=${ID.project}`)).body);
     expect(yaml.workflows['Register-patients'].jobs['Sync-to-DHIS2'].credential).toBe(`${OWNER}-DHIS2-production`);
     expect(Object.keys(yaml.workflows['Register-patients'].edges)).toContain('Sync-to-DHIS2->Alert-the-data-team');

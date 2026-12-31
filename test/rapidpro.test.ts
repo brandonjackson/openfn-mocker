@@ -41,6 +41,8 @@ describe('rapidpro', () => {
     it('creates from ?urn= when nobody has it, but refuses urns in the body too', async () => {
       expect(await post('contacts.json?urn=tel:%2B23276555555', { name: 'New' })).toMatchObject({ status: 201, body: { urns: ['tel:+23276555555'] } });
       expect((await post('contacts.json?urn=tel:%2B23276555555', { urns: ['tel:+23276555556'] })).body).toEqual({ urns: ['Field not allowed when using URN in URL'] });
+      expect(await post('contacts.json?urn=tel:12', { name: 'New' })).toEqual({ status: 400, body: { non_field_errors: ['Invalid URN: tel:12. Ensure phone numbers contain country codes.'] } });
+      expect((await post('contacts.json?urn=nonsense', { name: 'New' })).body).toEqual({ detail: 'Invalid URN: nonsense' });
     });
 
     it('names what is wrong with a body', async () => {

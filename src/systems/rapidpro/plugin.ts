@@ -502,7 +502,16 @@ const plugin: MockSystemPlugin = {
         }
         return fields;
       }));
-      f.check();
+      f.check(() => {
+        // the URN looked up by becomes a new contact's own, so it has to be a real one
+        if (existing || !wanted) return undefined;
+        try {
+          urn(wanted);
+          return undefined;
+        } catch (e) {
+          return (e as Invalid).message;
+        }
+      });
       const taken = ((values.urns ?? []) as string[]).findIndex((u) => { const c = contactByUrn(store, u); return c && c.uuid !== existing?.uuid; });
       if (taken >= 0) throw new Problem(400, { urns: { [taken]: ['URN is in use by another contact.'] } });
 
@@ -512,7 +521,7 @@ const plugin: MockSystemPlugin = {
         const notes = note === undefined ? existing.notes : [...existing.notes, { text: note, created_on: stamp(), created_by: 'fatmata.conteh@dho.example.org' }].slice(-5);
         saved = Object.keys(values).length || note !== undefined ? saveContact(store, existing, { ...values, notes }) : existing;
       } else {
-        saved = newContact(store, { ...values, urns: values.urns?.length ? values.urns : wanted ? [urn(wanted)] : [] });
+        saved = newContact(store, { ...values, urns: wanted ? [wanted] : values.urns ?? [] });
       }
       reply.code(existing ? 200 : 201);
       return render.contacts(store, saved);
