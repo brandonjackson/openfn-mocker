@@ -551,7 +551,7 @@ The mock never validates the *value* of a credential (any username/password/toke
 
 - **Systems whose real API requires credentials** (dhis2, openmrs, commcare, mailgun, twilio, and many more) return **401 Unauthorized** — with a matching `WWW-Authenticate` header and `{ "error": "Unauthorized" }` body — when a request arrives with no credentials. Send any `Authorization` header (or api-key header) and the request proceeds.
 - **Systems where auth is optional or absent** stay accept-all: **FHIR** (auth is none/Bearer) and **http-generic** (arbitrary endpoints) never reject for auth reasons. Not every system needs credentials, so the mock doesn't pretend they do.
-- **Exemptions**: each system's own admin API (`/<system>/_admin/*`) is never gated, and Primero's token-exchange endpoint (`POST /primero/api/v2/tokens`, returns `{ "token": "mock_primero_token" }`) stays open so you can obtain a token before you have one — every other Primero call then requires it.
+- **Exemptions**: each system's own admin API (`/<system>/_admin/*`) is never gated, and Primero's sign-in, bootstrap and public intake routes stay open. Signing in to Primero returns no token (an instance without single sign-on starts a cookie session), so its credential sets `basicAuth`.
 
 The `Authorization` header is still parsed for logging/inspection (recording `{ type, username | token | key }` on `request.mockAuth`). Data is stored in memory and resets on restart (or via the admin reset endpoints).
 
@@ -597,7 +597,7 @@ Create (or edit) the credential for each adaptor and point its URL field at the 
 { "baseUrl": "http://localhost:4000/kobotoolbox", "username": "mocker", "password": "<generated>", "apiVersion": "v2" }
 
 // Primero  (username & password)
-{ "url": "http://localhost:4000/primero", "user": "primero", "password": "<generated>" }
+{ "url": "http://localhost:4000/primero", "user": "primero", "password": "<generated>", "basicAuth": "true" }
 
 // Mailgun  (API key)
 { "baseUrl": "http://localhost:4000/mailgun", "domain": "sandbox-test.mailgun.org", "apiKey": "<generated>" }
@@ -791,7 +791,7 @@ Each system implements the API surface its OpenFn adaptor actually calls (see [`
 - **openmrs** — a generic REST API (any resource name, subresources like `patient/{uuid}/identifier`, POST-to-uuid updates, `?purge` delete, `startIndex`/`limit` paging), `/ws/rest/v1/session`, and a FHIR R4 module (Patient/Encounter/Observation/Condition); each seed patient is mirrored as both a REST record and a FHIR resource sharing one UUID.
 - **commcare** — the Tastypie `{ meta, objects }` Data API for any v0.5 resource (case/form/user/application/location, with location read-only as in CommCare), the current APIs the adaptor's `http.get`/`http.post`/`http.request` reach (Case API v2 with cursor paging, create/update/upsert and bulk fetch; Location API v2 with atomic bulk PATCH; bulk form archive/unarchive/delete jobs), the configurable-report endpoint, the OpenRosa XML receiver, and the Excel/lookup-table bulk-upload endpoints. Note `fetchReportData(reportId, params, postUrl)`: the adaptor (via `language-common`) refuses an absolute `postUrl` whose origin differs from the credential's `hostUrl` and throws `BASE_URL_MISMATCH`, so point `postUrl` at a **relative, same-origin** path (e.g. `/a/test-project/api/v0.5/case/`), not an external `https://…` URL.
 - **kobotoolbox** — `getForms` (`?asset_type=`), `getSubmissions` (`?query=`/`?sort=`), `getDeploymentInfo`, and generic `http.*` asset/data operations (create/update/delete, deploy, bulk data PATCH); reads use the DRF `{ count, next, previous, results }` envelope.
-- **primero** — token exchange, cases, case referrals (`GET/POST/PATCH .../referrals`), and the forms/lookups/locations reference data, in a `{ data, metadata }` envelope with business fields nested under `data`.
+- **primero** — nearly all of the v2 API: cases, incidents, tracing requests, registry records and families, with referrals, transfers, approvals, flags, attachments and history, plus forms, lookups, locations, users, reports and CSV exports. Fields sit directly in `data` and are checked against the forms.
 - **godata** — token login (`POST /users/login`), then bare-array (no envelope) list/get/create/update for outbreaks, outbreak-scoped cases and contacts, locations and reference-data, with the JSON Loopback `?filter=` query the `get*`/`upsert*` helpers depend on.
 - **rapidpro** — the whole `/api/v2` DRF API (`{ next, previous, results }`, 250 to a page), checked and worded as RapidPro does it. POST creates (`201`), and POST with `?uuid=`, `?key=` or `?urn=` updates (`200`). Creating a contact whose number is taken is a `400` (`{ "urns": { "0": [...] } }`), which is what `upsertContact` waits for before it updates. Ids must be uuids, and a contact field must exist before it is set. `startFlow` enters the contacts into the flow and `sendBroadcast` queues a message to each recipient, both visible at once in `runs.json` and `messages.json`. Not modelled: workspace and rate limits, roles, anonymous workspaces.
 - **openfn** — the Lightning API: projects, workflows, jobs, work orders, runs, log lines, credentials, collections, users, provisioning documents and service account tokens, seeded with a day of history to monitor. Workflows are validated as Lightning validates them, each problem at its JSON pointer. Any token works on every route; a real instance wants a service account's for `/api/users` and a personal one to create or delete a credential. Nothing under `/api` starts a run, so neither does the mock.
@@ -1218,16 +1218,16 @@ the spec has no such operation, status or media type), `failing`, or
 The engine does not wave through a wrong success code (a 2xx the spec doesn't
 list never falls back to its `default` error shape) or a media type the spec
 doesn't document. The current
-sweep: **1,401 of 1,467 mock routes verified (95.5%; 1,318 pass the spec outright);
-47 of 70 systems fully verified; 11 unchecked; 4 failing; 51 unexercised.** The running mock shows the whole
+sweep: **1,569 of 1,633 mock routes verified (96.1%; 1,486 pass the spec outright);
+48 of 70 systems fully verified; 11 unchecked; 4 failing; 49 unexercised.** The running mock shows the whole
 picture, rated per system, at [`/status`](#conformance-status-page).
 
 **Spec coverage** is a separate number: of every operation in the adaptor's
 whole `openapi.json`, how many the guide examples exercise. It is recorded in
 each ledger and collected in the repo-root [`coverage.json`](./coverage.json)
 (rebuilt by `--update-baseline`, checked in CI), which the adaptors storybook
-shows next to spec and snippet coverage. Today: **1,728 of 25,510 spec
-operations (6.8%)** across 70 systems. Mocks cover what adaptors commonly call,
+shows next to spec and snippet coverage. Today: **1,896 of 25,510 spec
+operations (7.4%)** across 70 systems. Mocks cover what adaptors commonly call,
 so a low share of a large vendor API is expected.
 
 **The ledgers.** Each system has `src/systems/<name>/conformance.json`: a
@@ -1384,18 +1384,24 @@ box:
   `access_token` on FHIR / http / ODK, CommCare's `ApiKey <user>:<key>` header,
   and Salesforce's `securityToken`. Model these so both variants of each
   credential work.
-- **Primero `createReferrals` adaptor bug.** The stock adaptor passes `json: {
-  data }` to `request`, which auto-parses the response body into an object —
-  then the adaptor calls `JSON.parse()` on that already-parsed object anyway,
-  which throws, gets miscaught, and re-wraps the body under a `.body` key. The
-  result is that `resp.data` is `undefined` regardless of what the server
-  returns, so `createReferrals` always throws `Cannot read properties of
-  undefined (reading 'body')` — a bug in `@openfn/language-primero` (confirmed
-  against 4.1.2), not something the mock's response shape can work around.
-- **Drive the conformance yardstick to 100%.** 1,401 of 1,467 mock routes are
+- **Primero adaptor bugs (4.2.2).** Found by reading the adaptor against Primero's
+  source and running it here:
+  - **`upsertCase` saves nothing.** It hands `{ data }` to `createCase` and
+    `updateCase`, which wrap it again, and Primero drops the unknown inner `data`:
+    an empty case is created, or nothing is updated, and the step succeeds. The
+    adaptor's documented examples for `createCase` and `updateCase` have the same
+    fault; called with the fields directly, both work.
+  - **`createReferrals` always throws** `Cannot read properties of undefined
+    (reading 'body')`, after the referrals are made: it parses an answer that is
+    already an object. With its documented `{ data: { ids } }` argument it makes
+    none. `http.post('cases/referrals', {...})` works.
+  - **Sign-in cannot work without single sign-on.** The adaptor reads `token` from
+    the sign-in response, which Primero returns only behind an identity provider,
+    then sends `Bearer undefined`. Set `basicAuth: true`.
+- **Drive the conformance yardstick to 100%.** 1,569 of 1,633 mock routes are
   verified today (see [Checking spec conformance](#checking-spec-conformance)
   and `/status`). The work splits four ways:
-  - **Unexercised routes** (51) need guide examples.
+  - **Unexercised routes** (49) need guide examples.
   - **Failing routes** (4) need the mock fixed, or a deviation recorded where
     the vendor's document is provably wrong. Newly caught by the strict engine:
     cht's contact export (JSON, should be CSV); senaite's create now answers

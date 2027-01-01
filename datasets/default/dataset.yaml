@@ -24,7 +24,7 @@ systems:
     description: Household survey, clinic-visit, and water-point assets with field
       submissions.
   primero:
-    description: Child-protection cases (CP-YYYY-NNN) and incidents (IN-YYYY-NNN).
+    description: Child-protection cases, incidents, referrals, family tracing and the forms behind them.
   mailgun:
     description: Notification-email events and 7-day stats for a sandbox domain.
   twilio:

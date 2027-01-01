@@ -262,7 +262,7 @@ export function enforceAuth(
     // it is not part of the impersonated system's surface.
     if (rel === '/_admin' || rel.startsWith('/_admin/')) return;
     // Endpoints you must reach before you can hold a credential (token exchange).
-    if (exempt.some((p) => rel === p || rel.startsWith(p.endsWith('/') ? p : p + '/') || rel.startsWith(p))) {
+    if (exempt.some((p) => rel === p || rel.startsWith(p.endsWith('/') ? p : p + '/'))) {
       return;
     }
 

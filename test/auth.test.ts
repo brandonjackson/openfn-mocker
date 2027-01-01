@@ -101,8 +101,8 @@ describe('auth enforcement (required systems)', () => {
   });
 });
 
-describe('Primero token-exchange exemption', () => {
-  it('POST /api/v2/tokens works without a token, but /cases needs one', async () => {
+describe('Primero sign-in exemption', () => {
+  it('POST /api/v2/tokens needs no credentials, but /cases needs one', async () => {
     const { app } = await raw(primero);
     const token = await app.inject({
       method: 'POST',
@@ -110,7 +110,7 @@ describe('Primero token-exchange exemption', () => {
       payload: { user: { user_name: 'primero', password: 'mock' } },
     });
     expect(token.statusCode).toBe(200);
-    expect(token.json().token).toBe('mock_primero_token');
+    expect(token.json().user_name).toBe('primero');
 
     const anon = await app.inject({ method: 'GET', url: '/api/v2/cases' });
     expect(anon.statusCode).toBe(401);
@@ -118,7 +118,7 @@ describe('Primero token-exchange exemption', () => {
     const authed = await app.inject({
       method: 'GET',
       url: '/api/v2/cases',
-      headers: { authorization: 'Bearer ' + token.json().token },
+      headers: { authorization: BASIC },
     });
     expect(authed.statusCode).toBe(200);
   });
