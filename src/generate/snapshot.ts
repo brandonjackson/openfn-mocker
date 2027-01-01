@@ -36,7 +36,7 @@ const DEFAULT_CONFIG: GenerationConfig = {
     commcare: { description: 'Patient-registration cases and form submissions in the test-project domain.' },
     openmrs: { description: 'Patients mirrored as REST + FHIR records sharing UUIDs; vitals and diagnosis concepts.' },
     kobotoolbox: { description: 'Household survey, clinic-visit, and water-point assets with field submissions.' },
-    primero: { description: 'Child-protection cases (CP-YYYY-NNN) and incidents (IN-YYYY-NNN).' },
+    primero: { description: 'Child-protection cases, incidents, referrals, family tracing and the forms behind them.' },
     mailgun: { description: 'Notification-email events and 7-day stats for a sandbox domain.' },
     twilio: { description: 'Appointment/verification SMS messages and a couple of calls.' },
     godata: { description: 'A COVID-19 outbreak with cases, contacts, locations and reference-data.' },

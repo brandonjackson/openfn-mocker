@@ -97,7 +97,7 @@ describe('opencrvs', () => {
   it('appends, guards and withdraws location versions', async () => {
     const { app } = await createSystemServer(opencrvs, config, { logLevel: 'silent' });
     const url = `/api/events/locations/${LOCATIONS.facility}`;
-    const body = { name: 'Renamed CHC', externalId: 'HPGiE9Jjh2r', status: 'active', effectiveFrom: '2027-01-01' };
+    const body = { name: 'Renamed CHC', externalId: 'HPGiE9Jjh2r', status: 'active', effectiveFrom: '2099-01-01' };
     const stale = await app.inject({ method: 'PUT', url, payload: { ...body, lastVersionId: VERSIONS.office } });
     expect(stale.statusCode).toBe(409);
     const ok = await app.inject({ method: 'PUT', url, payload: { ...body, lastVersionId: VERSIONS.facility } });

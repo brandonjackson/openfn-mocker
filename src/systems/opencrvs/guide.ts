@@ -74,7 +74,7 @@ export const guide: SystemGuide = {
       path: `/api/events/administrative-areas/${LOCATIONS.kenema}`,
       label: 'Recode a district from a future date',
       body: JSON.stringify(
-        { name: 'Kenema', externalId: 'SL-KE', status: 'active', effectiveFrom: '2027-01-01', lastVersionId: VERSIONS.kenema },
+        { name: 'Kenema', externalId: 'SL-KE', status: 'active', effectiveFrom: '2099-01-01', lastVersionId: VERSIONS.kenema },
         null,
         2
       ),
@@ -99,7 +99,7 @@ export const guide: SystemGuide = {
       path: `/api/events/locations/${LOCATIONS.facility}`,
       label: 'Rename a facility from a future date',
       body: JSON.stringify(
-        { name: 'Ngelehun Community Health Centre', externalId: 'HPGiE9Jjh2r', status: 'active', effectiveFrom: '2027-01-01', lastVersionId: VERSIONS.facility },
+        { name: 'Ngelehun Community Health Centre', externalId: 'HPGiE9Jjh2r', status: 'active', effectiveFrom: '2099-01-01', lastVersionId: VERSIONS.facility },
         null,
         2
       ),

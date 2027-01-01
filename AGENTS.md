@@ -16,8 +16,8 @@ getting better:
 1. **Mock coverage: spec operations exercised ÷ all spec operations.** The
    share of the adaptor's whole API (its `openapi.json` in openfn-api-specs)
    that the guide examples reach. This is the headline, and the number the
-   adaptors storybook shows for every adaptor. Today 1,728 of 25,510 across 70
-   systems (6.8%), and 0% for the ~35 adaptors with no mock at all.
+   adaptors storybook shows for every adaptor. Today 1,896 of 25,510 across 70
+   systems (7.4%), and 0% for the ~35 adaptors with no mock at all.
 2. **The yardstick: verified routes ÷ mock routes.** The quality guard. Raising
    coverage with routes that then fail the spec is not progress.
 
@@ -120,6 +120,11 @@ any example that finishes in a few milliseconds.
 the example passes with the error in `state.data`. End such an example with a
 check for what it should have made. Likewise a guide example that gets a 400 still
 counts as conforming: look at the statuses, not only the yardstick.
+
+**A spec can pass a wrong mock.** Primero's mock nested every record's fields one level
+too deep and still conformed, because the spec required nothing and allowed extra
+properties. For an open-ended record, compare the mock with the vendor's code or a
+captured response too.
 
 ## Attachments: reuse the shared dummy fixtures
 

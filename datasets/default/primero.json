@@ -1,133 +1,662 @@
 {
   "cases": {
-    "0abb12ca-9e61-4613-98f0-57d5ddbbc5de": {
-      "id": "0abb12ca-9e61-4613-98f0-57d5ddbbc5de",
-      "case_id": "CP-2024-001",
+    "a4d1f9c2-3b7e-4e18-9c2a-8f6b1d0e5a73": {
+      "id": "a4d1f9c2-3b7e-4e18-9c2a-8f6b1d0e5a73",
+      "unique_identifier": "a4d1f9c2-3b7e-4e18-9c2a-8f6b1d0e5a73",
+      "short_id": "d0e5a73",
+      "case_id": "a4d1f9c2-3b7e-4e18-9c2a-8f6b1d0e5a73",
+      "case_id_display": "d0e5a73",
+      "record_state": true,
       "status": "open",
+      "module_id": "primeromodule-cp",
+      "owned_by": "caseworker1",
+      "owned_by_agency_id": "agency-unicef",
+      "owned_by_groups": [
+        "usergroup-primero-cp"
+      ],
+      "associated_user_names": [
+        "caseworker1"
+      ],
+      "created_at": "2024-01-15T09:00:00.000Z",
+      "created_by": "caseworker1",
+      "created_organization": "agency-unicef",
+      "last_updated_at": "2024-01-15T09:00:00.000Z",
+      "last_updated_by": "caseworker1",
+      "name": "Jane Doe",
+      "name_first": "Jane",
+      "name_last": "Doe",
+      "age": 12,
+      "date_of_birth": "2011-06-02",
+      "sex": "female",
+      "protection_concerns": [
+        "neglect"
+      ],
+      "risk_level": "high",
       "registration_date": "2024-01-15",
-      "owned_by": "caseworker1",
-      "created_at": "2026-07-03T07:58:55.386Z",
-      "data": {
-        "name_first": "Jane",
-        "name_last": "Doe",
-        "age": 12,
-        "sex": "female",
-        "protection_concerns": [
-          "neglect"
-        ],
-        "risk_level": "high"
-      }
+      "national_id_no": "SL-2011-0417",
+      "location_current": "SL0101",
+      "telephone_current": "+23276000111",
+      "consent_for_services": true,
+      "disclosure_other_orgs": true,
+      "workflow": "service_provision",
+      "family_id": "1d6b8e3f-5a90-4c72-8f1e-a7c4d2b9f036",
+      "family_member_id": null,
+      "family_details_section": [
+        {
+          "unique_id": "0c9d7b5a-2e84-4f13-b6a0-5e8f3c1d7294",
+          "relation_name": "Mariama Doe",
+          "relation": "sister",
+          "relation_age": 9,
+          "relation_sex": "female"
+        }
+      ],
+      "services_section": [
+        {
+          "unique_id": "f6a1c8d3-9e57-4b20-8d3f-2b7e0c4a9516",
+          "service_type": "psychosocial_service",
+          "service_appointment_date": "2027-01-04",
+          "service_implementing_agency_individual": "social_worker2",
+          "service_status_referred": true
+        }
+      ]
     },
-    "c65140a0-1d52-43f7-915b-6a4166c15dcd": {
-      "id": "c65140a0-1d52-43f7-915b-6a4166c15dcd",
-      "case_id": "CP-2024-002",
+    "5e0b7d34-91ac-4f6e-8a27-3d9c6f1b2e48": {
+      "id": "5e0b7d34-91ac-4f6e-8a27-3d9c6f1b2e48",
+      "unique_identifier": "5e0b7d34-91ac-4f6e-8a27-3d9c6f1b2e48",
+      "short_id": "f1b2e48",
+      "case_id": "5e0b7d34-91ac-4f6e-8a27-3d9c6f1b2e48",
+      "case_id_display": "f1b2e48",
+      "record_state": true,
       "status": "open",
-      "registration_date": "2024-02-03",
+      "module_id": "primeromodule-cp",
       "owned_by": "caseworker2",
-      "created_at": "2026-07-03T07:58:55.386Z",
-      "data": {
-        "name_first": "Kofi",
-        "name_last": "Mensah",
-        "age": 9,
-        "sex": "male",
-        "protection_concerns": [
-          "abandonment"
-        ],
-        "risk_level": "medium"
-      }
+      "owned_by_agency_id": "agency-unicef",
+      "owned_by_groups": [
+        "usergroup-primero-cp"
+      ],
+      "associated_user_names": [
+        "caseworker2"
+      ],
+      "created_at": "2024-02-03T09:00:00.000Z",
+      "created_by": "caseworker2",
+      "created_organization": "agency-unicef",
+      "last_updated_at": "2024-02-03T09:00:00.000Z",
+      "last_updated_by": "caseworker2",
+      "name": "Kofi Mensah",
+      "name_first": "Kofi",
+      "name_last": "Mensah",
+      "age": 9,
+      "sex": "male",
+      "protection_concerns": [
+        "abandonment",
+        "separated"
+      ],
+      "risk_level": "medium",
+      "registration_date": "2024-02-03",
+      "location_current": "SL0102",
+      "consent_for_services": true,
+      "disclosure_other_orgs": false,
+      "workflow": "new"
     },
-    "d7c8e5ca-3aa6-4e88-9095-33edb8c44eb4": {
-      "id": "d7c8e5ca-3aa6-4e88-9095-33edb8c44eb4",
-      "case_id": "CP-2024-003",
+    "7c92e5b0-4d1f-4a36-b8e9-60f2a7d3c915": {
+      "id": "7c92e5b0-4d1f-4a36-b8e9-60f2a7d3c915",
+      "unique_identifier": "7c92e5b0-4d1f-4a36-b8e9-60f2a7d3c915",
+      "short_id": "7d3c915",
+      "case_id": "7c92e5b0-4d1f-4a36-b8e9-60f2a7d3c915",
+      "case_id_display": "7d3c915",
+      "record_state": true,
       "status": "open",
-      "registration_date": "2024-03-21",
+      "module_id": "primeromodule-cp",
       "owned_by": "caseworker1",
-      "created_at": "2026-07-03T07:58:55.386Z",
-      "data": {
-        "name_first": "Amina",
-        "name_last": "Sesay",
-        "age": 15,
-        "sex": "female",
-        "protection_concerns": [
-          "sexual_abuse",
-          "exploitation"
-        ],
-        "risk_level": "high"
-      }
+      "owned_by_agency_id": "agency-unicef",
+      "owned_by_groups": [
+        "usergroup-primero-cp"
+      ],
+      "associated_user_names": [
+        "caseworker1"
+      ],
+      "created_at": "2024-03-21T09:00:00.000Z",
+      "created_by": "caseworker1",
+      "created_organization": "agency-unicef",
+      "last_updated_at": "2024-03-21T09:00:00.000Z",
+      "last_updated_by": "caseworker1",
+      "name": "Amina Sesay",
+      "name_first": "Amina",
+      "name_last": "Sesay",
+      "age": 15,
+      "sex": "female",
+      "protection_concerns": [
+        "sexual_abuse",
+        "exploitation"
+      ],
+      "risk_level": "high",
+      "registration_date": "2024-03-21",
+      "location_current": "SL0101",
+      "consent_for_services": true,
+      "disclosure_other_orgs": true,
+      "workflow": "assessment",
+      "transferred_to_users": []
     },
-    "322d453b-c60b-4fa4-9690-bd352190be23": {
-      "id": "322d453b-c60b-4fa4-9690-bd352190be23",
-      "case_id": "CP-2024-004",
+    "2f8a6c1e-07d5-4b93-9e4c-b1d7f3a05286": {
+      "id": "2f8a6c1e-07d5-4b93-9e4c-b1d7f3a05286",
+      "unique_identifier": "2f8a6c1e-07d5-4b93-9e4c-b1d7f3a05286",
+      "short_id": "3a05286",
+      "case_id": "2f8a6c1e-07d5-4b93-9e4c-b1d7f3a05286",
+      "case_id_display": "3a05286",
+      "record_state": true,
       "status": "open",
+      "module_id": "primeromodule-cp",
+      "owned_by": "primero",
+      "owned_by_agency_id": "agency-unicef",
+      "owned_by_groups": [
+        "usergroup-primero-cp"
+      ],
+      "associated_user_names": [
+        "primero"
+      ],
+      "created_at": "2024-04-10T09:00:00.000Z",
+      "created_by": "primero",
+      "created_organization": "agency-unicef",
+      "last_updated_at": "2024-04-10T09:00:00.000Z",
+      "last_updated_by": "primero",
+      "name": "Samuel Kamara",
+      "name_first": "Samuel",
+      "name_last": "Kamara",
+      "age": 7,
+      "sex": "male",
+      "protection_concerns": [
+        "physical_abuse"
+      ],
+      "risk_level": "low",
       "registration_date": "2024-04-10",
-      "owned_by": "caseworker3",
-      "created_at": "2026-07-03T07:58:55.386Z",
-      "data": {
-        "name_first": "Samuel",
-        "name_last": "Kamara",
-        "age": 7,
-        "sex": "male",
-        "protection_concerns": [
-          "physical_abuse"
-        ],
-        "risk_level": "low"
-      }
+      "location_current": "SL0102",
+      "consent_for_services": false,
+      "disclosure_other_orgs": false,
+      "workflow": "new",
+      "assessment_due_date": "2026-12-30",
+      "case_plan_due_date": "2027-01-06"
     }
   },
   "incidents": {
-    "42fbdea9-17be-4f06-acbb-c3d4b469ebdb": {
-      "id": "42fbdea9-17be-4f06-acbb-c3d4b469ebdb",
-      "incident_id": "IN-2026-001",
+    "b7e2c4a1-5d3f-4a8e-9b1c-2e6f8a0d4c11": {
+      "id": "b7e2c4a1-5d3f-4a8e-9b1c-2e6f8a0d4c11",
+      "unique_identifier": "b7e2c4a1-5d3f-4a8e-9b1c-2e6f8a0d4c11",
+      "short_id": "a0d4c11",
+      "incident_id": "b7e2c4a1-5d3f-4a8e-9b1c-2e6f8a0d4c11",
+      "incident_code": "a0d4c11",
+      "record_state": true,
       "status": "open",
+      "module_id": "primeromodule-cp",
       "owned_by": "caseworker1",
-      "created_at": "2026-07-03T07:58:55.386Z",
-      "case_id": "CP-2024-001",
-      "data": {
-        "incident_date": "2024-01-20",
-        "description": "Child found without adequate care at home.",
-        "cp_incident_violence_type": "neglect"
-      }
+      "owned_by_agency_id": "agency-unicef",
+      "owned_by_groups": [
+        "usergroup-primero-cp"
+      ],
+      "associated_user_names": [
+        "caseworker1"
+      ],
+      "created_at": "2024-01-20T09:00:00.000Z",
+      "created_by": "caseworker1",
+      "created_organization": "agency-unicef",
+      "last_updated_at": "2024-01-20T09:00:00.000Z",
+      "last_updated_by": "caseworker1",
+      "incident_case_id": "a4d1f9c2-3b7e-4e18-9c2a-8f6b1d0e5a73",
+      "incident_date": "2024-01-20",
+      "date_of_first_report": "2024-01-21",
+      "description": "Child found without adequate care at home.",
+      "cp_incident_violence_type": "neglect",
+      "age": 12,
+      "sex": "female"
     },
-    "d07cec6c-1888-4387-b39c-b2ece0ba502c": {
-      "id": "d07cec6c-1888-4387-b39c-b2ece0ba502c",
-      "incident_id": "IN-2026-002",
+    "c3f9a2d8-7e41-4b6c-a05d-91e8b2c7f6a4": {
+      "id": "c3f9a2d8-7e41-4b6c-a05d-91e8b2c7f6a4",
+      "unique_identifier": "c3f9a2d8-7e41-4b6c-a05d-91e8b2c7f6a4",
+      "short_id": "2c7f6a4",
+      "incident_id": "c3f9a2d8-7e41-4b6c-a05d-91e8b2c7f6a4",
+      "incident_code": "2c7f6a4",
+      "record_state": true,
       "status": "open",
+      "module_id": "primeromodule-cp",
       "owned_by": "caseworker1",
-      "created_at": "2026-07-03T07:58:55.386Z",
-      "case_id": "CP-2024-003",
-      "data": {
-        "incident_date": "2024-03-25",
-        "description": "Reported exploitation at place of work.",
-        "cp_incident_violence_type": "exploitation"
-      }
+      "owned_by_agency_id": "agency-unicef",
+      "owned_by_groups": [
+        "usergroup-primero-cp"
+      ],
+      "associated_user_names": [
+        "caseworker1"
+      ],
+      "created_at": "2024-03-25T09:00:00.000Z",
+      "created_by": "caseworker1",
+      "created_organization": "agency-unicef",
+      "last_updated_at": "2024-03-25T09:00:00.000Z",
+      "last_updated_by": "caseworker1",
+      "incident_date": "2024-03-25",
+      "date_of_first_report": "2024-03-26",
+      "description": "Reported exploitation at place of work.",
+      "cp_incident_violence_type": "exploitation",
+      "age": 15,
+      "sex": "female"
     }
   },
-  "referrals": {
-    "3fb5afc3-ab87-4980-9f1c-6e11ad33d838": {
-      "id": "3fb5afc3-ab87-4980-9f1c-6e11ad33d838",
-      "record_id": "0abb12ca-9e61-4613-98f0-57d5ddbbc5de",
+  "tracing_requests": {
+    "6d2e8f4b-1a97-4c53-8b60-e5f9d7c30a12": {
+      "id": "6d2e8f4b-1a97-4c53-8b60-e5f9d7c30a12",
+      "unique_identifier": "6d2e8f4b-1a97-4c53-8b60-e5f9d7c30a12",
+      "short_id": "7c30a12",
+      "tracing_request_id": "6d2e8f4b-1a97-4c53-8b60-e5f9d7c30a12",
+      "record_state": true,
+      "status": "open",
+      "module_id": "primeromodule-cp",
+      "owned_by": "caseworker1",
+      "owned_by_agency_id": "agency-unicef",
+      "owned_by_groups": [
+        "usergroup-primero-cp"
+      ],
+      "associated_user_names": [
+        "caseworker1"
+      ],
+      "created_at": "2024-02-10T09:00:00.000Z",
+      "created_by": "caseworker1",
+      "created_organization": "agency-unicef",
+      "last_updated_at": "2024-02-10T09:00:00.000Z",
+      "last_updated_by": "caseworker1",
+      "relation_name": "Ama Mensah",
+      "relation": "mother",
+      "inquiry_date": "2024-02-10",
+      "relation_telephone": "+23276000222"
+    }
+  },
+  "traces": {
+    "8a5c1d7e-3f60-4b29-9d84-c2e7b6f0a135": {
+      "id": "8a5c1d7e-3f60-4b29-9d84-c2e7b6f0a135",
+      "tracing_request_id": "6d2e8f4b-1a97-4c53-8b60-e5f9d7c30a12",
+      "name": "Kofi Mensah",
+      "age": 9,
+      "sex": "male",
+      "relation": "son",
+      "matched_case_id": null
+    }
+  },
+  "registry_records": {
+    "3c7f9a15-e4b8-4d62-a1f3-98d0b5e6c274": {
+      "id": "3c7f9a15-e4b8-4d62-a1f3-98d0b5e6c274",
+      "unique_identifier": "3c7f9a15-e4b8-4d62-a1f3-98d0b5e6c274",
+      "short_id": "5e6c274",
+      "registry_id": "3c7f9a15-e4b8-4d62-a1f3-98d0b5e6c274",
+      "registry_id_display": "5e6c274",
+      "record_state": true,
+      "status": "open",
+      "module_id": "primeromodule-cp",
+      "owned_by": "caseworker1",
+      "owned_by_agency_id": "agency-unicef",
+      "owned_by_groups": [
+        "usergroup-primero-cp"
+      ],
+      "associated_user_names": [
+        "caseworker1"
+      ],
+      "created_at": "2024-01-10T09:00:00.000Z",
+      "created_by": "caseworker1",
+      "created_organization": "agency-unicef",
+      "last_updated_at": "2024-01-10T09:00:00.000Z",
+      "last_updated_by": "caseworker1",
+      "registry_type": "farmer",
+      "registry_no": "REG-00017",
+      "name": "Ibrahim Doe",
+      "sex": "male",
+      "location_current": "SL0101",
+      "registration_date": "2024-01-10"
+    }
+  },
+  "families": {
+    "1d6b8e3f-5a90-4c72-8f1e-a7c4d2b9f036": {
+      "id": "1d6b8e3f-5a90-4c72-8f1e-a7c4d2b9f036",
+      "unique_identifier": "1d6b8e3f-5a90-4c72-8f1e-a7c4d2b9f036",
+      "short_id": "2b9f036",
+      "family_id": "1d6b8e3f-5a90-4c72-8f1e-a7c4d2b9f036",
+      "family_id_display": "2b9f036",
+      "record_state": true,
+      "status": "open",
+      "module_id": "primeromodule-cp",
+      "owned_by": "caseworker1",
+      "owned_by_agency_id": "agency-unicef",
+      "owned_by_groups": [
+        "usergroup-primero-cp"
+      ],
+      "associated_user_names": [
+        "caseworker1"
+      ],
+      "created_at": "2024-01-15T09:00:00.000Z",
+      "created_by": "caseworker1",
+      "created_organization": "agency-unicef",
+      "last_updated_at": "2024-01-15T09:00:00.000Z",
+      "last_updated_by": "caseworker1",
+      "family_number": "FAM-0042",
+      "family_name": "Doe",
+      "family_size": 4,
+      "family_registration_date": "2024-01-15",
+      "family_location_current": "SL0101",
+      "family_notes": "Living with an aunt in Bo.",
+      "family_members": [
+        {
+          "unique_id": "4f0e2a8d-b713-4e95-96c8-d1a5f7e3b062",
+          "relation_name": "Mohamed Doe",
+          "relation_age": 14,
+          "relation_sex": "male",
+          "family_relationship": "brother"
+        }
+      ]
+    }
+  },
+  "transitions": {
+    "d5a8e1f0-2b6c-4f3d-8e7a-1c9b0f4e2d65": {
+      "id": "d5a8e1f0-2b6c-4f3d-8e7a-1c9b0f4e2d65",
+      "type": "Referral",
+      "record_id": "a4d1f9c2-3b7e-4e18-9c2a-8f6b1d0e5a73",
       "record_type": "case",
       "status": "in_progress",
-      "created_at": "2026-07-03T07:58:55.386Z",
-      "data": {
-        "transitioned_to": "social_worker2",
-        "transitioned_by": "caseworker1",
-        "notes": "Home visit needed.",
-        "service_record_id": null
-      }
+      "transitioned_by": "caseworker1",
+      "transitioned_by_user_agency": "agency-unicef",
+      "transitioned_by_user_groups": [
+        "usergroup-primero-cp"
+      ],
+      "record_owned_by": "caseworker1",
+      "record_owned_by_agency": "agency-unicef",
+      "record_owned_by_groups": [
+        "usergroup-primero-cp"
+      ],
+      "consent_overridden": false,
+      "consent_individual_transfer": false,
+      "allow_case_creation": false,
+      "remote": false,
+      "data": {},
+      "created_at": "2024-02-01T10:00:00.000Z",
+      "transitioned_to": "social_worker2",
+      "service": "psychosocial_service",
+      "service_record_id": "f6a1c8d3-9e57-4b20-8d3f-2b7e0c4a9516",
+      "notes": "Home visit needed."
     },
-    "7e2abd46-1db7-468d-97a6-6bb671fb531e": {
-      "id": "7e2abd46-1db7-468d-97a6-6bb671fb531e",
-      "record_id": "d7c8e5ca-3aa6-4e88-9095-33edb8c44eb4",
+    "e1c7b3a9-6f24-4d80-a5b2-7d3e9f0c8641": {
+      "id": "e1c7b3a9-6f24-4d80-a5b2-7d3e9f0c8641",
+      "type": "Referral",
+      "record_id": "7c92e5b0-4d1f-4a36-b8e9-60f2a7d3c915",
+      "record_type": "case",
+      "status": "accepted",
+      "transitioned_by": "caseworker1",
+      "transitioned_by_user_agency": "agency-unicef",
+      "transitioned_by_user_groups": [
+        "usergroup-primero-cp"
+      ],
+      "record_owned_by": "caseworker1",
+      "record_owned_by_agency": "agency-unicef",
+      "record_owned_by_groups": [
+        "usergroup-primero-cp"
+      ],
+      "consent_overridden": false,
+      "consent_individual_transfer": false,
+      "allow_case_creation": false,
+      "remote": false,
+      "data": {},
+      "created_at": "2024-02-01T10:00:00.000Z",
+      "transitioned_to": "health_worker1",
+      "service": "health_medical_service",
+      "notes": "Medical assessment.",
+      "responded_at": "2024-03-28T08:30:00.000Z"
+    },
+    "9b3d5f71-c8e2-4a06-b7d4-0f6a2e1c8b59": {
+      "id": "9b3d5f71-c8e2-4a06-b7d4-0f6a2e1c8b59",
+      "type": "Transfer",
+      "record_id": "7c92e5b0-4d1f-4a36-b8e9-60f2a7d3c915",
       "record_type": "case",
       "status": "in_progress",
-      "created_at": "2026-07-03T07:58:55.386Z",
-      "data": {
-        "transitioned_to": "health_worker1",
-        "transitioned_by": "caseworker1",
-        "notes": "Medical assessment.",
-        "service_record_id": null
-      }
+      "transitioned_by": "caseworker1",
+      "transitioned_by_user_agency": "agency-unicef",
+      "transitioned_by_user_groups": [
+        "usergroup-primero-cp"
+      ],
+      "record_owned_by": "caseworker1",
+      "record_owned_by_agency": "agency-unicef",
+      "record_owned_by_groups": [
+        "usergroup-primero-cp"
+      ],
+      "consent_overridden": false,
+      "consent_individual_transfer": false,
+      "allow_case_creation": false,
+      "remote": false,
+      "data": {},
+      "created_at": "2024-02-01T10:00:00.000Z",
+      "transitioned_to": "social_worker2",
+      "notes": "Family moved to Kenema."
+    },
+    "71e4c9d6-2b8f-4a35-90e7-d3f6a1c8b502": {
+      "id": "71e4c9d6-2b8f-4a35-90e7-d3f6a1c8b502",
+      "type": "TransferRequest",
+      "record_id": "a4d1f9c2-3b7e-4e18-9c2a-8f6b1d0e5a73",
+      "record_type": "case",
+      "status": "in_progress",
+      "transitioned_by": "caseworker2",
+      "transitioned_by_user_agency": "agency-unicef",
+      "transitioned_by_user_groups": [
+        "usergroup-primero-cp"
+      ],
+      "record_owned_by": "caseworker1",
+      "record_owned_by_agency": "agency-unicef",
+      "record_owned_by_groups": [
+        "usergroup-primero-cp"
+      ],
+      "consent_overridden": false,
+      "consent_individual_transfer": true,
+      "allow_case_creation": false,
+      "remote": false,
+      "data": {},
+      "created_at": "2024-02-01T10:00:00.000Z",
+      "transitioned_to": "caseworker1",
+      "notes": "The family now lives in our area."
+    }
+  },
+  "attachments": {
+    "1": {
+      "id": 1,
+      "record_type": "cases",
+      "record_id": "a4d1f9c2-3b7e-4e18-9c2a-8f6b1d0e5a73",
+      "field_name": "photos",
+      "attachment_type": "image",
+      "file_name": "jane-doe.png",
+      "content_type": "image/png",
+      "date": "2024-01-15",
+      "description": "Registration photo",
+      "is_current": true,
+      "comments": null,
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+    },
+    "2": {
+      "id": 2,
+      "record_type": "cases",
+      "record_id": "a4d1f9c2-3b7e-4e18-9c2a-8f6b1d0e5a73",
+      "field_name": "other_documents",
+      "attachment_type": "document",
+      "file_name": "social-worker-assessment.docx",
+      "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "date": "2024-01-22",
+      "description": "Initial assessment",
+      "is_current": true,
+      "comments": null,
+      "base64": "UEsgbW9jayBkb2N4"
+    },
+    "3": {
+      "id": 3,
+      "record_type": "incidents",
+      "record_id": "b7e2c4a1-5d3f-4a8e-9b1c-2e6f8a0d4c11",
+      "field_name": "other_documents",
+      "attachment_type": "document",
+      "file_name": "police-report.pdf",
+      "content_type": "application/pdf",
+      "date": "2024-01-22",
+      "description": "Police report",
+      "is_current": true,
+      "comments": null,
+      "base64": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAyMDAgMTAwXSAvQ29udGVudHMgNCAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNSAwIFIgPj4gPj4gPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA1MyA+PgpzdHJlYW0KQlQgL0YxIDE4IFRmIDIwIDQwIFRkIChPcGVuRm4gbW9jayBleGFtcGxlLnBkZikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDAzNDQgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0MTQKJSVFT0YK"
+    },
+    "4": {
+      "id": 4,
+      "record_type": "tracing_requests",
+      "record_id": "6d2e8f4b-1a97-4c53-8b60-e5f9d7c30a12",
+      "field_name": "photos",
+      "attachment_type": "image",
+      "file_name": "kofi-2022.png",
+      "content_type": "image/png",
+      "date": "2024-02-10",
+      "description": "Photo from the mother",
+      "is_current": true,
+      "comments": null,
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAEklEQVR42mMwTjvzHxkzkC4AAP6wJkF0YaNSAAAAAElFTkSuQmCC"
+    }
+  },
+  "flags": {
+    "1": {
+      "id": 1,
+      "record_type": "cases",
+      "record_id": "a4d1f9c2-3b7e-4e18-9c2a-8f6b1d0e5a73",
+      "date": "2024-01-16",
+      "message": "Follow up on school enrolment",
+      "flagged_by": "caseworker1",
+      "removed": false,
+      "unflag_message": null,
+      "unflagged_by": null,
+      "unflagged_date": null,
+      "created_at": "2024-01-16T09:00:00.000Z",
+      "system_generated_followup": false
+    },
+    "2": {
+      "id": 2,
+      "record_type": "incidents",
+      "record_id": "b7e2c4a1-5d3f-4a8e-9b1c-2e6f8a0d4c11",
+      "date": "2024-01-23",
+      "message": "Waiting for the police report",
+      "flagged_by": "caseworker1",
+      "removed": false,
+      "unflag_message": null,
+      "unflagged_by": null,
+      "unflagged_date": null,
+      "created_at": "2024-01-23T09:00:00.000Z",
+      "system_generated_followup": false
+    },
+    "3": {
+      "id": 3,
+      "record_type": "tracing_requests",
+      "record_id": "6d2e8f4b-1a97-4c53-8b60-e5f9d7c30a12",
+      "date": "2024-02-12",
+      "message": "Call the mother back",
+      "flagged_by": "caseworker1",
+      "removed": false,
+      "unflag_message": null,
+      "unflagged_by": null,
+      "unflagged_date": null,
+      "created_at": "2024-02-12T09:00:00.000Z",
+      "system_generated_followup": false
+    },
+    "4": {
+      "id": 4,
+      "record_type": "registry_records",
+      "record_id": "3c7f9a15-e4b8-4d62-a1f3-98d0b5e6c274",
+      "date": "2024-01-11",
+      "message": "Check the phone number",
+      "flagged_by": "caseworker1",
+      "removed": false,
+      "unflag_message": null,
+      "unflagged_by": null,
+      "unflagged_date": null,
+      "created_at": "2024-01-11T09:00:00.000Z",
+      "system_generated_followup": false
+    },
+    "5": {
+      "id": 5,
+      "record_type": "families",
+      "record_id": "1d6b8e3f-5a90-4c72-8f1e-a7c4d2b9f036",
+      "date": "2024-01-17",
+      "message": "Confirm the household size",
+      "flagged_by": "caseworker1",
+      "removed": false,
+      "unflag_message": null,
+      "unflagged_by": null,
+      "unflagged_date": null,
+      "created_at": "2024-01-17T09:00:00.000Z",
+      "system_generated_followup": false
+    }
+  },
+  "case_relationships": {
+    "b4f7e1a9-c350-4d86-8a2e-6c9d0f5b3e17": {
+      "id": "b4f7e1a9-c350-4d86-8a2e-6c9d0f5b3e17",
+      "from_case_id": "7c92e5b0-4d1f-4a36-b8e9-60f2a7d3c915",
+      "to_case_id": "2f8a6c1e-07d5-4b93-9e4c-b1d7f3a05286",
+      "primary": false,
+      "disabled": false
+    }
+  },
+  "alerts": {
+    "ad4e7c92-60b1-4f38-a9d5-1e3f8b7c2065": {
+      "id": "ad4e7c92-60b1-4f38-a9d5-1e3f8b7c2065",
+      "unique_id": "ad4e7c92-60b1-4f38-a9d5-1e3f8b7c2065",
+      "record_type": "cases",
+      "record_id": "7c92e5b0-4d1f-4a36-b8e9-60f2a7d3c915",
+      "alert_for": "transfer_request",
+      "type": "transfer",
+      "date": "2024-02-01",
+      "form_unique_id": "transfers_assignments"
+    },
+    "e92d5b7c-08f3-4c61-b7a4-3f1e6d9a8c50": {
+      "id": "e92d5b7c-08f3-4c61-b7a4-3f1e6d9a8c50",
+      "unique_id": "e92d5b7c-08f3-4c61-b7a4-3f1e6d9a8c50",
+      "record_type": "incidents",
+      "record_id": "b7e2c4a1-5d3f-4a8e-9b1c-2e6f8a0d4c11",
+      "alert_for": "field_change",
+      "type": "notes",
+      "date": "2024-01-24",
+      "form_unique_id": "cp_incident_form"
+    }
+  },
+  "histories": {
+    "1": {
+      "id": 1,
+      "record_collection": "cases",
+      "record_id": "a4d1f9c2-3b7e-4e18-9c2a-8f6b1d0e5a73",
+      "datetime": "2024-01-15T09:00:00Z",
+      "user_name": "caseworker1",
+      "action": "create",
+      "record_changes": [
+        {
+          "name_first": {
+            "from": null,
+            "to": "Jane"
+          }
+        },
+        {
+          "age": {
+            "from": null,
+            "to": 12
+          }
+        }
+      ]
+    }
+  },
+  "audit_logs": {
+    "1": {
+      "id": 1,
+      "action": "login",
+      "record_type": "user",
+      "record_id": "2",
+      "user_name": "caseworker1",
+      "timestamp": "2024-01-15T08:55:00.000Z",
+      "resource_url": "/api/v2/tokens"
+    },
+    "2": {
+      "id": 2,
+      "action": "show",
+      "record_type": "child",
+      "record_id": "a4d1f9c2-3b7e-4e18-9c2a-8f6b1d0e5a73",
+      "user_name": "caseworker1",
+      "timestamp": "2024-01-16T09:10:00.000Z",
+      "resource_url": "/api/v2/cases/a4d1f9c2-3b7e-4e18-9c2a-8f6b1d0e5a73"
     }
   },
   "forms": {
@@ -135,34 +664,2112 @@
       "id": 1,
       "unique_id": "basic_identity",
       "name": {
-        "en": "Basic Identity"
+        "en": "Basic Identity",
+        "fr": "",
+        "ar": ""
       },
+      "parent_form": "case",
+      "visible": true,
+      "is_nested": false,
+      "editable": true,
+      "core_form": true,
+      "order": 1,
+      "order_form_group": 1,
+      "order_subform": 0,
+      "form_group_id": "basic_identity",
+      "is_first_tab": false,
+      "mobile_form": true,
       "module_ids": [
         "primeromodule-cp"
       ],
-      "parent_form": "case"
+      "collapsed_field_names": [],
+      "fields": [
+        {
+          "id": 101,
+          "name": "case_id",
+          "type": "text_field",
+          "form_section_id": 1,
+          "order": 0,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Case id",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 102,
+          "name": "name",
+          "type": "text_field",
+          "form_section_id": 1,
+          "order": 1,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Name",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 103,
+          "name": "name_first",
+          "type": "text_field",
+          "form_section_id": 1,
+          "order": 2,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Name first",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 104,
+          "name": "name_middle",
+          "type": "text_field",
+          "form_section_id": 1,
+          "order": 3,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Name middle",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 105,
+          "name": "name_last",
+          "type": "text_field",
+          "form_section_id": 1,
+          "order": 4,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Name last",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 106,
+          "name": "name_nickname",
+          "type": "text_field",
+          "form_section_id": 1,
+          "order": 5,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Name nickname",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 107,
+          "name": "hidden_name",
+          "type": "tick_box",
+          "form_section_id": 1,
+          "order": 6,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Hidden name",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 108,
+          "name": "sex",
+          "type": "select_box",
+          "form_section_id": 1,
+          "order": 7,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Sex",
+            "fr": "",
+            "ar": ""
+          },
+          "option_strings_source": "lookup lookup-gender"
+        },
+        {
+          "id": 109,
+          "name": "age",
+          "type": "numeric_field",
+          "form_section_id": 1,
+          "order": 8,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Age",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 110,
+          "name": "date_of_birth",
+          "type": "date_field",
+          "form_section_id": 1,
+          "order": 9,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Date of birth",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 111,
+          "name": "estimated",
+          "type": "tick_box",
+          "form_section_id": 1,
+          "order": 10,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Estimated",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 112,
+          "name": "registration_date",
+          "type": "date_field",
+          "form_section_id": 1,
+          "order": 11,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Registration date",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 113,
+          "name": "national_id_no",
+          "type": "text_field",
+          "form_section_id": 1,
+          "order": 12,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "National id no",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 114,
+          "name": "unhcr_individual_no",
+          "type": "text_field",
+          "form_section_id": 1,
+          "order": 13,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Unhcr individual no",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 115,
+          "name": "other_id_no",
+          "type": "text_field",
+          "form_section_id": 1,
+          "order": 14,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Other id no",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 116,
+          "name": "location_current",
+          "type": "select_box",
+          "form_section_id": 1,
+          "order": 15,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Location current",
+            "fr": "",
+            "ar": ""
+          },
+          "option_strings_source": "Location"
+        },
+        {
+          "id": 117,
+          "name": "address_current",
+          "type": "textarea",
+          "form_section_id": 1,
+          "order": 16,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Address current",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 118,
+          "name": "telephone_current",
+          "type": "text_field",
+          "form_section_id": 1,
+          "order": 17,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Telephone current",
+            "fr": "",
+            "ar": ""
+          }
+        }
+      ],
+      "created_at": "2027-01-01T05:02:51.511Z",
+      "updated_at": "2027-01-01T05:02:51.511Z"
     },
     "2": {
       "id": 2,
       "unique_id": "family_details",
       "name": {
-        "en": "Family Details"
+        "en": "Family Details",
+        "fr": "",
+        "ar": ""
       },
+      "parent_form": "case",
+      "visible": true,
+      "is_nested": false,
+      "editable": true,
+      "core_form": true,
+      "order": 2,
+      "order_form_group": 2,
+      "order_subform": 0,
+      "form_group_id": "family_details",
+      "is_first_tab": false,
+      "mobile_form": true,
       "module_ids": [
         "primeromodule-cp"
       ],
-      "parent_form": "case"
+      "collapsed_field_names": [],
+      "fields": [
+        {
+          "id": 201,
+          "name": "family_number",
+          "type": "text_field",
+          "form_section_id": 2,
+          "order": 0,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Family number",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 202,
+          "name": "family_size",
+          "type": "numeric_field",
+          "form_section_id": 2,
+          "order": 1,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Family size",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 203,
+          "name": "family_notes",
+          "type": "textarea",
+          "form_section_id": 2,
+          "order": 2,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Family notes",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 204,
+          "name": "family_details_section",
+          "type": "subform",
+          "form_section_id": 2,
+          "order": 3,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Family details section",
+            "fr": "",
+            "ar": ""
+          },
+          "subform_section_id": 20
+        }
+      ],
+      "created_at": "2027-01-01T05:02:51.511Z",
+      "updated_at": "2027-01-01T05:02:51.511Z"
     },
     "3": {
       "id": 3,
       "unique_id": "protection_concerns",
       "name": {
-        "en": "Protection Concerns"
+        "en": "Protection Concerns",
+        "fr": "",
+        "ar": ""
       },
+      "parent_form": "case",
+      "visible": true,
+      "is_nested": false,
+      "editable": true,
+      "core_form": true,
+      "order": 3,
+      "order_form_group": 3,
+      "order_subform": 0,
+      "form_group_id": "protection_concerns",
+      "is_first_tab": false,
+      "mobile_form": true,
       "module_ids": [
         "primeromodule-cp"
       ],
-      "parent_form": "case"
+      "collapsed_field_names": [],
+      "fields": [
+        {
+          "id": 301,
+          "name": "protection_concerns",
+          "type": "select_box",
+          "form_section_id": 3,
+          "order": 0,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": true,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Protection concerns",
+            "fr": "",
+            "ar": ""
+          },
+          "option_strings_source": "lookup lookup-protection-concerns"
+        },
+        {
+          "id": 302,
+          "name": "risk_level",
+          "type": "select_box",
+          "form_section_id": 3,
+          "order": 1,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Risk level",
+            "fr": "",
+            "ar": ""
+          },
+          "option_strings_source": "lookup lookup-risk-level"
+        },
+        {
+          "id": 303,
+          "name": "concern_details",
+          "type": "textarea",
+          "form_section_id": 3,
+          "order": 2,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Concern details",
+            "fr": "",
+            "ar": ""
+          }
+        }
+      ],
+      "created_at": "2027-01-01T05:02:51.511Z",
+      "updated_at": "2027-01-01T05:02:51.511Z"
+    },
+    "4": {
+      "id": 4,
+      "unique_id": "consent",
+      "name": {
+        "en": "Data Confidentiality",
+        "fr": "",
+        "ar": ""
+      },
+      "parent_form": "case",
+      "visible": true,
+      "is_nested": false,
+      "editable": true,
+      "core_form": true,
+      "order": 4,
+      "order_form_group": 4,
+      "order_subform": 0,
+      "form_group_id": "consent",
+      "is_first_tab": false,
+      "mobile_form": true,
+      "module_ids": [
+        "primeromodule-cp"
+      ],
+      "collapsed_field_names": [],
+      "fields": [
+        {
+          "id": 401,
+          "name": "consent_for_services",
+          "type": "tick_box",
+          "form_section_id": 4,
+          "order": 0,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Consent for services",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 402,
+          "name": "disclosure_other_orgs",
+          "type": "tick_box",
+          "form_section_id": 4,
+          "order": 1,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Disclosure other orgs",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 403,
+          "name": "consent_for_tracing",
+          "type": "tick_box",
+          "form_section_id": 4,
+          "order": 2,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Consent for tracing",
+            "fr": "",
+            "ar": ""
+          }
+        }
+      ],
+      "created_at": "2027-01-01T05:02:51.511Z",
+      "updated_at": "2027-01-01T05:02:51.511Z"
+    },
+    "5": {
+      "id": 5,
+      "unique_id": "services",
+      "name": {
+        "en": "Services",
+        "fr": "",
+        "ar": ""
+      },
+      "parent_form": "case",
+      "visible": true,
+      "is_nested": false,
+      "editable": true,
+      "core_form": true,
+      "order": 5,
+      "order_form_group": 5,
+      "order_subform": 0,
+      "form_group_id": "services",
+      "is_first_tab": false,
+      "mobile_form": true,
+      "module_ids": [
+        "primeromodule-cp"
+      ],
+      "collapsed_field_names": [],
+      "fields": [
+        {
+          "id": 501,
+          "name": "services_section",
+          "type": "subform",
+          "form_section_id": 5,
+          "order": 0,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Services section",
+            "fr": "",
+            "ar": ""
+          },
+          "subform_section_id": 21
+        }
+      ],
+      "created_at": "2027-01-01T05:02:51.511Z",
+      "updated_at": "2027-01-01T05:02:51.511Z"
+    },
+    "6": {
+      "id": 6,
+      "unique_id": "case_plan",
+      "name": {
+        "en": "Case Plan",
+        "fr": "",
+        "ar": ""
+      },
+      "parent_form": "case",
+      "visible": true,
+      "is_nested": false,
+      "editable": true,
+      "core_form": true,
+      "order": 6,
+      "order_form_group": 6,
+      "order_subform": 0,
+      "form_group_id": "case_plan",
+      "is_first_tab": false,
+      "mobile_form": true,
+      "module_ids": [
+        "primeromodule-cp"
+      ],
+      "collapsed_field_names": [],
+      "fields": [
+        {
+          "id": 601,
+          "name": "assessment_due_date",
+          "type": "date_field",
+          "form_section_id": 6,
+          "order": 0,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Assessment due date",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 602,
+          "name": "assessment_requested_on",
+          "type": "date_field",
+          "form_section_id": 6,
+          "order": 1,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Assessment requested on",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 603,
+          "name": "case_plan_due_date",
+          "type": "date_field",
+          "form_section_id": 6,
+          "order": 2,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Case plan due date",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 604,
+          "name": "date_case_plan",
+          "type": "date_field",
+          "form_section_id": 6,
+          "order": 3,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Date case plan",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 605,
+          "name": "date_closure",
+          "type": "date_field",
+          "form_section_id": 6,
+          "order": 4,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Date closure",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 606,
+          "name": "closure_reason",
+          "type": "text_field",
+          "form_section_id": 6,
+          "order": 5,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Closure reason",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 607,
+          "name": "closure_notes",
+          "type": "textarea",
+          "form_section_id": 6,
+          "order": 6,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Closure notes",
+            "fr": "",
+            "ar": ""
+          }
+        }
+      ],
+      "created_at": "2027-01-01T05:02:51.511Z",
+      "updated_at": "2027-01-01T05:02:51.511Z"
+    },
+    "7": {
+      "id": 7,
+      "unique_id": "photos_and_documents",
+      "name": {
+        "en": "Photos and Documents",
+        "fr": "",
+        "ar": ""
+      },
+      "parent_form": "case",
+      "visible": true,
+      "is_nested": false,
+      "editable": true,
+      "core_form": true,
+      "order": 7,
+      "order_form_group": 7,
+      "order_subform": 0,
+      "form_group_id": "photos_and_documents",
+      "is_first_tab": false,
+      "mobile_form": true,
+      "module_ids": [
+        "primeromodule-cp"
+      ],
+      "collapsed_field_names": [],
+      "fields": [
+        {
+          "id": 701,
+          "name": "photos",
+          "type": "photo_upload_box",
+          "form_section_id": 7,
+          "order": 0,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Photos",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 702,
+          "name": "other_documents",
+          "type": "document_upload_box",
+          "form_section_id": 7,
+          "order": 1,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Other documents",
+            "fr": "",
+            "ar": ""
+          }
+        }
+      ],
+      "created_at": "2027-01-01T05:02:51.511Z",
+      "updated_at": "2027-01-01T05:02:51.511Z"
+    },
+    "8": {
+      "id": 8,
+      "unique_id": "cp_incident_form",
+      "name": {
+        "en": "Incident",
+        "fr": "",
+        "ar": ""
+      },
+      "parent_form": "incident",
+      "visible": true,
+      "is_nested": false,
+      "editable": true,
+      "core_form": true,
+      "order": 8,
+      "order_form_group": 8,
+      "order_subform": 0,
+      "form_group_id": "cp_incident_form",
+      "is_first_tab": false,
+      "mobile_form": true,
+      "module_ids": [
+        "primeromodule-cp"
+      ],
+      "collapsed_field_names": [],
+      "fields": [
+        {
+          "id": 801,
+          "name": "incident_date",
+          "type": "date_field",
+          "form_section_id": 8,
+          "order": 0,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Incident date",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 802,
+          "name": "date_of_first_report",
+          "type": "date_field",
+          "form_section_id": 8,
+          "order": 1,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Date of first report",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 803,
+          "name": "description",
+          "type": "textarea",
+          "form_section_id": 8,
+          "order": 2,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Description",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 804,
+          "name": "cp_incident_violence_type",
+          "type": "select_box",
+          "form_section_id": 8,
+          "order": 3,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Cp incident violence type",
+            "fr": "",
+            "ar": ""
+          },
+          "option_strings_source": "lookup lookup-protection-concerns"
+        },
+        {
+          "id": 805,
+          "name": "incident_location",
+          "type": "select_box",
+          "form_section_id": 8,
+          "order": 4,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Incident location",
+            "fr": "",
+            "ar": ""
+          },
+          "option_strings_source": "Location"
+        },
+        {
+          "id": 806,
+          "name": "age",
+          "type": "numeric_field",
+          "form_section_id": 8,
+          "order": 5,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Age",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 807,
+          "name": "sex",
+          "type": "select_box",
+          "form_section_id": 8,
+          "order": 6,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Sex",
+            "fr": "",
+            "ar": ""
+          },
+          "option_strings_source": "lookup lookup-gender"
+        }
+      ],
+      "created_at": "2027-01-01T05:02:51.511Z",
+      "updated_at": "2027-01-01T05:02:51.511Z"
+    },
+    "9": {
+      "id": 9,
+      "unique_id": "tracing_request_inquirer",
+      "name": {
+        "en": "Inquirer",
+        "fr": "",
+        "ar": ""
+      },
+      "parent_form": "tracing_request",
+      "visible": true,
+      "is_nested": false,
+      "editable": true,
+      "core_form": true,
+      "order": 9,
+      "order_form_group": 9,
+      "order_subform": 0,
+      "form_group_id": "tracing_request_inquirer",
+      "is_first_tab": false,
+      "mobile_form": true,
+      "module_ids": [
+        "primeromodule-cp"
+      ],
+      "collapsed_field_names": [],
+      "fields": [
+        {
+          "id": 901,
+          "name": "relation_name",
+          "type": "text_field",
+          "form_section_id": 9,
+          "order": 0,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Relation name",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 902,
+          "name": "relation",
+          "type": "text_field",
+          "form_section_id": 9,
+          "order": 1,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Relation",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 903,
+          "name": "relation_telephone",
+          "type": "text_field",
+          "form_section_id": 9,
+          "order": 2,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Relation telephone",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 904,
+          "name": "inquiry_date",
+          "type": "date_field",
+          "form_section_id": 9,
+          "order": 3,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Inquiry date",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 905,
+          "name": "tracing_request_subform_section",
+          "type": "subform",
+          "form_section_id": 9,
+          "order": 4,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Tracing request subform section",
+            "fr": "",
+            "ar": ""
+          },
+          "subform_section_id": 22
+        }
+      ],
+      "created_at": "2027-01-01T05:02:51.511Z",
+      "updated_at": "2027-01-01T05:02:51.511Z"
+    },
+    "10": {
+      "id": 10,
+      "unique_id": "registry_details",
+      "name": {
+        "en": "Registry Details",
+        "fr": "",
+        "ar": ""
+      },
+      "parent_form": "registry_record",
+      "visible": true,
+      "is_nested": false,
+      "editable": true,
+      "core_form": true,
+      "order": 10,
+      "order_form_group": 10,
+      "order_subform": 0,
+      "form_group_id": "registry_details",
+      "is_first_tab": false,
+      "mobile_form": true,
+      "module_ids": [
+        "primeromodule-cp"
+      ],
+      "collapsed_field_names": [],
+      "fields": [
+        {
+          "id": 1001,
+          "name": "registry_type",
+          "type": "select_box",
+          "form_section_id": 10,
+          "order": 0,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Registry type",
+            "fr": "",
+            "ar": ""
+          },
+          "option_strings_source": "lookup lookup-registry-type"
+        },
+        {
+          "id": 1002,
+          "name": "registry_no",
+          "type": "text_field",
+          "form_section_id": 10,
+          "order": 1,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Registry no",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 1003,
+          "name": "name",
+          "type": "text_field",
+          "form_section_id": 10,
+          "order": 2,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Name",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 1004,
+          "name": "sex",
+          "type": "select_box",
+          "form_section_id": 10,
+          "order": 3,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Sex",
+            "fr": "",
+            "ar": ""
+          },
+          "option_strings_source": "lookup lookup-gender"
+        },
+        {
+          "id": 1005,
+          "name": "location_current",
+          "type": "select_box",
+          "form_section_id": 10,
+          "order": 4,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Location current",
+            "fr": "",
+            "ar": ""
+          },
+          "option_strings_source": "Location"
+        },
+        {
+          "id": 1006,
+          "name": "registration_date",
+          "type": "date_field",
+          "form_section_id": 10,
+          "order": 5,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Registration date",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 1007,
+          "name": "telephone_current",
+          "type": "text_field",
+          "form_section_id": 10,
+          "order": 6,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Telephone current",
+            "fr": "",
+            "ar": ""
+          }
+        }
+      ],
+      "created_at": "2027-01-01T05:02:51.511Z",
+      "updated_at": "2027-01-01T05:02:51.511Z"
+    },
+    "11": {
+      "id": 11,
+      "unique_id": "family_overview",
+      "name": {
+        "en": "Family Overview",
+        "fr": "",
+        "ar": ""
+      },
+      "parent_form": "family",
+      "visible": true,
+      "is_nested": false,
+      "editable": true,
+      "core_form": true,
+      "order": 11,
+      "order_form_group": 11,
+      "order_subform": 0,
+      "form_group_id": "family_overview",
+      "is_first_tab": false,
+      "mobile_form": true,
+      "module_ids": [
+        "primeromodule-cp"
+      ],
+      "collapsed_field_names": [],
+      "fields": [
+        {
+          "id": 1101,
+          "name": "family_number",
+          "type": "text_field",
+          "form_section_id": 11,
+          "order": 0,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Family number",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 1102,
+          "name": "family_name",
+          "type": "text_field",
+          "form_section_id": 11,
+          "order": 1,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Family name",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 1103,
+          "name": "family_size",
+          "type": "numeric_field",
+          "form_section_id": 11,
+          "order": 2,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Family size",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 1104,
+          "name": "family_notes",
+          "type": "textarea",
+          "form_section_id": 11,
+          "order": 3,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Family notes",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 1105,
+          "name": "family_registration_date",
+          "type": "date_field",
+          "form_section_id": 11,
+          "order": 4,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Family registration date",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 1106,
+          "name": "family_location_current",
+          "type": "select_box",
+          "form_section_id": 11,
+          "order": 5,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Family location current",
+            "fr": "",
+            "ar": ""
+          },
+          "option_strings_source": "Location"
+        },
+        {
+          "id": 1107,
+          "name": "family_members",
+          "type": "subform",
+          "form_section_id": 11,
+          "order": 6,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Family members",
+            "fr": "",
+            "ar": ""
+          },
+          "subform_section_id": 23
+        }
+      ],
+      "created_at": "2027-01-01T05:02:51.511Z",
+      "updated_at": "2027-01-01T05:02:51.511Z"
+    },
+    "20": {
+      "id": 20,
+      "unique_id": "family_details_section",
+      "name": {
+        "en": "Nested Family Details",
+        "fr": "",
+        "ar": ""
+      },
+      "parent_form": "case",
+      "visible": false,
+      "is_nested": true,
+      "editable": true,
+      "core_form": true,
+      "order": 20,
+      "order_form_group": 20,
+      "order_subform": 0,
+      "form_group_id": "family_details_section",
+      "is_first_tab": false,
+      "mobile_form": true,
+      "module_ids": [],
+      "collapsed_field_names": [],
+      "fields": [
+        {
+          "id": 2001,
+          "name": "relation_name",
+          "type": "text_field",
+          "form_section_id": 20,
+          "order": 0,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Relation name",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 2002,
+          "name": "relation",
+          "type": "text_field",
+          "form_section_id": 20,
+          "order": 1,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Relation",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 2003,
+          "name": "relation_age",
+          "type": "numeric_field",
+          "form_section_id": 20,
+          "order": 2,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Relation age",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 2004,
+          "name": "relation_sex",
+          "type": "select_box",
+          "form_section_id": 20,
+          "order": 3,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Relation sex",
+            "fr": "",
+            "ar": ""
+          },
+          "option_strings_source": "lookup lookup-gender"
+        },
+        {
+          "id": 2005,
+          "name": "relation_is_caregiver",
+          "type": "tick_box",
+          "form_section_id": 20,
+          "order": 4,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Relation is caregiver",
+            "fr": "",
+            "ar": ""
+          }
+        }
+      ],
+      "created_at": "2027-01-01T05:02:51.511Z",
+      "updated_at": "2027-01-01T05:02:51.511Z"
+    },
+    "21": {
+      "id": 21,
+      "unique_id": "services_section",
+      "name": {
+        "en": "Nested Services",
+        "fr": "",
+        "ar": ""
+      },
+      "parent_form": "case",
+      "visible": false,
+      "is_nested": true,
+      "editable": true,
+      "core_form": true,
+      "order": 21,
+      "order_form_group": 21,
+      "order_subform": 0,
+      "form_group_id": "services_section",
+      "is_first_tab": false,
+      "mobile_form": true,
+      "module_ids": [],
+      "collapsed_field_names": [],
+      "fields": [
+        {
+          "id": 2101,
+          "name": "service_type",
+          "type": "select_box",
+          "form_section_id": 21,
+          "order": 0,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Service type",
+            "fr": "",
+            "ar": ""
+          },
+          "option_strings_source": "lookup lookup-service-type"
+        },
+        {
+          "id": 2102,
+          "name": "service_appointment_date",
+          "type": "date_field",
+          "form_section_id": 21,
+          "order": 1,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Service appointment date",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 2103,
+          "name": "service_implementing_agency_individual",
+          "type": "text_field",
+          "form_section_id": 21,
+          "order": 2,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Service implementing agency individual",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 2104,
+          "name": "service_implemented",
+          "type": "text_field",
+          "form_section_id": 21,
+          "order": 3,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Service implemented",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 2105,
+          "name": "service_implemented_day_time",
+          "type": "text_field",
+          "form_section_id": 21,
+          "order": 4,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Service implemented day time",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 2106,
+          "name": "service_status_referred",
+          "type": "tick_box",
+          "form_section_id": 21,
+          "order": 5,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Service status referred",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 2107,
+          "name": "note_on_referral_from_provider",
+          "type": "textarea",
+          "form_section_id": 21,
+          "order": 6,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Note on referral from provider",
+            "fr": "",
+            "ar": ""
+          }
+        }
+      ],
+      "created_at": "2027-01-01T05:02:51.511Z",
+      "updated_at": "2027-01-01T05:02:51.511Z"
+    },
+    "22": {
+      "id": 22,
+      "unique_id": "tracing_request_subform_section",
+      "name": {
+        "en": "Nested Traces",
+        "fr": "",
+        "ar": ""
+      },
+      "parent_form": "tracing_request",
+      "visible": false,
+      "is_nested": true,
+      "editable": true,
+      "core_form": true,
+      "order": 22,
+      "order_form_group": 22,
+      "order_subform": 0,
+      "form_group_id": "tracing_request_subform_section",
+      "is_first_tab": false,
+      "mobile_form": true,
+      "module_ids": [],
+      "collapsed_field_names": [],
+      "fields": [
+        {
+          "id": 2201,
+          "name": "name",
+          "type": "text_field",
+          "form_section_id": 22,
+          "order": 0,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Name",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 2202,
+          "name": "age",
+          "type": "numeric_field",
+          "form_section_id": 22,
+          "order": 1,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Age",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 2203,
+          "name": "sex",
+          "type": "select_box",
+          "form_section_id": 22,
+          "order": 2,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Sex",
+            "fr": "",
+            "ar": ""
+          },
+          "option_strings_source": "lookup lookup-gender"
+        },
+        {
+          "id": 2204,
+          "name": "relation",
+          "type": "text_field",
+          "form_section_id": 22,
+          "order": 3,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Relation",
+            "fr": "",
+            "ar": ""
+          }
+        }
+      ],
+      "created_at": "2027-01-01T05:02:51.511Z",
+      "updated_at": "2027-01-01T05:02:51.511Z"
+    },
+    "23": {
+      "id": 23,
+      "unique_id": "family_members",
+      "name": {
+        "en": "Nested Family Members",
+        "fr": "",
+        "ar": ""
+      },
+      "parent_form": "family",
+      "visible": false,
+      "is_nested": true,
+      "editable": true,
+      "core_form": true,
+      "order": 23,
+      "order_form_group": 23,
+      "order_subform": 0,
+      "form_group_id": "family_members",
+      "is_first_tab": false,
+      "mobile_form": true,
+      "module_ids": [],
+      "collapsed_field_names": [],
+      "fields": [
+        {
+          "id": 2301,
+          "name": "relation_name",
+          "type": "text_field",
+          "form_section_id": 23,
+          "order": 0,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Relation name",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 2302,
+          "name": "relation_age",
+          "type": "numeric_field",
+          "form_section_id": 23,
+          "order": 1,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Relation age",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": 2303,
+          "name": "relation_sex",
+          "type": "select_box",
+          "form_section_id": 23,
+          "order": 2,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": true,
+          "matchable": false,
+          "display_name": {
+            "en": "Relation sex",
+            "fr": "",
+            "ar": ""
+          },
+          "option_strings_source": "lookup lookup-gender"
+        },
+        {
+          "id": 2304,
+          "name": "family_relationship",
+          "type": "text_field",
+          "form_section_id": 23,
+          "order": 3,
+          "visible": true,
+          "mobile_visible": true,
+          "editable": true,
+          "disabled": false,
+          "required": false,
+          "multi_select": false,
+          "show_on_minify_form": false,
+          "matchable": false,
+          "display_name": {
+            "en": "Family relationship",
+            "fr": "",
+            "ar": ""
+          }
+        }
+      ],
+      "created_at": "2027-01-01T05:02:51.511Z",
+      "updated_at": "2027-01-01T05:02:51.511Z"
     }
   },
   "lookups": {
@@ -170,25 +2777,34 @@
       "id": 1,
       "unique_id": "lookup-risk-level",
       "name": {
-        "en": "Risk Level"
+        "en": "Risk Level",
+        "fr": "",
+        "ar": ""
       },
+      "locked": false,
       "values": [
         {
           "id": "high",
           "display_text": {
-            "en": "High"
+            "en": "High",
+            "fr": "",
+            "ar": ""
           }
         },
         {
           "id": "medium",
           "display_text": {
-            "en": "Medium"
+            "en": "Medium",
+            "fr": "",
+            "ar": ""
           }
         },
         {
           "id": "low",
           "display_text": {
-            "en": "Low"
+            "en": "Low",
+            "fr": "",
+            "ar": ""
           }
         }
       ]
@@ -197,25 +2813,206 @@
       "id": 2,
       "unique_id": "lookup-protection-concerns",
       "name": {
-        "en": "Protection Concerns"
+        "en": "Protection Concerns",
+        "fr": "",
+        "ar": ""
       },
+      "locked": false,
       "values": [
         {
           "id": "neglect",
           "display_text": {
-            "en": "Neglect"
+            "en": "Neglect",
+            "fr": "",
+            "ar": ""
           }
         },
         {
           "id": "abandonment",
           "display_text": {
-            "en": "Abandonment"
+            "en": "Abandonment",
+            "fr": "",
+            "ar": ""
           }
         },
         {
           "id": "sexual_abuse",
           "display_text": {
-            "en": "Sexual Abuse"
+            "en": "Sexual abuse",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": "physical_abuse",
+          "display_text": {
+            "en": "Physical abuse",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": "physical_violence",
+          "display_text": {
+            "en": "Physical violence",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": "exploitation",
+          "display_text": {
+            "en": "Exploitation",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": "unaccompanied",
+          "display_text": {
+            "en": "Unaccompanied",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": "separated",
+          "display_text": {
+            "en": "Separated",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": "trafficking",
+          "display_text": {
+            "en": "Trafficking",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": "child_marriage",
+          "display_text": {
+            "en": "Child marriage",
+            "fr": "",
+            "ar": ""
+          }
+        }
+      ]
+    },
+    "3": {
+      "id": 3,
+      "unique_id": "lookup-gender",
+      "name": {
+        "en": "Gender",
+        "fr": "",
+        "ar": ""
+      },
+      "locked": true,
+      "values": [
+        {
+          "id": "male",
+          "display_text": {
+            "en": "Male",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": "female",
+          "display_text": {
+            "en": "Female",
+            "fr": "",
+            "ar": ""
+          }
+        }
+      ]
+    },
+    "4": {
+      "id": 4,
+      "unique_id": "lookup-service-type",
+      "name": {
+        "en": "Service Type",
+        "fr": "",
+        "ar": ""
+      },
+      "locked": true,
+      "values": [
+        {
+          "id": "safehouse_service",
+          "display_text": {
+            "en": "Safehouse service",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": "health_medical_service",
+          "display_text": {
+            "en": "Health medical service",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": "psychosocial_service",
+          "display_text": {
+            "en": "Psychosocial service",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": "police_other_service",
+          "display_text": {
+            "en": "Police other service",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": "education_service",
+          "display_text": {
+            "en": "Education service",
+            "fr": "",
+            "ar": ""
+          }
+        }
+      ]
+    },
+    "5": {
+      "id": 5,
+      "unique_id": "lookup-registry-type",
+      "name": {
+        "en": "Registry Type",
+        "fr": "",
+        "ar": ""
+      },
+      "locked": false,
+      "values": [
+        {
+          "id": "farmer",
+          "display_text": {
+            "en": "Farmer",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": "foster_care",
+          "display_text": {
+            "en": "Foster care",
+            "fr": "",
+            "ar": ""
+          }
+        },
+        {
+          "id": "individual",
+          "display_text": {
+            "en": "Individual",
+            "fr": "",
+            "ar": ""
           }
         }
       ]
@@ -226,31 +3023,569 @@
       "id": 1,
       "code": "SL",
       "type": "country",
-      "name": {
-        "en": "Sierra Leone"
+      "hierarchy": [
+        "SL"
+      ],
+      "placename": {
+        "en": "Sierra Leone",
+        "fr": "",
+        "ar": ""
       },
-      "admin_level": 0,
-      "hierarchy_path": "SL"
+      "disabled": false
     },
     "2": {
       "id": 2,
       "code": "SL01",
       "type": "province",
-      "name": {
-        "en": "Southern Province"
+      "hierarchy": [
+        "SL",
+        "SL01"
+      ],
+      "placename": {
+        "en": "Southern Province",
+        "fr": "",
+        "ar": ""
       },
-      "admin_level": 1,
-      "hierarchy_path": "SL.SL01"
+      "disabled": false
     },
     "3": {
       "id": 3,
       "code": "SL0101",
       "type": "district",
-      "name": {
-        "en": "Bo"
+      "hierarchy": [
+        "SL",
+        "SL01",
+        "SL0101"
+      ],
+      "placename": {
+        "en": "Bo",
+        "fr": "",
+        "ar": ""
       },
-      "admin_level": 2,
-      "hierarchy_path": "SL.SL01.SL0101"
+      "disabled": false
+    },
+    "4": {
+      "id": 4,
+      "code": "SL0102",
+      "type": "district",
+      "hierarchy": [
+        "SL",
+        "SL01",
+        "SL0102"
+      ],
+      "placename": {
+        "en": "Pujehun",
+        "fr": "",
+        "ar": ""
+      },
+      "disabled": false
+    }
+  },
+  "agencies": {
+    "1": {
+      "id": 1,
+      "unique_id": "agency-unicef",
+      "agency_code": "UN",
+      "order": 1,
+      "name": {
+        "en": "UNICEF",
+        "fr": "",
+        "ar": ""
+      },
+      "description": {
+        "en": "",
+        "fr": "",
+        "ar": ""
+      },
+      "telephone": null,
+      "services": [
+        "safehouse_service",
+        "psychosocial_service"
+      ],
+      "logo_enabled": false,
+      "pdf_logo_option": false,
+      "terms_of_use_enabled": false,
+      "terms_of_use_uploaded_at": null,
+      "disabled": false,
+      "contact_email": null,
+      "contact_name": null,
+      "contact_phone": null,
+      "notes": null
+    },
+    "2": {
+      "id": 2,
+      "unique_id": "agency-moh",
+      "agency_code": "MOH",
+      "order": 2,
+      "name": {
+        "en": "Ministry of Health",
+        "fr": "",
+        "ar": ""
+      },
+      "description": {
+        "en": "",
+        "fr": "",
+        "ar": ""
+      },
+      "telephone": null,
+      "services": [
+        "health_medical_service"
+      ],
+      "logo_enabled": false,
+      "pdf_logo_option": false,
+      "terms_of_use_enabled": false,
+      "terms_of_use_uploaded_at": null,
+      "disabled": false,
+      "contact_email": null,
+      "contact_name": null,
+      "contact_phone": null,
+      "notes": null
+    }
+  },
+  "roles": {
+    "1": {
+      "id": 1,
+      "unique_id": "role-superuser",
+      "name": "Superuser",
+      "description": null,
+      "group_permission": "all",
+      "referral_authorization": false,
+      "referral": false,
+      "transfer": false,
+      "disabled": false,
+      "is_manager": true,
+      "reporting_location_level": null,
+      "module_unique_ids": [
+        "primeromodule-cp"
+      ],
+      "form_section_read_write": {
+        "basic_identity": "rw",
+        "protection_concerns": "rw",
+        "services": "rw"
+      },
+      "permissions": {
+        "case": [
+          "manage"
+        ],
+        "incident": [
+          "manage"
+        ],
+        "user": [
+          "manage"
+        ],
+        "agency": [
+          "manage"
+        ],
+        "webhook": [
+          "manage"
+        ]
+      }
+    },
+    "2": {
+      "id": 2,
+      "unique_id": "role-cp-case-worker",
+      "name": "CP Case Worker",
+      "description": null,
+      "group_permission": "self",
+      "referral_authorization": false,
+      "referral": true,
+      "transfer": true,
+      "disabled": false,
+      "is_manager": false,
+      "reporting_location_level": null,
+      "module_unique_ids": [
+        "primeromodule-cp"
+      ],
+      "form_section_read_write": {
+        "basic_identity": "rw",
+        "protection_concerns": "rw",
+        "services": "rw"
+      },
+      "permissions": {
+        "case": [
+          "read",
+          "create",
+          "write",
+          "flag",
+          "referral",
+          "transfer",
+          "receive_referral",
+          "receive_transfer"
+        ],
+        "incident": [
+          "read",
+          "create",
+          "write"
+        ]
+      }
+    },
+    "3": {
+      "id": 3,
+      "unique_id": "role-cp-service-provider",
+      "name": "CP Service Provider",
+      "description": null,
+      "group_permission": "self",
+      "referral_authorization": true,
+      "referral": true,
+      "transfer": false,
+      "disabled": false,
+      "is_manager": false,
+      "reporting_location_level": null,
+      "module_unique_ids": [
+        "primeromodule-cp"
+      ],
+      "form_section_read_write": {
+        "basic_identity": "rw",
+        "protection_concerns": "rw",
+        "services": "rw"
+      },
+      "permissions": {
+        "case": [
+          "read",
+          "receive_referral"
+        ]
+      }
+    }
+  },
+  "user_groups": {
+    "1": {
+      "id": 1,
+      "unique_id": "usergroup-primero-cp",
+      "name": "Primero CP",
+      "disabled": false,
+      "description": "Child protection teams",
+      "core_resource": true,
+      "agency_unique_ids": [
+        "agency-unicef",
+        "agency-moh"
+      ]
+    }
+  },
+  "users": {
+    "1": {
+      "id": 1,
+      "user_name": "primero",
+      "full_name": "System Administrator",
+      "code": "U1",
+      "email": "primero@example.org",
+      "phone": null,
+      "position": "Case management",
+      "agency_id": 1,
+      "agency_office": null,
+      "location": "SL01",
+      "services": [],
+      "locale": "en",
+      "time_zone": "UTC",
+      "role_unique_id": "role-superuser",
+      "user_group_unique_ids": [
+        "usergroup-primero-cp"
+      ],
+      "send_mail": false,
+      "disabled": false,
+      "self_registered": false,
+      "unverified": false,
+      "duplicate": false,
+      "created_at": "2023-11-01T08:00:00.000Z",
+      "updated_at": "2023-11-01T08:00:00.000Z"
+    },
+    "2": {
+      "id": 2,
+      "user_name": "caseworker1",
+      "full_name": "Fatu Bangura",
+      "code": "U2",
+      "email": "caseworker1@example.org",
+      "phone": null,
+      "position": "Case management",
+      "agency_id": 1,
+      "agency_office": null,
+      "location": "SL01",
+      "services": [],
+      "locale": "en",
+      "time_zone": "UTC",
+      "role_unique_id": "role-cp-case-worker",
+      "user_group_unique_ids": [
+        "usergroup-primero-cp"
+      ],
+      "send_mail": false,
+      "disabled": false,
+      "self_registered": false,
+      "unverified": false,
+      "duplicate": false,
+      "created_at": "2023-11-01T08:00:00.000Z",
+      "updated_at": "2023-11-01T08:00:00.000Z"
+    },
+    "3": {
+      "id": 3,
+      "user_name": "caseworker2",
+      "full_name": "Joseph Conteh",
+      "code": "U3",
+      "email": "caseworker2@example.org",
+      "phone": null,
+      "position": "Case management",
+      "agency_id": 1,
+      "agency_office": null,
+      "location": "SL01",
+      "services": [],
+      "locale": "en",
+      "time_zone": "UTC",
+      "role_unique_id": "role-cp-case-worker",
+      "user_group_unique_ids": [
+        "usergroup-primero-cp"
+      ],
+      "send_mail": false,
+      "disabled": false,
+      "self_registered": false,
+      "unverified": false,
+      "duplicate": false,
+      "created_at": "2023-11-01T08:00:00.000Z",
+      "updated_at": "2023-11-01T08:00:00.000Z"
+    },
+    "4": {
+      "id": 4,
+      "user_name": "social_worker2",
+      "full_name": "Hawa Koroma",
+      "code": "U4",
+      "email": "social_worker2@example.org",
+      "phone": null,
+      "position": "Case management",
+      "agency_id": 2,
+      "agency_office": null,
+      "location": "SL01",
+      "services": [
+        "psychosocial_service"
+      ],
+      "locale": "en",
+      "time_zone": "UTC",
+      "role_unique_id": "role-cp-case-worker",
+      "user_group_unique_ids": [
+        "usergroup-primero-cp"
+      ],
+      "send_mail": false,
+      "disabled": false,
+      "self_registered": false,
+      "unverified": false,
+      "duplicate": false,
+      "created_at": "2023-11-01T08:00:00.000Z",
+      "updated_at": "2023-11-01T08:00:00.000Z"
+    },
+    "5": {
+      "id": 5,
+      "user_name": "health_worker1",
+      "full_name": "Abu Turay",
+      "code": "U5",
+      "email": "health_worker1@example.org",
+      "phone": null,
+      "position": "Case management",
+      "agency_id": 2,
+      "agency_office": null,
+      "location": "SL01",
+      "services": [
+        "health_medical_service"
+      ],
+      "locale": "en",
+      "time_zone": "UTC",
+      "role_unique_id": "role-cp-service-provider",
+      "user_group_unique_ids": [
+        "usergroup-primero-cp"
+      ],
+      "send_mail": false,
+      "disabled": false,
+      "self_registered": false,
+      "unverified": false,
+      "duplicate": false,
+      "created_at": "2023-11-01T08:00:00.000Z",
+      "updated_at": "2023-11-01T08:00:00.000Z"
+    },
+    "6": {
+      "id": 6,
+      "user_name": "primero_cp",
+      "full_name": "CP Manager",
+      "code": "U6",
+      "email": "primero_cp@example.org",
+      "phone": null,
+      "position": "Case management",
+      "agency_id": 1,
+      "agency_office": null,
+      "location": "SL01",
+      "services": [
+        "safehouse_service"
+      ],
+      "locale": "en",
+      "time_zone": "UTC",
+      "role_unique_id": "role-cp-case-worker",
+      "user_group_unique_ids": [
+        "usergroup-primero-cp"
+      ],
+      "send_mail": false,
+      "disabled": false,
+      "self_registered": false,
+      "unverified": false,
+      "duplicate": false,
+      "created_at": "2023-11-01T08:00:00.000Z",
+      "updated_at": "2023-11-01T08:00:00.000Z"
+    }
+  },
+  "primero_modules": {
+    "1": {
+      "id": 1,
+      "unique_id": "primeromodule-cp",
+      "name": "CP",
+      "description": "Child Protection",
+      "associated_record_types": [
+        "case",
+        "incident",
+        "tracing_request",
+        "registry_record",
+        "family"
+      ],
+      "form_section_unique_ids": [
+        "basic_identity",
+        "protection_concerns",
+        "services"
+      ],
+      "creation_field_map": null,
+      "field_map": {
+        "fields": [
+          {
+            "source": "age",
+            "target": "age"
+          },
+          {
+            "source": "sex",
+            "target": "sex"
+          }
+        ],
+        "map_to": "primeromodule-cp"
+      },
+      "module_options": {
+        "workflow_status_indicator": true
+      }
+    }
+  },
+  "webhooks": {
+    "c0b8f5e2-7d31-4a69-9e0c-6f2d4b8a1e73": {
+      "id": "c0b8f5e2-7d31-4a69-9e0c-6f2d4b8a1e73",
+      "events": [
+        "case.update"
+      ],
+      "url": "https://app.openfn.org/i/00000000-0000-4000-8000-000000000000",
+      "role_unique_id": "role-superuser",
+      "metadata": {}
+    }
+  },
+  "reports": {
+    "1": {
+      "id": 1,
+      "name": {
+        "en": "Cases by sex and risk level",
+        "fr": "",
+        "ar": ""
+      },
+      "description": {
+        "en": "Open cases",
+        "fr": "",
+        "ar": ""
+      },
+      "graph": true,
+      "graph_type": "bar",
+      "exclude_empty_rows": false,
+      "record_type": "case",
+      "module_id": "primeromodule-cp",
+      "group_dates_by": "date",
+      "group_ages": false,
+      "editable": true,
+      "disabled": false,
+      "filters": [
+        {
+          "attribute": "status",
+          "value": [
+            "open"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "name": "sex",
+          "display_name": {
+            "en": "Sex",
+            "fr": "",
+            "ar": ""
+          },
+          "position": {
+            "type": "horizontal",
+            "order": 0
+          }
+        },
+        {
+          "name": "risk_level",
+          "display_name": {
+            "en": "Risk level",
+            "fr": "",
+            "ar": ""
+          },
+          "position": {
+            "type": "vertical",
+            "order": 0
+          }
+        }
+      ]
+    }
+  },
+  "saved_searches": {
+    "1": {
+      "id": 1,
+      "name": "High risk girls",
+      "record_type": "cases",
+      "user_id": 1,
+      "filters": [
+        {
+          "name": "risk_level",
+          "value": [
+            "high"
+          ]
+        },
+        {
+          "name": "sex",
+          "value": [
+            "female"
+          ]
+        }
+      ]
+    }
+  },
+  "exports": {
+    "1": {
+      "id": 1,
+      "status": "job.status.complete",
+      "owned_by": "primero",
+      "started_on": "2024-04-30T18:00:00.000Z",
+      "completed_on": "2024-04-30T18:00:04.000Z",
+      "record_type": "case",
+      "export_format": "csv",
+      "file_name": "cases-april-2024",
+      "csv": "id,name,sex,age\na4d1f9c2-3b7e-4e18-9c2a-8f6b1d0e5a73,Jane Doe,female,12\n5e0b7d34-91ac-4f6e-8a27-3d9c6f1b2e48,Kofi Mensah,male,9\n"
+    }
+  },
+  "contact_information": {
+    "1": {
+      "id": 1,
+      "name": "Programme support desk",
+      "organization": "UNICEF",
+      "phone": "+23276000333",
+      "email": "support@example.org",
+      "location": "Freetown",
+      "position": "Support officer",
+      "other_information": null,
+      "support_forum": null
+    }
+  },
+  "codes_of_conduct": {
+    "1": {
+      "id": 1,
+      "title": "Code of conduct",
+      "content": "Keep every child's information confidential.",
+      "created_on": "2023-11-01T08:00:00.000Z",
+      "created_by": "primero"
     }
   }
 }

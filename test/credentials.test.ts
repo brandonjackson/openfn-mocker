@@ -98,7 +98,7 @@ describe('per-plugin credential spec', () => {
     expect(names('dhis2')).toEqual(['hostUrl', 'username', 'password']);
     expect(names('openmrs')).toEqual(['instanceUrl', 'username', 'password']);
     expect(names('kobotoolbox')).toEqual(['baseUrl', 'username', 'password', 'apiVersion']);
-    expect(names('primero')).toEqual(['url', 'user', 'password']);
+    expect(names('primero')).toEqual(['url', 'user', 'password', 'basicAuth']);
     expect(names('mailgun')).toEqual(['baseUrl', 'domain', 'apiKey']);
     expect(names('twilio')).toEqual(['baseUrl', 'accountSid', 'authToken']);
     expect(names('rapidpro')).toEqual(['host', 'token', 'apiVersion']);

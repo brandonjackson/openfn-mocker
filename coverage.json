@@ -3,8 +3,8 @@
   "totals": {
     "systems": 70,
     "specOperations": 25510,
-    "exercised": 1728,
-    "percent": 6.8
+    "exercised": 1896,
+    "percent": 7.4
   },
   "systems": [
     {
@@ -875,16 +875,16 @@
       "system": "primero",
       "adaptor": "primero",
       "specOperations": 224,
-      "exercised": 29,
-      "percent": 12.9,
-      "routes": 31,
-      "verified": 29,
+      "exercised": 197,
+      "percent": 87.9,
+      "routes": 197,
+      "verified": 197,
       "counts": {
-        "conforming": 29,
+        "conforming": 197,
         "deviating": 0,
         "unchecked": 0,
         "failing": 0,
-        "unexercised": 2
+        "unexercised": 0
       }
     },
     {
