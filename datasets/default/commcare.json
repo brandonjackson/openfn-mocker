@@ -3,121 +3,182 @@
     "case-0001": {
       "case_id": "case-0001",
       "case_type": "patient",
-      "date_opened": "2026-06-28T07:58:55.369Z",
-      "date_modified": "2026-07-03T07:58:55.369Z",
+      "date_opened": "2026-12-28T05:04:33.192Z",
+      "date_modified": "2027-01-02T05:04:33.192Z",
+      "server_date_modified": "2027-01-02T05:04:33.192Z",
+      "server_date_opened": "2026-12-28T05:04:33.192Z",
       "closed": false,
+      "date_closed": null,
       "owner_id": "owner-clinic-001",
       "user_id": "user-fieldworker-01",
-      "server_date_modified": "2026-07-03T07:58:55.369Z",
+      "opened_by": "user-fieldworker-01",
+      "closed_by": null,
       "indices": {},
-      "xform_ids": [],
+      "xform_ids": [
+        "form-0001"
+      ],
       "properties": {
-        "case_name": "Jane Doe",
-        "case_type": "patient",
-        "owner_id": "owner-clinic-001",
-        "external_id": null,
         "first_name": "Jane",
         "last_name": "Doe",
         "age": "28",
+        "dob": "1998-03-14",
         "village": "Ngelehun",
-        "dob": null,
-        "sex": "female"
+        "sex": "female",
+        "case_name": "Jane Doe",
+        "case_type": "patient",
+        "owner_id": "owner-clinic-001",
+        "external_id": "PAT-0001",
+        "date_opened": "2026-12-28T05:04:33.192Z"
       }
     },
     "case-0002": {
       "case_id": "case-0002",
       "case_type": "patient",
-      "date_opened": "2026-06-29T07:58:55.369Z",
-      "date_modified": "2026-07-03T07:58:55.369Z",
+      "date_opened": "2026-12-29T05:04:33.192Z",
+      "date_modified": "2027-01-02T05:04:33.192Z",
+      "server_date_modified": "2027-01-02T05:04:33.192Z",
+      "server_date_opened": "2026-12-29T05:04:33.192Z",
       "closed": false,
+      "date_closed": null,
       "owner_id": "owner-clinic-001",
       "user_id": "user-fieldworker-01",
-      "server_date_modified": "2026-07-03T07:58:55.369Z",
+      "opened_by": "user-fieldworker-01",
+      "closed_by": null,
       "indices": {},
-      "xform_ids": [],
+      "xform_ids": [
+        "form-0002"
+      ],
       "properties": {
-        "case_name": "John Smith",
-        "case_type": "patient",
-        "owner_id": "owner-clinic-001",
-        "external_id": null,
         "first_name": "John",
         "last_name": "Smith",
         "age": "45",
+        "dob": "1981-07-02",
         "village": "Bombali",
-        "dob": null,
-        "sex": "male"
+        "sex": "male",
+        "case_name": "John Smith",
+        "case_type": "patient",
+        "owner_id": "owner-clinic-001",
+        "external_id": "PAT-0002",
+        "date_opened": "2026-12-29T05:04:33.192Z"
       }
     },
     "case-0003": {
       "case_id": "case-0003",
       "case_type": "patient",
-      "date_opened": "2026-06-30T07:58:55.369Z",
-      "date_modified": "2026-07-03T07:58:55.369Z",
+      "date_opened": "2026-12-30T05:04:33.192Z",
+      "date_modified": "2027-01-02T05:04:33.192Z",
+      "server_date_modified": "2027-01-02T05:04:33.192Z",
+      "server_date_opened": "2026-12-30T05:04:33.192Z",
       "closed": false,
+      "date_closed": null,
       "owner_id": "owner-clinic-002",
       "user_id": "user-fieldworker-01",
-      "server_date_modified": "2026-07-03T07:58:55.369Z",
+      "opened_by": "user-fieldworker-01",
+      "closed_by": null,
       "indices": {},
-      "xform_ids": [],
+      "xform_ids": [
+        "form-0003"
+      ],
       "properties": {
-        "case_name": "Amina Kamara",
-        "case_type": "patient",
-        "owner_id": "owner-clinic-002",
-        "external_id": null,
         "first_name": "Amina",
         "last_name": "Kamara",
         "age": "33",
+        "dob": "1993-11-20",
         "village": "Ngelehun",
-        "dob": null,
-        "sex": "female"
+        "sex": "female",
+        "case_name": "Amina Kamara",
+        "case_type": "patient",
+        "owner_id": "owner-clinic-002",
+        "external_id": "PAT-0003",
+        "date_opened": "2026-12-30T05:04:33.192Z"
       }
     },
     "case-0004": {
       "case_id": "case-0004",
       "case_type": "patient",
-      "date_opened": "2026-07-01T07:58:55.369Z",
-      "date_modified": "2026-07-03T07:58:55.369Z",
+      "date_opened": "2026-12-31T05:04:33.192Z",
+      "date_modified": "2027-01-02T05:04:33.192Z",
+      "server_date_modified": "2027-01-02T05:04:33.192Z",
+      "server_date_opened": "2026-12-31T05:04:33.192Z",
       "closed": false,
+      "date_closed": null,
       "owner_id": "owner-clinic-002",
       "user_id": "user-fieldworker-01",
-      "server_date_modified": "2026-07-03T07:58:55.369Z",
+      "opened_by": "user-fieldworker-01",
+      "closed_by": null,
       "indices": {},
       "xform_ids": [],
       "properties": {
-        "case_name": "Ibrahim Sesay",
-        "case_type": "patient",
-        "owner_id": "owner-clinic-002",
-        "external_id": null,
         "first_name": "Ibrahim",
         "last_name": "Sesay",
         "age": "9",
+        "dob": "2017-05-09",
         "village": "Makeni",
-        "dob": null,
-        "sex": "male"
+        "sex": "male",
+        "case_name": "Ibrahim Sesay",
+        "case_type": "patient",
+        "owner_id": "owner-clinic-002",
+        "external_id": "PAT-0004",
+        "date_opened": "2026-12-31T05:04:33.192Z"
       }
     },
     "case-0005": {
       "case_id": "case-0005",
       "case_type": "patient",
-      "date_opened": "2026-07-02T07:58:55.369Z",
-      "date_modified": "2026-07-03T07:58:55.369Z",
+      "date_opened": "2027-01-01T05:04:33.192Z",
+      "date_modified": "2027-01-02T05:04:33.192Z",
+      "server_date_modified": "2027-01-02T05:04:33.192Z",
+      "server_date_opened": "2027-01-01T05:04:33.192Z",
       "closed": false,
+      "date_closed": null,
       "owner_id": "owner-clinic-001",
       "user_id": "user-fieldworker-01",
-      "server_date_modified": "2026-07-03T07:58:55.369Z",
+      "opened_by": "user-fieldworker-01",
+      "closed_by": null,
       "indices": {},
       "xform_ids": [],
       "properties": {
-        "case_name": "Fatmata Conteh",
-        "case_type": "patient",
-        "owner_id": "owner-clinic-001",
-        "external_id": null,
         "first_name": "Fatmata",
         "last_name": "Conteh",
         "age": "52",
+        "dob": "1974-01-30",
         "village": "Bombali",
-        "dob": null,
-        "sex": "female"
+        "sex": "female",
+        "case_name": "Fatmata Conteh",
+        "case_type": "patient",
+        "owner_id": "owner-clinic-001",
+        "external_id": "PAT-0005",
+        "date_opened": "2027-01-01T05:04:33.192Z"
+      }
+    },
+    "case-0006": {
+      "case_id": "case-0006",
+      "case_type": "child",
+      "date_opened": "2027-01-01T17:04:33.192Z",
+      "date_modified": "2027-01-02T05:04:33.192Z",
+      "server_date_modified": "2027-01-02T05:04:33.192Z",
+      "server_date_opened": "2027-01-01T17:04:33.192Z",
+      "closed": false,
+      "date_closed": null,
+      "owner_id": "owner-clinic-001",
+      "user_id": "user-fieldworker-01",
+      "opened_by": "user-fieldworker-01",
+      "closed_by": null,
+      "indices": {
+        "parent": {
+          "case_id": "case-0001",
+          "case_type": "patient",
+          "relationship": "child"
+        }
+      },
+      "xform_ids": [],
+      "properties": {
+        "dob": "2026-10-11",
+        "case_name": "Baby Doe",
+        "case_type": "child",
+        "owner_id": "owner-clinic-001",
+        "external_id": "CHD-0001",
+        "date_opened": "2027-01-01T17:04:33.192Z"
       }
     }
   },
@@ -126,82 +187,236 @@
       "id": "form-0001",
       "domain": "test-project",
       "app_id": "app-001",
-      "received_on": "2026-07-03T04:58:55.369Z",
+      "build_id": "app-001-build-12",
+      "archived": false,
+      "attachments": {
+        "form.xml": {
+          "content_type": "text/xml",
+          "length": 1024,
+          "url": "https://www.commcarehq.org/a/test-project/api/form_attachment/v1/form-0001/form.xml"
+        }
+      },
       "form": {
+        "#type": "data",
         "@xmlns": "http://openrosa.org/formdesigner/PATIENT-REG-FORM",
         "@name": "Patient Registration",
+        "@version": "12",
+        "@uiVersion": "1",
         "patient_name": "Jane Doe",
         "patient_age": "28",
         "village": "Ngelehun",
+        "case": {
+          "@case_id": "case-0001",
+          "@user_id": "user-fieldworker-01",
+          "@xmlns": "http://commcarehq.org/case/transaction/v2",
+          "update": {
+            "age": "28",
+            "village": "Ngelehun"
+          }
+        },
         "meta": {
-          "instanceID": "uuid:form-0001",
+          "@xmlns": "http://openrosa.org/jr/xforms",
+          "instanceID": "form-0001",
           "userID": "user-fieldworker-01",
-          "deviceID": "commcare-mock",
-          "timeStart": "2026-07-03T04:58:55.369Z",
-          "timeEnd": "2026-07-03T04:58:55.369Z",
-          "appVersion": "CommCare Mock 2.53"
+          "username": "fieldworker01",
+          "deviceID": "commcare_358001070684648",
+          "timeStart": "2027-01-02T02:04:33.192Z",
+          "timeEnd": "2027-01-02T02:04:33.192Z",
+          "appVersion": "CommCare Android, version \"2.57.1\"(470000). App v12. CommCare Version 2.57. Build 470000",
+          "commcare_version": "2.57.1",
+          "app_build_version": 12,
+          "location": null
         }
       },
       "metadata": {
-        "instanceID": "uuid:form-0001",
+        "instanceID": "form-0001",
         "userID": "user-fieldworker-01",
-        "timeEnd": "2026-07-03T04:58:55.369Z",
-        "deviceID": "commcare-mock"
-      }
+        "username": "fieldworker01",
+        "deviceID": "commcare_358001070684648",
+        "timeStart": "2027-01-02T02:04:33.192Z",
+        "timeEnd": "2027-01-02T02:04:33.192Z",
+        "appVersion": "CommCare Android, version \"2.57.1\"(470000). App v12. CommCare Version 2.57. Build 470000",
+        "commcare_version": "2.57.1",
+        "app_build_version": 12,
+        "location": null
+      },
+      "initial_processing_complete": true,
+      "is_phone_submission": true,
+      "problem": null,
+      "received_on": "2027-01-02T02:04:33.192Z",
+      "server_modified_on": "2027-01-02T02:04:33.192Z",
+      "edited_on": null,
+      "edited_by_user_id": null,
+      "indexed_on": "2027-01-02T02:04:33.192Z",
+      "submit_ip": "192.0.2.10",
+      "type": "data",
+      "uiversion": "1",
+      "version": "12",
+      "resource_uri": ""
     },
     "form-0002": {
       "id": "form-0002",
       "domain": "test-project",
       "app_id": "app-001",
-      "received_on": "2026-07-03T05:58:55.369Z",
+      "build_id": "app-001-build-12",
+      "archived": false,
+      "attachments": {
+        "form.xml": {
+          "content_type": "text/xml",
+          "length": 1024,
+          "url": "https://www.commcarehq.org/a/test-project/api/form_attachment/v1/form-0002/form.xml"
+        }
+      },
       "form": {
+        "#type": "data",
         "@xmlns": "http://openrosa.org/formdesigner/PATIENT-REG-FORM",
         "@name": "Patient Registration",
+        "@version": "12",
+        "@uiVersion": "1",
         "patient_name": "John Smith",
         "patient_age": "45",
         "village": "Bombali",
+        "case": {
+          "@case_id": "case-0002",
+          "@user_id": "user-fieldworker-01",
+          "@xmlns": "http://commcarehq.org/case/transaction/v2",
+          "update": {
+            "age": "45",
+            "village": "Bombali"
+          }
+        },
         "meta": {
-          "instanceID": "uuid:form-0002",
+          "@xmlns": "http://openrosa.org/jr/xforms",
+          "instanceID": "form-0002",
           "userID": "user-fieldworker-01",
-          "deviceID": "commcare-mock",
-          "timeStart": "2026-07-03T05:58:55.369Z",
-          "timeEnd": "2026-07-03T05:58:55.369Z",
-          "appVersion": "CommCare Mock 2.53"
+          "username": "fieldworker01",
+          "deviceID": "commcare_358001070684648",
+          "timeStart": "2027-01-02T03:04:33.192Z",
+          "timeEnd": "2027-01-02T03:04:33.192Z",
+          "appVersion": "CommCare Android, version \"2.57.1\"(470000). App v12. CommCare Version 2.57. Build 470000",
+          "commcare_version": "2.57.1",
+          "app_build_version": 12,
+          "location": null
         }
       },
       "metadata": {
-        "instanceID": "uuid:form-0002",
+        "instanceID": "form-0002",
         "userID": "user-fieldworker-01",
-        "timeEnd": "2026-07-03T05:58:55.369Z",
-        "deviceID": "commcare-mock"
-      }
+        "username": "fieldworker01",
+        "deviceID": "commcare_358001070684648",
+        "timeStart": "2027-01-02T03:04:33.192Z",
+        "timeEnd": "2027-01-02T03:04:33.192Z",
+        "appVersion": "CommCare Android, version \"2.57.1\"(470000). App v12. CommCare Version 2.57. Build 470000",
+        "commcare_version": "2.57.1",
+        "app_build_version": 12,
+        "location": null
+      },
+      "initial_processing_complete": true,
+      "is_phone_submission": true,
+      "problem": null,
+      "received_on": "2027-01-02T03:04:33.192Z",
+      "server_modified_on": "2027-01-02T03:04:33.192Z",
+      "edited_on": null,
+      "edited_by_user_id": null,
+      "indexed_on": "2027-01-02T03:04:33.192Z",
+      "submit_ip": "192.0.2.10",
+      "type": "data",
+      "uiversion": "1",
+      "version": "12",
+      "resource_uri": ""
     },
     "form-0003": {
       "id": "form-0003",
       "domain": "test-project",
       "app_id": "app-001",
-      "received_on": "2026-07-03T06:58:55.369Z",
+      "build_id": "app-001-build-12",
+      "archived": false,
+      "attachments": {
+        "form.xml": {
+          "content_type": "text/xml",
+          "length": 1024,
+          "url": "https://www.commcarehq.org/a/test-project/api/form_attachment/v1/form-0003/form.xml"
+        }
+      },
       "form": {
+        "#type": "data",
         "@xmlns": "http://openrosa.org/formdesigner/PATIENT-REG-FORM",
         "@name": "Patient Registration",
+        "@version": "12",
+        "@uiVersion": "1",
         "patient_name": "Amina Kamara",
         "patient_age": "33",
         "village": "Ngelehun",
+        "case": {
+          "@case_id": "case-0003",
+          "@user_id": "user-fieldworker-01",
+          "@xmlns": "http://commcarehq.org/case/transaction/v2",
+          "update": {
+            "age": "33",
+            "village": "Ngelehun"
+          }
+        },
         "meta": {
-          "instanceID": "uuid:form-0003",
+          "@xmlns": "http://openrosa.org/jr/xforms",
+          "instanceID": "form-0003",
           "userID": "user-fieldworker-01",
-          "deviceID": "commcare-mock",
-          "timeStart": "2026-07-03T06:58:55.369Z",
-          "timeEnd": "2026-07-03T06:58:55.369Z",
-          "appVersion": "CommCare Mock 2.53"
+          "username": "fieldworker01",
+          "deviceID": "commcare_358001070684648",
+          "timeStart": "2027-01-02T04:04:33.192Z",
+          "timeEnd": "2027-01-02T04:04:33.192Z",
+          "appVersion": "CommCare Android, version \"2.57.1\"(470000). App v12. CommCare Version 2.57. Build 470000",
+          "commcare_version": "2.57.1",
+          "app_build_version": 12,
+          "location": null
         }
       },
       "metadata": {
-        "instanceID": "uuid:form-0003",
+        "instanceID": "form-0003",
         "userID": "user-fieldworker-01",
-        "timeEnd": "2026-07-03T06:58:55.369Z",
-        "deviceID": "commcare-mock"
-      }
+        "username": "fieldworker01",
+        "deviceID": "commcare_358001070684648",
+        "timeStart": "2027-01-02T04:04:33.192Z",
+        "timeEnd": "2027-01-02T04:04:33.192Z",
+        "appVersion": "CommCare Android, version \"2.57.1\"(470000). App v12. CommCare Version 2.57. Build 470000",
+        "commcare_version": "2.57.1",
+        "app_build_version": 12,
+        "location": null
+      },
+      "initial_processing_complete": true,
+      "is_phone_submission": true,
+      "problem": null,
+      "received_on": "2027-01-02T04:04:33.192Z",
+      "server_modified_on": "2027-01-02T04:04:33.192Z",
+      "edited_on": null,
+      "edited_by_user_id": null,
+      "indexed_on": "2027-01-02T04:04:33.192Z",
+      "submit_ip": "192.0.2.10",
+      "type": "data",
+      "uiversion": "1",
+      "version": "12",
+      "resource_uri": ""
+    }
+  },
+  "mobile_roles": {
+    "CHW": {
+      "name": "CHW"
+    },
+    "Supervisor": {
+      "name": "Supervisor"
+    }
+  },
+  "web_roles": {
+    "Admin": {
+      "name": "Admin"
+    },
+    "App Editor": {
+      "name": "App Editor"
+    },
+    "Field Implementer": {
+      "name": "Field Implementer"
+    },
+    "Read Only": {
+      "name": "Read Only"
     }
   },
   "user": {
@@ -210,59 +425,676 @@
       "username": "fieldworker01@test-project.commcarehq.org",
       "first_name": "Field",
       "last_name": "Worker",
-      "email": "fieldworker01@test-project.commcarehq.org",
-      "groups": [],
-      "phone_numbers": [],
-      "user_data": {},
-      "resource_uri": "/a/test-project/api/v0.5/user/user-fieldworker-01/"
+      "email": "fieldworker01@example.org",
+      "language": "en",
+      "role": "CHW",
+      "phone_numbers": [
+        "23276000001"
+      ],
+      "user_data": {
+        "cadre": "community"
+      },
+      "locations": [
+        "loc-001"
+      ],
+      "primary_location": "loc-001",
+      "is_active": true
     },
     "user-clinic-02": {
       "id": "user-clinic-02",
       "username": "clinic02@test-project.commcarehq.org",
       "first_name": "Clinic",
       "last_name": "Nurse",
-      "email": "clinic02@test-project.commcarehq.org",
-      "groups": [],
+      "email": "clinic02@example.org",
+      "language": "en",
+      "role": "Supervisor",
       "phone_numbers": [],
+      "user_data": {
+        "cadre": "facility"
+      },
+      "locations": [
+        "loc-002"
+      ],
+      "primary_location": "loc-002",
+      "is_active": true
+    },
+    "user-retired-03": {
+      "id": "user-retired-03",
+      "username": "retired03@test-project.commcarehq.org",
+      "first_name": "Retired",
+      "last_name": "Worker",
+      "email": "retired03@example.org",
+      "language": "en",
+      "role": "CHW",
+      "phone_numbers": [],
+      "user_data": {
+        "cadre": "community"
+      },
+      "locations": [],
+      "primary_location": null,
+      "is_active": false
+    }
+  },
+  "web_user": {
+    "web-admin-01": {
+      "id": "web-admin-01",
+      "username": "admin@example.com",
+      "email": "admin@example.com",
+      "first_name": "Ada",
+      "last_name": "Admin",
+      "role": "Admin",
+      "phone_numbers": [],
+      "primary_location_id": "",
+      "assigned_location_ids": [],
+      "profile": "",
       "user_data": {},
-      "resource_uri": "/a/test-project/api/v0.5/user/user-clinic-02/"
+      "tableau_role": null,
+      "tableau_groups": [],
+      "is_active_in_domain": true
+    },
+    "web-manager-02": {
+      "id": "web-manager-02",
+      "username": "manager@example.com",
+      "email": "manager@example.com",
+      "first_name": "Mohamed",
+      "last_name": "Manager",
+      "role": "Field Implementer",
+      "phone_numbers": [],
+      "primary_location_id": "loc-002",
+      "assigned_location_ids": [
+        "loc-002"
+      ],
+      "profile": "",
+      "user_data": {},
+      "tableau_role": null,
+      "tableau_groups": [],
+      "is_active_in_domain": true
     }
   },
   "application": {
     "app-001": {
       "id": "app-001",
       "name": "Patient Registration App",
-      "version": 12,
+      "version": 13,
+      "is_released": false,
+      "built_on": null,
+      "build_comment": null,
+      "built_from_app_id": null,
       "modules": [
         {
+          "name": {
+            "en": "Patients"
+          },
           "case_type": "patient",
+          "case_properties": [
+            "age",
+            "dob",
+            "first_name",
+            "last_name",
+            "name",
+            "sex",
+            "village"
+          ],
+          "unique_id": "module-patients",
           "forms": [
             {
+              "xmlns": "http://openrosa.org/formdesigner/PATIENT-REG-FORM",
               "name": {
                 "en": "Patient Registration"
               },
-              "xmlns": "http://openrosa.org/formdesigner/PATIENT-REG-FORM"
+              "questions": [
+                {
+                  "label": "Name",
+                  "tag": "input",
+                  "value": "/data/patient_name",
+                  "repeat": null,
+                  "group": null,
+                  "type": "Text",
+                  "relevant": null,
+                  "required": true,
+                  "comment": null,
+                  "translations": {
+                    "en": "Name"
+                  }
+                },
+                {
+                  "label": "Age",
+                  "tag": "input",
+                  "value": "/data/patient_age",
+                  "repeat": null,
+                  "group": null,
+                  "type": "Int",
+                  "relevant": null,
+                  "required": false,
+                  "comment": null,
+                  "translations": {
+                    "en": "Age"
+                  }
+                },
+                {
+                  "label": "Village",
+                  "tag": "input",
+                  "value": "/data/village",
+                  "repeat": null,
+                  "group": null,
+                  "type": "Select",
+                  "relevant": null,
+                  "required": false,
+                  "comment": null,
+                  "translations": {
+                    "en": "Village"
+                  }
+                }
+              ],
+              "unique_id": "form-registration"
             }
           ]
         }
       ],
-      "resource_uri": "/a/test-project/api/v0.5/application/app-001/"
+      "versions": [
+        {
+          "id": "app-001-build-12",
+          "built_on": "2026-12-13T05:04:33.192Z",
+          "build_comment": "Village list updated",
+          "is_released": true,
+          "version": 12
+        },
+        {
+          "id": "app-001-build-11",
+          "built_on": "2026-11-18T05:04:33.192Z",
+          "build_comment": null,
+          "is_released": false,
+          "version": 11
+        }
+      ],
+      "resource_uri": ""
+    }
+  },
+  "location_type": {
+    "1": {
+      "id": 1,
+      "domain": "test-project",
+      "name": "District",
+      "code": "district",
+      "parent_type": null,
+      "administrative": true,
+      "shares_cases": false,
+      "view_descendants": true
+    },
+    "2": {
+      "id": 2,
+      "domain": "test-project",
+      "name": "Facility",
+      "code": "facility",
+      "parent_type": 1,
+      "administrative": false,
+      "shares_cases": true,
+      "view_descendants": false
     }
   },
   "location": {
-    "loc-001": {
-      "location_id": "loc-001",
-      "name": "Ngelehun CHC",
-      "site_code": "ngelehun",
-      "location_type": "facility",
-      "resource_uri": "/a/test-project/api/v0.5/location/loc-001/"
-    },
     "loc-002": {
+      "id": 1,
+      "domain": "test-project",
       "location_id": "loc-002",
       "name": "Bo District",
       "site_code": "bo",
-      "location_type": "district",
-      "resource_uri": "/a/test-project/api/v0.5/location/loc-002/"
+      "external_id": null,
+      "created_at": "2026-12-03T05:04:33.000000",
+      "last_modified": "2026-12-03T05:04:33.000000",
+      "latitude": "7.9640000000",
+      "longitude": "-11.7380000000",
+      "location_data": {
+        "population": "575478"
+      },
+      "location_type_id": 1,
+      "parent_location_id": ""
+    },
+    "loc-001": {
+      "id": 2,
+      "domain": "test-project",
+      "location_id": "loc-001",
+      "name": "Ngelehun CHC",
+      "site_code": "ngelehun",
+      "external_id": null,
+      "created_at": "2026-12-03T05:04:33.000000",
+      "last_modified": "2026-12-03T05:04:33.000000",
+      "latitude": "8.1040000000",
+      "longitude": "-11.5220000000",
+      "location_data": {
+        "facility_level": "CHC"
+      },
+      "location_type_id": 2,
+      "parent_location_id": "loc-002"
+    },
+    "loc-003": {
+      "id": 3,
+      "domain": "test-project",
+      "location_id": "loc-003",
+      "name": "Bo Government Hospital",
+      "site_code": "bo_gh",
+      "external_id": null,
+      "created_at": "2026-12-03T05:04:33.000000",
+      "last_modified": "2026-12-03T05:04:33.000000",
+      "latitude": null,
+      "longitude": null,
+      "location_data": {
+        "facility_level": "Hospital"
+      },
+      "location_type_id": 2,
+      "parent_location_id": "loc-002"
+    }
+  },
+  "group": {
+    "group-0001": {
+      "id": "group-0001",
+      "domain": "test-project",
+      "name": "Ngelehun field team",
+      "case_sharing": true,
+      "reporting": true,
+      "metadata": {},
+      "users": [
+        "user-fieldworker-01",
+        "user-clinic-02"
+      ]
+    },
+    "group-0002": {
+      "id": "group-0002",
+      "domain": "test-project",
+      "name": "Bo supervisors",
+      "case_sharing": false,
+      "reporting": true,
+      "metadata": {
+        "region": "South"
+      },
+      "users": [
+        "user-clinic-02"
+      ]
+    }
+  },
+  "lookup_table": {
+    "bcf49791f7f04f09bd46262097e107f2": {
+      "id": "bcf49791f7f04f09bd46262097e107f2",
+      "tag": "facilities",
+      "is_global": true,
+      "fields": [
+        {
+          "field_name": "code",
+          "properties": []
+        },
+        {
+          "field_name": "name",
+          "properties": []
+        }
+      ],
+      "item_attributes": []
+    }
+  },
+  "lookup_table_item": {
+    "e8433b25e60c4e228b0c7a679af2847b": {
+      "id": "e8433b25e60c4e228b0c7a679af2847b",
+      "data_type_id": "bcf49791f7f04f09bd46262097e107f2",
+      "fields": {
+        "code": {
+          "field_list": [
+            {
+              "field_value": "NGL",
+              "properties": {}
+            }
+          ]
+        },
+        "name": {
+          "field_list": [
+            {
+              "field_value": "Ngelehun CHC",
+              "properties": {}
+            }
+          ]
+        }
+      },
+      "item_attributes": {},
+      "sort_key": 0
+    },
+    "a90f3c1d52b84e67b1c0d4e5f6a7b8c9": {
+      "id": "a90f3c1d52b84e67b1c0d4e5f6a7b8c9",
+      "data_type_id": "bcf49791f7f04f09bd46262097e107f2",
+      "fields": {
+        "code": {
+          "field_list": [
+            {
+              "field_value": "BGH",
+              "properties": {}
+            }
+          ]
+        },
+        "name": {
+          "field_list": [
+            {
+              "field_value": "Bo Government Hospital",
+              "properties": {}
+            }
+          ]
+        }
+      },
+      "item_attributes": {},
+      "sort_key": 1
+    }
+  },
+  "bulk_form_jobs": {
+    "5f0c3a9e2b7d4e1fa6c8d9b0e1f2a3b4": {
+      "id": "5f0c3a9e2b7d4e1fa6c8d9b0e1f2a3b4",
+      "domain": "test-project",
+      "action": "archive",
+      "status": "complete",
+      "requested_by": "admin@example.com",
+      "requested": 2,
+      "processed": 2,
+      "succeeded": 1,
+      "skipped": {
+        "not_found": [
+          "form-9999"
+        ]
+      },
+      "created_at": "2027-01-02T03:04:33.192Z",
+      "started_at": "2027-01-02T03:04:33.192Z",
+      "completed_at": "2027-01-02T03:04:33.192Z"
+    }
+  },
+  "reports": {
+    "report-abc": {
+      "id": "report-abc",
+      "title": "Patients by village",
+      "filters": [
+        {
+          "type": "dynamic_choice_list",
+          "datatype": "string",
+          "slug": "village"
+        }
+      ],
+      "columns": [
+        {
+          "column_id": "village",
+          "display": "Village",
+          "type": "field"
+        },
+        {
+          "column_id": "cases",
+          "display": "Patients",
+          "type": "field"
+        }
+      ]
+    }
+  },
+  "data_sources": {
+    "d1a7c0e94b5f4a0c8e2f6b3d5c9a1e70": {
+      "id": "d1a7c0e94b5f4a0c8e2f6b3d5c9a1e70",
+      "display_name": "Patients",
+      "configured_filter": {
+        "type": "boolean_expression",
+        "operator": "eq",
+        "expression": {
+          "type": "property_name",
+          "property_name": "type"
+        },
+        "property_value": "patient"
+      },
+      "configured_indicators": [
+        {
+          "type": "expression",
+          "column_id": "village",
+          "datatype": "string",
+          "display_name": "village",
+          "expression": {
+            "type": "property_name",
+            "property_name": "village"
+          }
+        },
+        {
+          "type": "expression",
+          "column_id": "age",
+          "datatype": "integer",
+          "display_name": "age",
+          "expression": {
+            "type": "property_name",
+            "property_name": "age"
+          }
+        },
+        {
+          "type": "expression",
+          "column_id": "sex",
+          "datatype": "string",
+          "display_name": "sex",
+          "expression": {
+            "type": "property_name",
+            "property_name": "sex"
+          }
+        }
+      ]
+    }
+  },
+  "exports": {
+    "export-patients": {
+      "id": "export-patients",
+      "name": "Patients",
+      "type": "case",
+      "case_type": "patient",
+      "xmlns": null,
+      "export_format": "csv",
+      "is_deidentified": false
+    },
+    "export-registrations": {
+      "id": "export-registrations",
+      "name": "Patient registrations",
+      "type": "form",
+      "case_type": null,
+      "xmlns": "http://openrosa.org/formdesigner/PATIENT-REG-FORM",
+      "export_format": "csv",
+      "is_deidentified": false
+    }
+  },
+  "messaging_events": {
+    "501": {
+      "id": 501,
+      "content_type": "sms",
+      "date": "2026-12-31T23:04:33",
+      "date_last_activity": "2026-12-31T23:04:33",
+      "case_id": "case-0001",
+      "domain": "test-project",
+      "error": null,
+      "form": null,
+      "messages": [
+        {
+          "message_id": 5010,
+          "date": "2026-12-31T23:04:33",
+          "date_modified": "2026-12-31T23:04:33",
+          "type": "sms",
+          "direction": "outgoing",
+          "content": "Your next clinic visit is tomorrow.",
+          "status": "sent",
+          "backend": "MOBILE_BACKEND_TEST",
+          "phone_number": "23276000101"
+        }
+      ],
+      "recipient": {
+        "recipient_id": "case-0001",
+        "type": "case",
+        "name": "Jane Doe"
+      },
+      "source": {
+        "source_id": "17",
+        "type": "conditional-alert",
+        "name": "Visit reminder"
+      },
+      "status": "completed"
+    },
+    "502": {
+      "id": 502,
+      "content_type": "sms",
+      "date": "2027-01-01T23:04:33",
+      "date_last_activity": "2027-01-01T23:04:33",
+      "case_id": "case-0003",
+      "domain": "test-project",
+      "error": null,
+      "form": null,
+      "messages": [
+        {
+          "message_id": 5020,
+          "date": "2027-01-01T23:04:33",
+          "date_modified": "2027-01-01T23:04:33",
+          "type": "sms",
+          "direction": "outgoing",
+          "content": "Your next clinic visit is tomorrow.",
+          "status": "error",
+          "backend": "MOBILE_BACKEND_TEST",
+          "phone_number": "23276000103",
+          "error_message": "Gateway error"
+        }
+      ],
+      "recipient": {
+        "recipient_id": "case-0003",
+        "type": "case",
+        "name": "Amina Kamara"
+      },
+      "source": {
+        "source_id": "17",
+        "type": "conditional-alert",
+        "name": "Visit reminder"
+      },
+      "status": "error"
+    },
+    "503": {
+      "id": 503,
+      "content_type": "sms",
+      "date": "2027-01-02T00:04:33",
+      "date_last_activity": "2027-01-02T00:04:33",
+      "case_id": "case-0005",
+      "domain": "test-project",
+      "error": null,
+      "form": null,
+      "messages": [
+        {
+          "message_id": 5030,
+          "date": "2027-01-02T00:04:33",
+          "date_modified": "2027-01-02T00:04:33",
+          "type": "sms",
+          "direction": "outgoing",
+          "content": "Your next clinic visit is tomorrow.",
+          "status": "sent",
+          "backend": "MOBILE_BACKEND_TEST",
+          "phone_number": "23276000105"
+        }
+      ],
+      "recipient": {
+        "recipient_id": "case-0005",
+        "type": "case",
+        "name": "Fatmata Conteh"
+      },
+      "source": {
+        "source_id": "17",
+        "type": "conditional-alert",
+        "name": "Visit reminder"
+      },
+      "status": "completed"
+    }
+  },
+  "device_logs": {
+    "1": {
+      "id": 1,
+      "xform_id": "form-log-0001",
+      "i": 0,
+      "msg": "Login of fieldworker01",
+      "type": "login",
+      "date": "2027-01-01T20:04:33.000000",
+      "server_date": "2027-01-02T04:04:33.000000",
+      "domain": "test-project",
+      "device_id": "commcare_358001070684648",
+      "android_version": "14",
+      "device_model": "TECNO KI5k",
+      "app_version": "CommCare Android, version \"2.57.1\"(470000)",
+      "username": "fieldworker01",
+      "user_id": "user-fieldworker-01",
+      "resource_uri": ""
+    },
+    "2": {
+      "id": 2,
+      "xform_id": "form-log-0001",
+      "i": 1,
+      "msg": "Purged 0 cases",
+      "type": "maintenance",
+      "date": "2027-01-01T21:04:33.000000",
+      "server_date": "2027-01-02T04:04:33.000000",
+      "domain": "test-project",
+      "device_id": "commcare_358001070684648",
+      "android_version": "14",
+      "device_model": "TECNO KI5k",
+      "app_version": "CommCare Android, version \"2.57.1\"(470000)",
+      "username": "fieldworker01",
+      "user_id": "user-fieldworker-01",
+      "resource_uri": ""
+    },
+    "3": {
+      "id": 3,
+      "xform_id": "form-log-0001",
+      "i": 2,
+      "msg": "User logged out",
+      "type": "user",
+      "date": "2027-01-01T22:04:33.000000",
+      "server_date": "2027-01-02T04:04:33.000000",
+      "domain": "test-project",
+      "device_id": "commcare_358001070684648",
+      "android_version": "14",
+      "device_model": "TECNO KI5k",
+      "app_version": "CommCare Android, version \"2.57.1\"(470000)",
+      "username": "fieldworker01",
+      "user_id": "user-fieldworker-01",
+      "resource_uri": ""
+    }
+  },
+  "action_times": {
+    "2027-01-01:admin@example.com": {
+      "user": "admin@example.com",
+      "user_id": "web-admin-01",
+      "local_date": "2027-01-01",
+      "UTC_start_time": "2027-01-01T08:05:12",
+      "UTC_end_time": "2027-01-01T16:41:03"
+    },
+    "2026-12-31:admin@example.com": {
+      "user": "admin@example.com",
+      "user_id": "web-admin-01",
+      "local_date": "2026-12-31",
+      "UTC_start_time": "2026-12-31T08:05:12",
+      "UTC_end_time": "2026-12-31T16:41:03"
+    },
+    "2026-12-31:manager@example.com": {
+      "user": "manager@example.com",
+      "user_id": "web-manager-02",
+      "local_date": "2026-12-31",
+      "UTC_start_time": "2026-12-31T08:05:12",
+      "UTC_end_time": "2026-12-31T16:41:03"
+    }
+  },
+  "uploads": {
+    "8c1d2f60-4f1e-4c55-9a55-0d6f7e1b2a90": {
+      "id": "8c1d2f60-4f1e-4c55-9a55-0d6f7e1b2a90",
+      "state": 2,
+      "progress": {
+        "percent": 100
+      },
+      "result": {
+        "match_count": 4,
+        "created_count": 1,
+        "num_chunks": 1,
+        "errors": []
+      }
+    }
+  },
+  "inbound_apis": {
+    "village-totals": {
+      "id": "village-totals",
+      "case_type": "village_total",
+      "list": "data",
+      "external_id": "village",
+      "case_name": "village"
     }
   }
 }
