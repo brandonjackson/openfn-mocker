@@ -16,8 +16,8 @@ getting better:
 1. **Mock coverage: spec operations exercised ÷ all spec operations.** The
    share of the adaptor's whole API (its `openapi.json` in openfn-api-specs)
    that the guide examples reach. This is the headline, and the number the
-   adaptors storybook shows for every adaptor. Today 1,896 of 25,510 across 70
-   systems (7.4%), and 0% for the ~35 adaptors with no mock at all.
+   adaptors storybook shows for every adaptor. Today 1,997 of 25,523 across 70
+   systems (7.8%), and 0% for the ~35 adaptors with no mock at all.
 2. **The yardstick: verified routes ÷ mock routes.** The quality guard. Raising
    coverage with routes that then fail the spec is not progress.
 

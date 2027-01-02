@@ -2,9 +2,9 @@
   "$comment": "Generated from src/systems/*/conformance.json by `pnpm test:conformance -- --update-baseline`; do not edit by hand. Mock coverage = spec operations the guide examples exercised / every operation in the adaptor's openapi.json.",
   "totals": {
     "systems": 70,
-    "specOperations": 25510,
-    "exercised": 1896,
-    "percent": 7.4
+    "specOperations": 25523,
+    "exercised": 1997,
+    "percent": 7.8
   },
   "systems": [
     {
@@ -138,13 +138,13 @@
     {
       "system": "commcare",
       "adaptor": "commcare",
-      "specOperations": 267,
-      "exercised": 33,
-      "percent": 12.4,
-      "routes": 27,
-      "verified": 27,
+      "specOperations": 268,
+      "exercised": 134,
+      "percent": 50,
+      "routes": 115,
+      "verified": 115,
       "counts": {
-        "conforming": 27,
+        "conforming": 115,
         "deviating": 0,
         "unchecked": 0,
         "failing": 0,
@@ -666,7 +666,7 @@
     {
       "system": "ocl",
       "adaptor": "ocl",
-      "specOperations": 1602,
+      "specOperations": 1614,
       "exercised": 27,
       "percent": 1.7,
       "routes": 27,

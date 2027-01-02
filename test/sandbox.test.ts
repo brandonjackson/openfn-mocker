@@ -340,7 +340,7 @@ describe('usage snippets (copied verbatim into OpenFn jobs)', () => {
   //
   // The only absolute URLs a snippet may legitimately contain are XML namespace
   // URIs used as *data* (e.g. an OpenRosa xmlns), never as a request target.
-  const NAMESPACE_HOSTS = new Set(['openrosa.org', 'www.w3.org']);
+  const NAMESPACE_HOSTS = new Set(['openrosa.org', 'commcarehq.org', 'www.w3.org']);
   const ABSOLUTE_URL = /https?:\/\/([^/\s'"`){}$]+)/g;
 
   it('never hand an adaptor an external absolute URL (BASE_URL_MISMATCH guard)', () => {

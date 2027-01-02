@@ -24,15 +24,18 @@ describe('commcare (v0.5 Data API, Tastypie envelope)', () => {
     const res = await app.inject({ method: 'GET', url: CASE_LIST });
     expect(res.statusCode).toBe(200);
     const body = res.json();
-    expect(body.meta).toMatchObject({ limit: 20, offset: 0, total_count: 5 });
+    expect(body.meta).toMatchObject({ limit: 20, offset: 0, total_count: 6 });
     expect(body.meta.next).toBeNull();
     expect(body.meta.previous).toBeNull();
     expect(Array.isArray(body.objects)).toBe(true);
-    expect(body.objects).toHaveLength(5);
+    expect(body.objects).toHaveLength(6);
     const first = body.objects[0];
     expect(first.case_id).toBe('case-0001');
-    expect(first.case_type).toBe('patient');
     expect(first.closed).toBe(false);
+    // Type, owner and external id are only under `properties`, as CommCare serves them.
+    expect(first).not.toHaveProperty('case_type');
+    expect(first).not.toHaveProperty('owner_id');
+    expect(first.properties).toMatchObject({ case_type: 'patient', owner_id: 'owner-clinic-001', external_id: 'PAT-0001' });
     expect(first.properties.first_name).toBe('Jane');
   });
 
@@ -43,7 +46,7 @@ describe('commcare (v0.5 Data API, Tastypie envelope)', () => {
       url: `${CASE_LIST}?owner_id=owner-clinic-002`,
     });
     const body = byOwner.json();
-    expect(body.objects.every((c: any) => c.owner_id === 'owner-clinic-002')).toBe(true);
+    expect(body.objects.every((c: any) => c.properties.owner_id === 'owner-clinic-002')).toBe(true);
     expect(body.objects.length).toBe(2);
 
     const byType = await app.inject({ method: 'GET', url: `${CASE_LIST}?type=nonexistent` });
@@ -56,9 +59,8 @@ describe('commcare (v0.5 Data API, Tastypie envelope)', () => {
     const res = await app.inject({ method: 'GET', url: `${CASE_LIST}?limit=2&offset=0` });
     const body = res.json();
     expect(body.objects).toHaveLength(2);
-    expect(body.meta.total_count).toBe(5);
-    expect(typeof body.meta.next).toBe('string');
-    expect(body.meta.next).toContain('offset=2');
+    expect(body.meta.total_count).toBe(6);
+    expect(body.meta.next).toBe('?limit=2&offset=2'); // a bare query string, as Tastypie builds it
     expect(body.meta.previous).toBeNull();
   });
 
@@ -70,6 +72,7 @@ describe('commcare (v0.5 Data API, Tastypie envelope)', () => {
 
     const missing = await app.inject({ method: 'GET', url: `${CASE_LIST}nope-999/` });
     expect(missing.statusCode).toBe(404);
+    expect(missing.body).toBe('');
   });
 
   it('GET form list and single form work', async () => {
@@ -78,7 +81,8 @@ describe('commcare (v0.5 Data API, Tastypie envelope)', () => {
     expect(list.statusCode).toBe(200);
     const body = list.json();
     expect(body.meta.total_count).toBe(3);
-    expect(body.objects[0].form.meta.instanceID).toContain('uuid:');
+    expect(body.objects[0].id).toBe('form-0003'); // newest first
+    expect(body.objects[0].form.meta.instanceID).toBe('form-0003');
 
     const single = await app.inject({ method: 'GET', url: `${FORM_LIST}form-0002/` });
     expect(single.statusCode).toBe(200);
@@ -97,7 +101,8 @@ describe('commcare (v0.5 Data API, Tastypie envelope)', () => {
       payload: xml,
     });
     expect(res.statusCode).toBe(201);
-    expect(res.headers['content-type']).toContain('text/xml');
+    expect(res.headers['content-type']).toContain('text/html');
+    expect(res.headers['x-commcarehq-formid']).toBe('uuid:abc-123');
     expect(res.body).toContain('<OpenRosaResponse');
     expect(res.body).toContain('nature="submit_success"');
 
@@ -125,16 +130,34 @@ describe('commcare (v0.5 Data API, Tastypie envelope)', () => {
     expect(one.json().name).toBe('Bo District');
   });
 
-  it('generic post(): creates a record readable back via the same resource', async () => {
+  it('a form creates, updates and closes cases; broken XML is a 422', async () => {
     const { app } = await boot();
-    const create = await app.inject({
-      method: 'POST',
-      url: '/a/test-project/api/v0.5/user/',
-      payload: { id: 'user-new-99', username: 'new@test-project.commcarehq.org', first_name: 'New' },
-    });
-    expect(create.statusCode).toBe(201);
-    const list = await app.inject({ method: 'GET', url: '/a/test-project/api/v0.5/user/' });
-    expect(list.json().objects.some((u: any) => u.id === 'user-new-99')).toBe(true);
+    const submit = (payload: string) => app.inject({ method: 'POST', url: `${RECEIVER}app-001/`, headers: { 'content-type': 'text/xml' }, payload });
+    const block = (inner: string) => `<data xmlns="http://x"><g><case case_id="c-9" user_id="u-1">${inner}</case></g><n a="1">x &amp; y</n><r>1</r><r>2</r></data>`;
+    const res = await submit(block('<create><case_type>child</case_type><case_name>Baby</case_name><owner_id>o1</owner_id></create><update><dob>2026-01-01</dob></update><index><parent case_type="patient">case-0001</parent></index>'));
+    expect(res.statusCode).toBe(201);
+    const made = (await app.inject({ method: 'GET', url: `${CASE_LIST}c-9/?parent_cases__full=true` })).json();
+    expect(made.properties).toMatchObject({ case_name: 'Baby', case_type: 'child', dob: '2026-01-01' });
+    expect(made.indices).toEqual({ parent: { case_id: 'case-0001', case_type: 'patient', relationship: 'child' } });
+    expect(made.parent_cases.parent.properties.case_name).toBe('Jane Doe');
+    const form = (await app.inject({ method: 'GET', url: `${FORM_LIST}${res.headers['x-commcarehq-formid']}/` })).json();
+    expect(form.form).toMatchObject({ '@xmlns': 'http://x', n: { '@a': '1', '#text': 'x & y' }, r: ['1', '2'] });
+
+    await submit(block('<update><dob>2026-02-02</dob></update><close/>'));
+    const closed = (await app.inject({ method: 'GET', url: `${CASE_LIST}c-9/` })).json();
+    expect(closed).toMatchObject({ closed: true, properties: { case_name: 'Baby', dob: '2026-02-02' } });
+    expect(closed.xform_ids).toHaveLength(2);
+
+    for (const broken of ['<data><a></data>', 'not xml', '<a/><b/>']) expect((await submit(broken)).statusCode, broken).toBe(422);
+  });
+
+  it('cases and forms cannot be written through v0.5', async () => {
+    const { app } = await boot();
+    for (const url of [CASE_LIST, FORM_LIST]) {
+      const res = await app.inject({ method: 'POST', url, payload: { case_type: 'patient' } });
+      expect(res.statusCode).toBe(405);
+      expect(res.headers.allow).toBe('GET');
+    }
   });
 
   it('fetchReportData: GET configurablereportdata/:reportId/ returns report data', async () => {
@@ -156,10 +179,12 @@ describe('commcare (v0.5 Data API, Tastypie envelope)', () => {
       method: 'POST',
       url: '/a/test-project/importer/excel/bulk_upload_api/',
       headers: { 'content-type': 'multipart/form-data; boundary=xyz' },
-      payload: '--xyz\r\nContent-Disposition: form-data; name="file"\r\n\r\ndata\r\n--xyz--',
+      payload: '--xyz\r\nContent-Disposition: form-data; name="file"\r\n\r\ndata\r\n--xyz\r\nContent-Disposition: form-data; name="case_type"\r\n\r\npatient\r\n--xyz--',
     });
     expect(xls.statusCode).toBe(200);
     expect(xls.json().code).toBe(200);
+    const status = await app.inject({ method: 'GET', url: new URL(xls.json().status_url).pathname });
+    expect(status.json().state).toBe(2);
 
     const fixapi = await app.inject({
       method: 'POST',
@@ -168,7 +193,7 @@ describe('commcare (v0.5 Data API, Tastypie envelope)', () => {
       payload: '--xyz--',
     });
     expect(fixapi.statusCode).toBe(200);
-    expect(fixapi.json().message).toBeTruthy();
+    expect(fixapi.json().code).toBe(405); // refused, yet HTTP 200
   });
 });
 
@@ -185,9 +210,13 @@ describe('commcare (current APIs: Case v2, Location v2, bulk form actions)', () 
     expect(body.cases[0]).toMatchObject({ case_name: 'Jane Doe', external_id: 'PAT-0001', domain: 'test-project' });
     expect(body.cases[0].properties).not.toHaveProperty('case_name');
     const next = new URL(body.next);
-    expect(next.searchParams.get('case_type')).toBe('patient');
+    expect([...next.searchParams.keys()]).toEqual(['cursor']); // the filters are inside it
     const second = await app.inject({ method: 'GET', url: next.pathname + next.search });
     expect(second.json().cases.map((c: any) => c.case_id)).toEqual(['case-0003', 'case-0004']);
+    const last = await app.inject({ method: 'GET', url: new URL(second.json().next).pathname + new URL(second.json().next).search });
+    expect(last.json().cases).toHaveLength(1);
+    expect(last.json()).not.toHaveProperty('next');
+    expect((await app.inject({ method: 'GET', url: `${API}/case/v2/?type=patient` })).json().error).toBe("'type' is not a valid parameter.");
   });
 
   it('Case API v2: get by id, by comma-separated ids, by external id; bulk-fetch returns stubs for misses', async () => {
@@ -213,8 +242,8 @@ describe('commcare (current APIs: Case v2, Location v2, bulk form actions)', () 
       payload: { case_type: 'patient', case_name: 'New Person', owner_id: 'o1', external_id: 'PAT-0100' },
     });
     expect(created.statusCode).toBe(200);
-    const { xform_id, case: c } = created.json();
-    expect(xform_id).toBeTruthy();
+    const { form_id, case: c } = created.json();
+    expect((await app.inject({ method: 'GET', url: `${API}/form/v1/${form_id}/` })).statusCode).toBe(200);
     const legacy = await app.inject({ method: 'GET', url: `${API}/v0.5/case/${c.case_id}/` });
     expect(legacy.json().properties.case_name).toBe('New Person');
 
@@ -228,13 +257,44 @@ describe('commcare (current APIs: Case v2, Location v2, bulk form actions)', () 
       method: 'PUT',
       url: `${API}/case/v2/`,
       payload: [
-        { external_id: 'PAT-0001', properties: { age: '29' } },
-        { external_id: 'PAT-0300', case_type: 'patient', case_name: 'Hawa', owner_id: 'o1' },
+        { create: null, external_id: 'PAT-0001', properties: { age: '29' } },
+        { create: null, external_id: 'PAT-0300', case_type: 'patient', case_name: 'Hawa', owner_id: 'o1' },
       ],
     });
     const cases = upsert.json().cases;
     expect(cases[0]).toMatchObject({ case_id: 'case-0001', properties: { age: '29' } });
     expect(cases[1].external_id).toBe('PAT-0300');
+  });
+
+  it('Case API v2: refuses what CommCare refuses, and changes nothing when it does', async () => {
+    const { app } = await boot();
+    const put = async (url: string, payload: any) => {
+      const r = await app.inject({ method: 'PUT', url: `${API}/case/v2/${url}`, payload });
+      return [r.statusCode, r.json().error];
+    };
+    // The vendor docs say `create` can be left out to upsert; the code says no.
+    expect(await put('', [{ external_id: 'PAT-0001', properties: { age: '1' } }])).toEqual([400, "Error in row 1: A 'create' flag is required for each update."]);
+    expect(await put('', { external_id: 'NEW', case_type: 'patient', case_name: 'N', owner_id: 'o' })).toEqual([400, "Could not find a case with external_id 'NEW'"]);
+    expect(await put('case-9999', { properties: {} })).toEqual([400, "No case found with ID 'case-9999'"]);
+    expect((await put('case-0001', { properties: { age: 30 } }))[1]).toBe("Error with case property 'age'. Values must be strings, received '30'");
+    expect((await put('case-0001', { properties: { case_name: 'X' } }))[1]).toMatch(/must be specified at the top level/);
+    expect((await put('case-0001', { village: 'Bo' }))[1]).toBe("'village' is not a valid field.");
+    expect((await put('', [{ create: false, case_id: 'case-0001', properties: { age: '99' } }, { create: false, case_id: 'nope' }]))[0]).toBe(400);
+    expect((await app.inject({ method: 'GET', url: `${API}/case/v2/case-0001` })).json().properties.age).toBe('28');
+  });
+
+  it('Case API v2: links cases made together, selects fields, filters on properties', async () => {
+    const { app } = await boot();
+    const res = await app.inject({ method: 'POST', url: `${API}/case/v2/`, payload: [
+      { create: true, temporary_id: 'm', case_type: 'mother', case_name: 'M', owner_id: 'o' },
+      { create: true, case_type: 'baby', case_name: 'B', owner_id: 'o', indices: { parent: { temporary_id: 'm', case_type: 'mother', relationship: 'child' } } },
+    ] });
+    const [mother, baby] = res.json().cases;
+    expect(baby.indices.parent.case_id).toBe(mother.case_id);
+    const kids = (await app.inject({ method: 'GET', url: `${API}/case/v2/?indices.parent=${mother.case_id}&fields=case_name` })).json();
+    expect(kids.cases).toEqual([{ case_name: 'B' }]);
+    const some = (await app.inject({ method: 'GET', url: `${API}/case/v2/?query=${encodeURIComponent('village = "Ngelehun" and age > 30')}&fields.properties=age` })).json();
+    expect(some.cases).toEqual([{ properties: { age: '33' } }]);
   });
 
   it('Location API v1 (v0.5) is read-only; v2 creates, updates and bulk-upserts atomically', async () => {
@@ -298,5 +358,114 @@ describe('commcare (current APIs: Case v2, Location v2, bulk form actions)', () 
 
     expect((await app.inject({ method: 'POST', url: `${API}/form/v1/bulk-action/`, payload: { action: 'nuke', form_ids: ['a'] } })).statusCode).toBe(400);
     expect((await app.inject({ method: 'GET', url: `${API}/form/v1/bulk-action/0000/` })).statusCode).toBe(404);
+  });
+});
+
+describe('commcare (the rest of the Data API)', () => {
+  const API = '/a/test-project/api';
+  const call = async (app: any, method: string, url: string, payload?: any) => {
+    const r = await app.inject({ method, url: url.startsWith('/') ? url : `${API}/${url}`, payload });
+    let body: any = r.body;
+    try { body = r.json(); } catch { /* no JSON body */ }
+    return { status: r.statusCode as number, body };
+  };
+
+  it('mobile workers: create returns only an id and drops bad fields; update refuses them', async () => {
+    const { app } = await boot();
+    const made = await call(app, 'POST', 'v0.5/user/', { username: 'new', password: 'x', role: 'Nope', first_name: 'New', phone_numbers: ['+232'] });
+    expect(made.status).toBe(201);
+    expect(Object.keys(made.body)).toEqual(['id']);
+    const u = (await call(app, 'GET', `user/v1/${made.body.id}/`)).body;
+    expect(u).toMatchObject({ username: 'new@test-project.commcarehq.org', role: '', default_phone_number: '232', resource_uri: `${API}/user/v1/${u.id}/` });
+    expect(JSON.stringify(u)).not.toContain('password');
+    expect((await call(app, 'POST', 'user/v1/', { username: 'new', password: 'x' })).body.error).toMatch(/already taken/);
+    expect((await call(app, 'POST', 'user/v1/', { username: 'other' })).body.error).toBe('Password or connect username required');
+
+    const bad = await call(app, 'PUT', `user/v1/${u.id}/`, { role: 'Nope', username: 'z', primary_location: 'loc-001' });
+    expect(bad.status).toBe(400);
+    expect(bad.body.error).toMatch(/role 'Nope'.*'username'.*must be provided together/);
+    expect((await call(app, 'PUT', `v0.5/user/${u.id}/`, { role: 'CHW' })).body.role).toBe('CHW');
+
+    expect((await call(app, 'POST', `user/v1/${u.id}/deactivate/`)).status).toBe(202);
+    expect((await call(app, 'GET', 'user/v1/?archived=true')).body.objects.map((x: any) => x.id)).toContain(u.id);
+    expect((await call(app, 'DELETE', `user/v1/${u.id}/`)).status).toBe(204);
+    expect((await call(app, 'GET', `user/v1/${u.id}/`)).status).toBe(404);
+  });
+
+  it('web users are invited and changed, never created or deleted', async () => {
+    const { app } = await boot();
+    expect((await call(app, 'POST', 'v0.5/web-user/', {})).status).toBe(405);
+    expect((await call(app, 'DELETE', 'v0.5/web-user/web-admin-01/')).status).toBe(405);
+    expect((await call(app, 'POST', 'invitation/v1/', { email: 'A@b.co' })).body).toEqual({ errors: ["'role' is required for each user"] });
+    expect((await call(app, 'POST', 'invitation/v1/', { email: 'A@b.co', role: 'Read Only' })).body.email).toBe('a@b.co');
+    const r = await call(app, 'PATCH', 'web-user/v1/web-manager-02/', { role: 'Read Only' });
+    expect(r).toMatchObject({ status: 202, body: { role: 'Read Only', primary_location_id: 'loc-002' } });
+  });
+
+  it('groups: a bulk create keeps the good ones and still answers 400', async () => {
+    const { app } = await boot();
+    const r = await call(app, 'PATCH', 'group/v1/', { objects: [{ name: 'Fresh' }, { name: 'Bo supervisors' }] });
+    expect(r.status).toBe(400);
+    expect(r.body[1]).toBe('A group with name Bo supervisors already exists');
+    expect((await call(app, 'GET', `group/v1/${r.body[0]}/`)).body.name).toBe('Fresh');
+    expect((await call(app, 'POST', 'group/v1/', {})).body).toEqual({ error_message: 'Name is required' });
+  });
+
+  it('lookup tables: v1 writes return no body, v2 rows come back; deleting a table takes its rows', async () => {
+    const { app } = await boot();
+    const made = await call(app, 'POST', 'lookup_table/v1/', { tag: 'vaccines', fields: [{ field_name: 'name' }] });
+    expect(made).toEqual({ status: 201, body: '' });
+    const table = (await call(app, 'GET', 'lookup_table/v1/')).body.objects.find((t: any) => t.tag === 'vaccines').id;
+    const row = { data_type_id: table, fields: { name: { field_list: [{ field_value: 'BCG' }] } } };
+    expect(await call(app, 'POST', 'lookup_table_item/v1/', row)).toEqual({ status: 201, body: '' });
+    const v2 = (await call(app, 'POST', 'lookup_table_item/v2/', row)).body;
+    expect(v2.sort_key).toBe(1);
+    expect((await call(app, 'GET', 'fixture/v1/?fixture_type=vaccines')).body.objects[0].fields).toEqual({ name: 'BCG' });
+    expect((await call(app, 'PUT', `lookup_table/v1/${table}/`, { tag: 'other' })).body.error).toBe('Lookup table tag cannot be changed');
+    expect((await call(app, 'POST', 'lookup_table_item/v2/', { ...row, fields: { name: { field_list: [{ field_value: 3 }] } } })).status).toBe(400);
+    await call(app, 'DELETE', `lookup_table/v1/${table}/`);
+    expect((await call(app, 'GET', `lookup_table_item/v2/${v2.id}/`)).status).toBe(404);
+  });
+
+  it('reports follow the cases, and refuse more than 50 rows', async () => {
+    const { app } = await boot();
+    const url = 'configurablereportdata/v1/report-abc/';
+    expect((await call(app, 'GET', `${url}?village=Makeni`)).body.data).toEqual([{ village: 'Makeni', cases: 1 }]);
+    await call(app, 'PUT', 'case/v2/case-0001', { properties: { village: 'Makeni' } });
+    expect((await call(app, 'GET', `${url}?village=Makeni`)).body.data).toEqual([{ village: 'Makeni', cases: 2 }]);
+    expect((await call(app, 'GET', `${url}?limit=100`)).body).toEqual({ error: 'Limit may not exceed 50.' });
+    expect((await call(app, 'GET', 'configurablereportdata/v1/nope/')).status).toBe(404);
+  });
+
+  it('each list pages the way CommCare pages it', async () => {
+    const { app } = await boot();
+    const meta = async (url: string) => (await call(app, 'GET', url)).body.meta;
+    expect(await meta('application/v1/?limit=1')).toEqual({ limit: null, next: null, offset: 0, previous: null, total_count: 1 });
+    expect(await meta('simplereportconfiguration/v1/')).toEqual({ total_count: 1 });
+    expect(await meta('device-log/v1/?offset=100')).toMatchObject({ total_count: null, next: '?limit=20&offset=120' });
+    expect(await meta('bulk-user/v1/?limit=2')).toMatchObject({ total_count: 2, next: null }); // there are four
+    expect((await call(app, 'GET', 'user/v1/?limit=x')).status).toBe(400);
+
+    const follow = async (url: string) => {
+      const ids: any[] = [];
+      for (let at: string | null = url, n = 0; at && n < 10; n++) {
+        const { objects, meta: m }: { objects: any[]; meta: any } = (await call(app, 'GET', at)).body;
+        ids.push(...objects.map((o) => o.id));
+        at = m.next && new URL(m.next).pathname + new URL(m.next).search;
+      }
+      return ids;
+    };
+    expect(await follow('messaging-event/v1/?limit=2')).toEqual([501, 502, 503]);
+    expect(await follow('ucr/v1/?data_source_id=d1a7c0e94b5f4a0c8e2f6b3d5c9a1e70&limit=2')).toHaveLength(5);
+  });
+
+  it('a custom inbound API turns a posted report into cases, and updates them next time', async () => {
+    const { app } = await boot();
+    const post = (n: number) => call(app, 'POST', 'case/custom/village-totals/', { data: [{ village: 'Bo', cases: n }] });
+    const first = (await post(1)).body.cases[0];
+    const second = (await post(2)).body.cases[0];
+    expect(second.case_id).toBe(first.case_id);
+    expect(second.properties.cases).toBe('2');
+    expect((await call(app, 'POST', 'case/custom/nope/', {})).status).toBe(404);
   });
 });
